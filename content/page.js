@@ -1141,6 +1141,40 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 15 */
+
+  var CH15_SLOT = { claim: 'claim', stdlib: 'claim',
+                    audit: 'audit', 'audit-router': 'audit', 'audit-sessions': 'audit',
+                    'audit-forms': 'audit', 'audit-csrf': 'audit', 'audit-alice': 'audit',
+                    'audit-bcrypt': 'audit', 'audit-driver': 'audit',
+                    further: 'rest', review: 'rest' };
+
+  function ch15Payload(key) {
+    if (key.indexOf('audit-') === 0) return { kind: 'inventory', module: key.slice(6) };
+    if (key === 'audit') return { kind: 'inventory' };
+    return { kind: key };
+  }
+
+  document.querySelectorAll('[data-ch15]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch15');
+      var slot = document.querySelector('[data-ch15-slot="' + (CH15_SLOT[key] || 'claim') + '"]');
+      btn.disabled = true;
+      slot.hidden = false;
+      slot.innerHTML = '<div class="resp__bar"><span class="status">...</span>' +
+        '<span style="margin-left:auto;color:#6d7c84">running the replacement</span></div>';
+      fetch(DEMO + '/api/ch15', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ch15Payload(key)),
+        cache: 'no-store'
+      }).then(function (r) { return r.json(); })
+        .then(function (d) { message(slot, d.status || 200, d.label, d.text); })
+        .catch(failOn(slot))
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -1168,6 +1202,7 @@
   badge('ch12State');
   badge('ch13State');
   badge('ch14State');
+  badge('ch15State');
 
   /* ------------------------------------------------------- replica form */
 

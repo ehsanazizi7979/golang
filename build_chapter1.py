@@ -110,6 +110,7 @@ IMAGES = {
     "ch13-03": ROOT / "assets" / "ch13" / "03-home-from-binary.jpg",
     "ch14-01": ROOT / "assets" / "ch14" / "01-coverage-html.jpg",
     "ch14-02": ROOT / "assets" / "ch14" / "02-coverage-count.jpg",
+    "ch15-01": ROOT / "assets" / "ch15" / "01-lets-go-further.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -219,6 +220,8 @@ def verify_pages() -> None:
         377: "Integration testing",
         385: "Profiling test coverage",
         387: "It’s easy to see exactly which statements get executed",
+        389: "I also wanted the book to convey that you don’t need a framework",
+        390: "FURTHER15",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -274,6 +277,9 @@ p{margin:0 0 16px}
 .lead{font-size:19px;color:var(--soft)}
 hr.rule{border:0;border-top:1px solid #e0e6ea;margin:40px 0}
 .note{border-left:3px solid var(--green);background:#f4faf0;border-radius:0 6px 6px 0;padding:14px 18px;margin:22px 0;font-size:16px}
+.quote{border-left:3px solid #cfd8de;padding:4px 0 4px 20px;margin:22px 0;font-size:18px;line-height:1.55;color:var(--soft)}
+.quote p{margin:0 0 8px}
+.quote__src{font-size:13px;color:var(--faint);font-style:normal;letter-spacing:.04em;text-transform:uppercase}
 .note b{color:#40761c}
 kbd{font-family:var(--mono);font-size:.9em;background:#eef2f4;border:1px solid #dde4e8;border-bottom-width:2px;border-radius:4px;padding:0 5px}
 figure{margin:26px 0 30px}
@@ -352,7 +358,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–14 — <span>Introduction</span><br>&amp; Foundations to a Tested Application</h1>
+    <h1>Chapters 1–15 — <span>Introduction</span><br>&amp; Foundations to a Finished Application</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -372,12 +378,13 @@ HERO = f"""
        Chapter fourteen is the longest in the book and changes nothing a user sees: unit tests, table-driven tests, a
        generic assertion helper, handler tests with <code>httptest</code>, end-to-end tests against the real router,
        mocks that force an interface into existence, a CSRF round-trip, an integration test against MySQL, and coverage
-       measured rather than admired.</p>
+       measured rather than admired. Chapter fifteen is two pages and makes the argument the previous fourteen were
+       building: seven third-party modules, twenty-two standard-library packages, and no framework.</p>
     <div class="meta">
-      <span>383 pages of source (pp. 6–388)</span>
-      <span>all 72 images embedded</span>
+      <span>385 pages of source (pp. 6–390)</span>
+      <span>all 73 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 205 min</span>
+      <span>Reading time ≈ 210 min</span>
     </div>
   </div>
 </div>
@@ -528,6 +535,12 @@ TOC = """
       <li><a href="#s148">14.8 Coverage</a></li>
       <li><a href="#ch14-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 15 · Conclusion</p>
+    <ol>
+      <li><a href="#s151">15.1 The claim</a></li>
+      <li><a href="#s152">15.2 Reviewing the code</a></li>
+      <li><a href="#ch15-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -551,6 +564,7 @@ def build() -> str:
     ch12 = (ROOT / "content" / "chapter12.html").read_text(encoding="utf-8")
     ch13 = (ROOT / "content" / "chapter13.html").read_text(encoding="utf-8")
     ch14 = (ROOT / "content" / "chapter14.html").read_text(encoding="utf-8")
+    ch15 = (ROOT / "content" / "chapter15.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -594,6 +608,8 @@ def build() -> str:
         + ch13.strip()
         + '\n<hr class="rule" id="chapter14">\n'
         + ch14.strip()
+        + '\n<hr class="rule" id="chapter15">\n'
+        + ch15.strip()
         + "\n</article></div>"
     )
 
@@ -602,7 +618,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–14 summary</title>
+<title>Let&#39;s Go — chapters 1–15 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -610,12 +626,13 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–14 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–15 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
     chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
-    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12, 321–332 for chapter 13 and 333–388 for chapter 14.
-    All 72 images — the book cover, the app mock-up, and 70 figures (chapters 3 and 12 have none) — were
+    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12, 321–332 for chapter 13, 333–388 for chapter 14 and
+    389–390 for chapter 15. All 73 images — the book cover, the app mock-up, and 71 figures (chapters 3 and 12 have
+    none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with

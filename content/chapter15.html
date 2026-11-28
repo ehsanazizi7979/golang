@@ -1,0 +1,223 @@
+<h2 class="sec" id="ch15" style="margin-top:0">Chapter 15 — Conclusion</h2>
+<h3>“You don't need a framework”</h3>
+<p class="lead">Two pages, and no new code. The book stops, looks back at what it built, and makes the argument it has
+  been making implicitly since chapter 2: that a moderately complex web application in Go does not need a framework,
+  because the standard library covers almost all of it and the rest is a handful of small, focused packages.</p>
+
+<p>The chapter counts the things the book covered explicitly — routing, templating, working with a database,
+  authentication and authorisation, HTTPS, testing — and then names the part that is harder to point at:</p>
+
+<div class="quote">
+  <p>“But there have been some other, more tacit, lessons too. The patterns that we've used to implement features —
+    and the way that our project code is organized and links together — is something that you should be able to take
+    and apply in your future work.”</p>
+  <p class="quote__src">Chapter 15, p. 389</p>
+</div>
+
+<p>That is the honest summary of the book. The individual chapters teach <code>http.Handler</code>, the template cache,
+the models package, the middleware chain, the session store, the test suite. What they teach collectively is a shape:
+a small <code>main</code> that wires dependencies, a <code>routes</code> method that composes middleware, handlers that
+do one thing, and a model layer behind an interface. None of that comes from a framework, and all of it survives
+switching every third-party package for a different one.</p>
+
+<h2 class="sec" id="s151">15.1 · The claim, and what backs it up</h2>
+<p>The middle of the chapter states the position without hedging:</p>
+
+<div class="quote">
+  <p>“Importantly, I also wanted the book to convey that you don't need a framework to build web applications in Go.
+    Go's standard library contains almost all the tools that you need… even for a moderately complex application. For
+    the times that you do need help with a specific task — like session management, routing or password hashing —
+    there are lightweight and focused third-party packages that you can reach for.”</p>
+  <p class="quote__src">Chapter 15, p. 389</p>
+</div>
+
+<p>A conclusion is the easiest place in a book to make an unfalsifiable claim, so it is worth checking this one against
+  the code. The finished Snippetbox has <b>seven</b> third-party modules in <code>go.mod</code>:</p>
+
+<table>
+  <thead><tr><th>Module</th><th>Chapter</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">github.com/go-sql-driver/mysql</td><td>4.2</td><td>talks to MySQL over the wire</td></tr>
+    <tr><td class="mono">github.com/justinas/alice</td><td>6.5</td><td>chains middleware</td></tr>
+    <tr><td class="mono">github.com/julienschmidt/httprouter</td><td>7.1</td><td>method-based routing, named parameters</td></tr>
+    <tr><td class="mono">github.com/go-playground/form/v4</td><td>8.6</td><td>decodes form data into a struct</td></tr>
+    <tr><td class="mono">github.com/alexedwards/scs/v2</td><td>9.1</td><td>server-side sessions</td></tr>
+    <tr><td class="mono">golang.org/x/crypto</td><td>11.3</td><td>bcrypt — and Argon2 and scrypt</td></tr>
+    <tr><td class="mono">github.com/justinas/nosurf</td><td>11.7</td><td>CSRF tokens</td></tr>
+  </tbody>
+</table>
+
+<p>Seven modules for a full application — routing, templates, database, sessions, auth, CSRF, HTTPS, tests — is the
+  whole argument in one number. And the three packages the chapter names by name are exactly the three that would be
+  hardest to write yourself: session management, routing, and password hashing.</p>
+
+<div class="note"><b>Why bcrypt counts as an exception rather than a contradiction.</b> Hashing a password is not
+  something the standard library hides from you — <code>golang.org/x/crypto</code> has Argon2, scrypt and bcrypt, and
+  chapter 11.3 says so plainly. It is a <code>x/</code> package rather than <code>std</code>, which means it is
+  maintained by the Go team at the same quality but released on its own schedule. The distinction matters when someone
+  tells you Go's standard library has no password hashing: it does, and it is one import away.</div>
+
+<h3>The other half of the count</h3>
+<p>The dependencies are only half of the picture. The other half is what the standard library did without any help, and
+  it is the half that makes the first half look small. Twenty-two packages, counted from the finished code:</p>
+
+<ul>
+  <li><code>net/http</code> — the server, the handlers, the middleware interface, the file server.</li>
+  <li><code>html/template</code> — auto-escaping, inheritance, the template cache.</li>
+  <li><code>database/sql</code> — the connection pool, <code>QueryRow</code>, <code>Query</code>, <code>Exec</code>,
+      transactions.</li>
+  <li><code>crypto/tls</code> — HTTPS, the certificate, the TLS configuration.</li>
+  <li><code>context</code> — the authenticated user, per request (chapter 12).</li>
+  <li><code>testing</code> — every test in chapter 14, and the whole <code>go test</code> runner around them.</li>
+  <li><code>embed</code> and <code>io/fs</code> — the UI inside the binary (chapter 13).</li>
+  <li>Plus <code>flag</code>, <code>log</code>, <code>fmt</code>, <code>errors</code>, <code>time</code>,
+      <code>os</code>, <code>path/filepath</code>, <code>bytes</code>, <code>strings</code>,
+      <code>strconv</code>, <code>regexp</code>, <code>net/url</code>, <code>io</code> and
+      <code>runtime/debug</code>.</li>
+</ul>
+
+<p>Two of those deserve the emphasis the chapter gives them. <code>net/http</code>'s <code>Handler</code> is a single
+  method — <code>ServeHTTP(ResponseWriter, *Request)</code> — and every route, every middleware and every test in
+  chapters 6 to 14 is written against that one signature. <code>html/template</code> is a templating engine with
+  contextual auto-escaping, which is the first thing a framework sells you and the thing most often reimplemented
+  badly.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 15 controls</h3>
+    <span class="live"><i></i><span id="ch15State">connecting…</span></span>
+    <a class="btn" href="http://localhost:__PORT__/conclusion" target="_blank" rel="noopener" style="margin-left:auto">Open the inventory page ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>15.1 The claim, counted</strong>
+      <span style="color:#7b8b93;font-size:14px">— seven modules and twenty-two standard-library packages, read from
+      the code</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch15="claim">The count, from go.mod</button>
+      <button class="btn" data-ch15="stdlib">What the standard library did</button>
+    </div>
+    <div class="resp" data-ch15-slot="claim" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>The dependency audit</strong>
+      <span style="color:#7b8b93;font-size:14px">— each module replaced by the implementation in this repository, and
+      the replacement run</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch15="audit">Audit all seven</button>
+      <button class="btn" data-ch15="audit-router">httprouter</button>
+      <button class="btn" data-ch15="audit-sessions">scs</button>
+      <button class="btn" data-ch15="audit-forms">go-playground/form</button>
+      <button class="btn" data-ch15="audit-csrf">nosurf</button>
+      <button class="btn" data-ch15="audit-alice">alice</button>
+      <button class="btn" data-ch15="audit-bcrypt">x/crypto</button>
+      <button class="btn" data-ch15="audit-driver">mysql driver</button>
+    </div>
+    <div class="resp" data-ch15-slot="audit" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>15.2 The rest of the chapter</strong>
+      <span style="color:#7b8b93;font-size:14px">— the reading list, and the review the chapter asks you to do</span></p>
+    <div class="row">
+      <button class="btn" data-ch15="further">Let's Go Further</button>
+      <button class="btn" data-ch15="review">Review the code</button>
+    </div>
+    <div class="resp" data-ch15-slot="rest" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Page: <code>/conclusion</code> · <code>POST /api/ch15</code> — the audit reruns each proof on every
+      click</span>
+    <a href="http://localhost:__PORT__/conclusion#inventory" target="_blank" rel="noopener">The seven rows ↗</a>
+  </div>
+</div>
+
+<h2 class="sec" id="s152">15.2 · Reviewing the code, and what comes next</h2>
+<p>The chapter's concrete instruction is to go back and read what you wrote:</p>
+
+<div class="quote">
+  <p>“At this point, if you've coded along with the book, I recommend taking a bit of time to review the code that
+    you've written so far. As you go through it, make sure that you're clear in your mind about what each part of the
+    codebase does, and how it fits in with the project as a whole.”</p>
+  <p class="quote__src">Chapter 15, p. 389</p>
+</div>
+
+<p>It then gives two specific routes back into the material, and both are worth taking literally because both point at
+  the places where a second reading pays:</p>
+
+<ul>
+  <li><b>The <code>http.Handler</code> chapter</b> — now that you have written a middleware chain, an interface with
+      one method stops looking like an odd design choice and starts looking like the reason the chain composes at
+      all.</li>
+  <li><b>The database-model chapter</b> — the decisions in chapter 4 (return sentinel errors, keep SQL out of the
+      handlers, put the model behind a small API) only really make sense once chapter 14 has shown you what a mock
+      forces you to abstract.</li>
+</ul>
+
+<p>If the Professional Package was bought, the chapter points at the guided exercises in chapter 17, which sit after
+  the appendices: adding an About page, adding a debug mode, testing <code>snippetCreate</code>, adding an Account
+  page, and redirecting the user appropriately after login. The argument for doing them is the one that applies to
+  every worked example — semi-independent practice, before the patterns have to be used on something that matters.</p>
+
+<h3>Let's Go Further</h3>
+<p>The book's own follow-up, presented with the nine topics it covers. It is a different book rather than a second
+  helping: it builds a JSON API from start to deployment, and six of those nine topics are things this application
+  would need in production and does not have.</p>
+
+<figure class="figrow">
+  <div>
+    <img src="{{IMG:ch15-01}}" alt="The cover of Let's Go Further by Alex Edwards, with the tagline Advanced Patterns for Building, Managing and Deploying RESTful JSON APIs and Web Applications in Go.">
+    <figcaption><b>Figure 15.1</b> — the follow-up book, shown in the chapter with the list of topics and the
+      <code>FURTHER15</code> discount code for readers of this one.</figcaption>
+  </div>
+  <div>
+    <h4 style="margin-top:0">The nine topics</h4>
+    <ul style="font-size:15px">
+      <li>Sending and receiving JSON</li>
+      <li>Working with SQL migrations</li>
+      <li>Managing background tasks</li>
+      <li>Partial updates and optimistic locking</li>
+      <li>Permission-based authorization</li>
+      <li>Controlling CORS requests</li>
+      <li>Graceful shutdowns</li>
+      <li>Exposing application metrics</li>
+      <li>Automating build and deployment steps</li>
+    </ul>
+    <p style="font-size:15px;color:#54636c;margin-bottom:0">Sample chapter, FAQ and errata at
+      <code>lets-go-further.alexedwards.net</code>; discount code <code>FURTHER15</code> for 15% off.</p>
+  </div>
+</figure>
+
+<h3>Where this summary ends</h3>
+<p>Chapter 15 is the last chapter of prose. What follows in the book is chapter 16, <em>Further reading and useful
+  links</em>, on page 391 — a list rather than an argument — and chapter 17, <em>Guided exercises</em>, from page 392,
+  which is the Professional Package material the chapter above recommends. Both are reference material, and neither
+  introduces new code.</p>
+
+<p>So this is the end of the line for the summary, and the point of the demo server becomes clear: every chapter
+  is still running. The console at <code>/console</code>, the SQL playground at <code>/sql</code>, the template
+  inspector, the middleware trace, the router, the session inspector, the TLS page, the auth flow, the embedded
+  filesystem, the test runner and now this inventory — fourteen chapters, one process, no framework.</p>
+
+<h2 class="sec" id="ch15-takeaways">What chapter 15 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>No framework: seven third-party modules for the whole application</td><td>“The count, from go.mod” — read from the module list</td></tr>
+    <tr><td>The standard library did the rest</td><td>“What the standard library did” — 22 packages with the file that proves each</td></tr>
+    <tr><td>Reach for a package when the task is focused: sessions, routing, hashing</td><td>the three the chapter names, each audited</td></tr>
+    <tr><td><code>net/http</code>'s <code>Handler</code> is one method</td><td>every route, middleware and test in ch. 6–14</td></tr>
+    <tr><td><code>html/template</code> is the templating engine a framework would sell</td><td>contextual auto-escaping, the cache, ch. 5</td></tr>
+    <tr><td><code>database/sql</code> is an interface; the protocol is a driver</td><td>the one dependency that cannot be replaced</td></tr>
+    <tr><td>bcrypt lives in <code>golang.org/x/crypto</code>, alongside Argon2 and scrypt</td><td>“audit golang.org/x/crypto” — a real hash, at cost 12</td></tr>
+    <tr><td>The patterns are the transferable part, not the packages</td><td>the same application survived seven substitutions</td></tr>
+    <tr><td>Re-read your own code before moving on</td><td>“Review the code” — the file list by chapter</td></tr>
+    <tr><td>Re-read the chapters that were hard</td><td><code>http.Handler</code> and the database model, both named</td></tr>
+    <tr><td>Exercises consolidate; they are not optional extras</td><td>chapter 17's five exercises, from p. 392</td></tr>
+    <tr><td>Further reading is a different book, not more of this one</td><td>“Let's Go Further” — nine topics, six of them absent here</td></tr>
+  </tbody>
+</table>
+
+<p><em>End of the summary.</em> Chapters 1–14 are above; chapter 15 is the last chapter of prose in the book. The
+  demo behind all of it is <code>web/server.js</code>, and every page it serves is listed on
+  <code>/conclusion</code>.</p>
