@@ -105,6 +105,9 @@ IMAGES = {
     "ch11-15": ROOT / "assets" / "ch11" / "15-nav-signed-out.jpg",
     "ch11-16": ROOT / "assets" / "ch11" / "16-csrf-400.jpg",
     "ch11-17": ROOT / "assets" / "ch11" / "17-csrf-token.jpg",
+    "ch13-01": ROOT / "assets" / "ch13" / "01-home-embedded.jpg",
+    "ch13-02": ROOT / "assets" / "ch13" / "02-css-served.jpg",
+    "ch13-03": ROOT / "assets" / "ch13" / "03-home-from-binary.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -199,6 +202,11 @@ def verify_pages() -> None:
         314: "How request context works",
         316: "Request context for",
         319: "Misusing request context",
+        321: "Optional Go features",
+        322: "Using embedded files",
+        329: "Using generics",
+        330: "When to use generics",
+        331: "Perhaps the only thing really suited to being made generic",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -332,7 +340,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–12 — <span>Introduction</span><br>&amp; Foundations to Request Context</h1>
+    <h1>Chapters 1–13 — <span>Introduction</span><br>&amp; Foundations to a Self-Contained Binary</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -347,10 +355,10 @@ HERO = f"""
        certificate, an HTTPS-only server, the TLS settings worth changing, and connection timeouts that stop a slow
        client from holding a connection open forever.</p>
     <div class="meta">
-      <span>315 pages of source (pp. 6–320)</span>
-      <span>all 67 images embedded</span>
+      <span>327 pages of source (pp. 6–332)</span>
+      <span>all 70 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 155 min</span>
+      <span>Reading time ≈ 165 min</span>
     </div>
   </div>
 </div>
@@ -483,6 +491,12 @@ TOC = """
       <li><a href="#ch12-misuse">When not to use it</a></li>
       <li><a href="#ch12-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 13 · Optional Go features</p>
+    <ol>
+      <li><a href="#s131">13.1 Embedded files</a></li>
+      <li><a href="#s132">13.2 Generics</a></li>
+      <li><a href="#ch13-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -504,6 +518,7 @@ def build() -> str:
     ch10 = (ROOT / "content" / "chapter10.html").read_text(encoding="utf-8")
     ch11 = (ROOT / "content" / "chapter11.html").read_text(encoding="utf-8")
     ch12 = (ROOT / "content" / "chapter12.html").read_text(encoding="utf-8")
+    ch13 = (ROOT / "content" / "chapter13.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -543,6 +558,8 @@ def build() -> str:
         + ch11.strip()
         + '\n<hr class="rule" id="chapter12">\n'
         + ch12.strip()
+        + '\n<hr class="rule" id="chapter13">\n'
+        + ch13.strip()
         + "\n</article></div>"
     )
 
@@ -551,7 +568,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–12 summary</title>
+<title>Let&#39;s Go — chapters 1–13 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -559,12 +576,12 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–12 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–13 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
     chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
-    chapter 10, 260–312 for chapter 11 and 313–320 for chapter 12. All 67 images — the book cover, the app mock-up, and
-    65 figures (chapters 3 and 12 have none) — were
+    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12 and 321–332 for chapter 13. All 70 images — the book
+    cover, the app mock-up, and 68 figures (chapters 3 and 12 have none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with

@@ -1,0 +1,346 @@
+<h2 class="sec" id="ch13" style="margin-top:0">Chapter 13 — Optional Go features</h2>
+<h3>“Two things the language grew, and when not to use them”</h3>
+<p class="lead">The application is finished. Everything from here is optional — and the chapter says so before it starts,
+  which is the right framing for what follows. Both features in it are genuinely useful and neither is required.</p>
+
+<ol class="steps">
+  <li><b>File embedding.</b> Compile the UI into the binary, so the program is self-contained.</li>
+  <li><b>Generics.</b> Write one function where you previously needed one per type.</li>
+</ol>
+
+<h2 class="sec" id="s131">13.1 · Using embedded files</h2>
+<p>The <code>embed</code> package lets external files become part of the Go program itself. The payoff is distribution:
+  a binary that carries its templates, CSS, images and JavaScript needs nothing else to run at the other end. No
+  <code>ui/</code> directory to copy, no working directory to get right, no “works on my machine” when the assets are
+  missing from the deploy.</p>
+
+<p>It takes a file with a comment in it:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: ui/efs.go — the whole file</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">package</span> ui
+
+<span class="kw">import</span> (
+    <span class="str">"embed"</span>
+)
+
+<span class="com">//go:embed "html" "static"</span>
+<span class="kw">var</span> Files embed.FS</pre>
+</div>
+
+<p>That is not a comment, it is a directive, and the space between <code>//</code> and <code>go:embed</code> matters — a
+  blank line there and the compiler ignores it. What it says is: at build time, read every file under
+  <code>ui/html</code> and <code>ui/static</code> and store the bytes in a variable called <code>Files</code>, whose type
+  is <code>embed.FS</code> — an in-memory, read-only filesystem.</p>
+
+<p>Six rules govern the directive, and every one of them will bite you cheerfully:</p>
+
+<table>
+  <thead><tr><th>Rule</th><th>Why it matters</th></tr></thead>
+  <tbody>
+    <tr><td>The directive must sit <b>immediately</b> above the variable</td><td>a blank line or another var in between detaches it</td></tr>
+    <tr><td>Multiple paths in one directive are fine</td><td><code>//go:embed "html" "static"</code></td></tr>
+    <tr><td>Paths are relative to the <b>source file</b></td><td>so the directive lives in <code>ui/</code>, not in <code>cmd/web/</code></td></tr>
+    <tr><td>Global variables only</td><td>inside a function: <code>go:embed cannot apply to var inside func</code></td></tr>
+    <tr><td>No <code>.</code> or <code>..</code>, no leading or trailing <code>/</code></td><td>you cannot reach outside the source file's own directory tree</td></tr>
+    <tr><td>Always forward slashes</td><td>even on Windows</td></tr>
+  </tbody>
+</table>
+
+<p>A directory is embedded recursively — with one exception that catches people: files whose names begin with
+  <code>.</code> or <code>_</code> are skipped. If you want them, prefix the path with <code>all:</code>, as in
+  <code>//go:embed "all:static"</code>. That is usually the version you want for a directory of assets, because a stray
+  <code>.DS_Store</code> is the sort of thing that shows up on one developer's machine and not another's.</p>
+
+<div class="note"><b>The root of the filesystem.</b> An <code>embed.FS</code> is rooted at the directory containing the
+  directive — here, <code>ui/</code>. So <code>Files</code> contains <code>html/…</code> and <code>static/…</code>, and
+  <i>not</i> <code>ui/html/…</code>. This single fact is why the static file server below gets simpler rather than more
+  complicated.</div>
+
+<h3>Serving the static files</h3>
+<p>One call changes shape. <code>http.Dir("./ui/static/")</code> — a path on disk — becomes
+  <code>http.FS(ui.Files)</code>, an adapter that makes an <code>embed.FS</code> satisfy
+  <code>http.FileSystem</code>:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code">    <span class="com">// Take the ui.Files embedded filesystem and convert it to a http.FS type so</span>
+    <span class="com">// that it satisfies the http.FileSystem interface.</span>
+    fileServer := http.FileServer(http.FS(ui.Files))
+
+    <span class="com">// Our static files live in the "static" folder of ui.Files. So the path in</span>
+    <span class="com">// the filesystem is already "static/css/main.css" -- there is no prefix to</span>
+    <span class="com">// strip any more.</span>
+    router.Handler(http.MethodGet, <span class="str">"/static/*filepath"</span>, fileServer)</pre>
+</div>
+
+<p>That is the root-of-the-filesystem rule paying off. On disk, a request for <code>/static/css/main.css</code> had to be
+  rewritten to <code>/css/main.css</code> before the file server could find it, which is what
+  <code>http.StripPrefix</code> was for. Inside <code>ui.Files</code> the file genuinely <em>is</em> at
+  <code>static/css/main.css</code>, so the request path is already correct and <code>StripPrefix</code> disappears.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch13-01}}" alt="The Snippetbox home page rendered normally, now with its CSS and logo served from the embedded filesystem.">
+  <figcaption><b>Figure 13.1</b> — the application, unchanged to look at, now styled by bytes that came out of the
+    binary.</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch13-02}}" alt="A browser showing the contents of main.css, served from localhost:4000/static/css/main.css.">
+  <figcaption><b>Figure 13.2</b> — navigating straight to the stylesheet still works, because the file server is
+    answering from the filesystem rather than the disk.</figcaption>
+</figure>
+
+<h3>Embedding the templates</h3>
+<p>Templates need two more pieces of the same idea, because <code>ParseFiles</code> and <code>ParseGlob</code> both
+  take disk paths:</p>
+
+<ul>
+  <li><code>fs.Glob(ui.Files, "html/pages/*.tmpl")</code> — the same globbing as <code>filepath.Glob</code>, but
+      resolved against the embedded filesystem.</li>
+  <li><code>Template.ParseFS(ui.Files, patterns...)</code> — one variadic call that replaces both
+      <code>ParseFiles</code> and <code>ParseGlob</code>, taking patterns instead of names.</li>
+</ul>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> newTemplateCache() (map[<span class="kw">string</span>]*template.Template, <span class="kw">error</span>) {
+    cache := map[<span class="kw">string</span>]*template.Template{}
+
+    pages, err := fs.Glob(ui.Files, <span class="str">"html/pages/*.tmpl"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> <span class="kw">nil</span>, err
+    }
+
+    <span class="kw">for</span> _, page := <span class="kw">range</span> pages {
+        name := filepath.Base(page)
+        patterns := []<span class="kw">string</span>{
+            <span class="str">"html/base.tmpl"</span>,
+            <span class="str">"html/partials/*.tmpl"</span>,
+            page,
+        }
+        ts, err := template.New(name).Funcs(functions).ParseFS(ui.Files, patterns...)
+        <span class="kw">if</span> err != <span class="kw">nil</span> {
+            <span class="kw">return</span> <span class="kw">nil</span>, err
+        }
+        cache[name] = ts
+    }
+    <span class="kw">return</span> cache, <span class="kw">nil</span>
+}</pre>
+</div>
+
+<p>The three patterns are the same three files chapter 5 parsed, and the order still matters: base, then the partials,
+  then the page. <code>filepath.Base(page)</code> still names the cache entry, because a path inside an
+  <code>embed.FS</code> is an ordinary path.</p>
+
+<p>Building it proves the point in the way only a shell can:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — a self-contained binary</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go build -o /tmp/web ./cmd/web/</span>
+<span class="prompt">$ cp -r ./tls /tmp/</span>
+<span class="prompt">$ cd /tmp/</span>
+<span class="prompt">$ ./web</span>
+<span class="out">INFO    2022/04/01 12:43:12 Starting server on :4000</span></pre>
+</div>
+
+<p>The binary is in <code>/tmp</code>, alone. The <code>ui/</code> directory stayed behind in the project and this program
+  has no access to it — and it serves the CSS, the logo and every page anyway, because they are inside it.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch13-03}}" alt="The Snippetbox home page, fully styled, running from the binary in /tmp.">
+  <figcaption><b>Figure 13.3</b> — the same page, from <code>/tmp/web</code>, with no <code>ui/</code> directory to be
+    found anywhere.</figcaption>
+</figure>
+
+<div class="aside">
+  <h4>What stays on disk</h4>
+  <p>Two things, and both on purpose: the TLS certificate and private key (you may need to rotate them without a
+    rebuild, and embedding a private key in a distributable binary is its own problem), and the database. The note in
+    the book points to <em>Let's Go Further</em> for the deployment side — cross-compiling, embedding a version number,
+    and the <code>-ldflags</code> trick for injecting build metadata.</p>
+</div>
+
+<p>In the live demo below, <code>/embed</code> is that idea made checkable: it builds a real in-memory filesystem from
+  <code>ui/</code> at start-up, lists exactly what is inside it with byte counts, and serves each file with an
+  <code>X-Served-From: embed.FS (in memory)</code> header. Compare <code>/embedded/static/css/main.css</code> with
+  <code>/static/css/main.css</code> — the same bytes, one from memory and one from disk.</p>
+
+<h2 class="sec" id="s132">13.2 · Using generics</h2>
+<p>Go 1.18 brought generics — parametric polymorphism, if you like the formal name. The informal description is better:
+  write the code once and let it work for several concrete types.</p>
+
+<p>Before it, checking whether a slice contained a value meant one function per element type, and the bodies were always
+  the same:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Before</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> containsString(v <span class="kw">string</span>, s []<span class="kw">string</span>) <span class="kw">bool</span> {
+    <span class="kw">for</span> i, vs := <span class="kw">range</span> s {
+        <span class="kw">if</span> v == vs {
+            <span class="kw">return</span> <span class="kw">true</span>
+        }
+    }
+    <span class="kw">return</span> <span class="kw">false</span>
+}
+
+<span class="kw">func</span> containsInt(v <span class="kw">int</span>, s []<span class="kw">int</span>) <span class="kw">bool</span> {
+    <span class="kw">for</span> i, vs := <span class="kw">range</span> s {
+        <span class="kw">if</span> v == vs {
+            <span class="kw">return</span> <span class="kw">true</span>
+        }
+    }
+    <span class="kw">return</span> <span class="kw">false</span>
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>After — one function, any comparable type</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> contains[T comparable](v T, s []T) <span class="kw">bool</span> {
+    <span class="kw">for</span> i := <span class="kw">range</span> s {
+        <span class="kw">if</span> v == s[i] {
+            <span class="kw">return</span> <span class="kw">true</span>
+        }
+    }
+    <span class="kw">return</span> <span class="kw">false</span>
+}</pre>
+</div>
+
+<p><code>[T comparable]</code> is the whole of the new syntax: <code>T</code> is a type parameter, and
+  <code>comparable</code> is its constraint. The constraint is not decoration — it is what makes the <code>==</code>
+  legal. Without it the compiler refuses, because not every type in Go supports equality, and the point of generics
+  over <code>any</code> is that the compiler still knows what it is looking at.</p>
+
+<div class="note"><b>Read the tutorial, not this page.</b> The book is explicit that it will not teach generics — there
+  are far better resources (the official Go generics tutorial, and the first fifteen minutes of a well-known talk) — and
+  instead spends its space on the question that documentation usually skips.</div>
+
+<h3>When to use them</h3>
+<p>The advice is short and unfashionable: <b>judiciously and cautiously</b>. Generics are new, the best practices
+  around them are still settling, and not every colleague reading your code will be fluent in them. It is entirely
+  fine not to use them.</p>
+
+<p>When they do earn their place:</p>
+
+<ul>
+  <li>You are writing the <b>same boilerplate for several types</b> — common operations on slices, maps and channels,
+      or validation and test-assertion helpers repeated per type.</li>
+  <li>You find yourself reaching for <code>any</code> to build a data structure — a queue, a cache, a linked list —
+      that should work with several types but currently does so without type safety.</li>
+</ul>
+
+<p>When they do not:</p>
+
+<ul>
+  <li>They make the code <b>harder to understand</b>. Clarity beats cleverness, and generic code carries a reading
+      tax.</li>
+  <li>All the types you care about <b>share a set of methods</b>. That is an interface, and an interface says what you
+      mean more directly.</li>
+  <li>You are doing it <b>because you can</b>. Default to simple code; generalise later, when the duplication is real
+      and visible.</li>
+</ul>
+
+<h3>Doing it in this application</h3>
+<p>Applied honestly to Snippetbox, the answer is: almost nothing here wants to be generic. The application already works,
+  reads clearly, and has very little duplication to remove. One function qualifies.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/validator/validator.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// PermittedInt() becomes PermittedValue(). This returns true if the value of</span>
+<span class="com">// type T equals one of the variadic permittedValues parameters.</span>
+<span class="kw">func</span> PermittedValue[T comparable](value T, permittedValues ...T) <span class="kw">bool</span> {
+    <span class="kw">for</span> i := <span class="kw">range</span> permittedValues {
+        <span class="kw">if</span> value == permittedValues[i] {
+            <span class="kw">return</span> <span class="kw">true</span>
+        }
+    }
+    <span class="kw">return</span> <span class="kw">false</span>
+}</pre>
+</div>
+
+<p>The call site in <code>snippetCreatePost</code> barely changes — <code>validator.PermittedInt(…)</code> becomes
+  <code>validator.PermittedValue(…)</code> — and the function now serves strings, floats and every other comparable
+  type, which is exactly what a validation helper was always going to be asked for.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go</span><span class="lang">go</span></div>
+  <pre class="code">    <span class="com">// Use the generic PermittedValue() function instead of the type-specific</span>
+    <span class="com">// PermittedInt() function.</span>
+    form.CheckField(validator.PermittedValue(form.Expires, 1, 7, 365), <span class="str">"expires"</span>, <span class="str">"This field must equal 1, 7 or 365"</span>)</pre>
+</div>
+
+<p>Then the application compiles and behaves exactly as before, which is the correct outcome of a refactor. In the live
+  demo, the generics button runs the real <code>PermittedValue()</code> against an int, a string and a float, and
+  demonstrates the compile-time constraint by trying to pass a slice.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 13 controls</h3>
+    <span class="live"><i></i><span id="ch13State">connecting…</span></span>
+    <a class="btn" href="http://localhost:3000/embed" target="_blank" rel="noopener" style="margin-left:auto">Open the embedded-file page ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>13.1 What the binary contains</strong>
+      <span style="color:#7b8b93;font-size:14px">— a real <code>embed.FS</code> built from <code>ui/</code>, with the
+      directive's rules enforced</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch13="embed">List ui.Files</button>
+      <button class="btn" data-ch13="rules">The directive's rules</button>
+      <button class="btn" data-ch13="parsefs">fs.Glob + ParseFS</button>
+      <button class="btn" data-ch13="binary">A self-contained binary</button>
+    </div>
+    <div class="resp" data-ch13-slot="embed" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>13.2 One function, several types</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>PermittedValue[T comparable]</code>, and the constraint
+      enforced</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch13="generics">Run PermittedValue</button>
+    </div>
+    <div class="resp" data-ch13-slot="generics" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>13.1 Two sources, one file</strong>
+      <span style="color:#7b8b93;font-size:14px">— the same CSS out of memory and off the disk</span></p>
+    <div class="row">
+      <button class="btn" data-ch13="memcss">/embedded/static/css/main.css</button>
+      <button class="btn" data-ch13="diskcss">/static/css/main.css</button>
+    </div>
+    <div class="resp" data-ch13-slot="css" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Pages: <code>/embed</code> · <code>/embedded/static/css/main.css</code> ·
+      <code>POST /api/ch13</code></span>
+    <a href="http://localhost:3000/embedded/static/" target="_blank" rel="noopener">A directory inside ui.Files</a>
+  </div>
+</div>
+
+<h2 class="sec" id="ch13-takeaways">What chapter 13 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td><code>//go:embed</code> is a directive, not a comment</td><td>“List ui.Files” — the variable has a filesystem in it</td></tr>
+    <tr><td>The FS is rooted at the directive's own directory</td><td>paths start <code>html/…</code> and <code>static/…</code>, not <code>ui/…</code></td></tr>
+    <tr><td>A directory is embedded recursively, skipping <code>.</code> and <code>_</code></td><td>the exclusions are reported by name</td></tr>
+    <tr><td>No <code>.</code> or <code>..</code>, no leading or trailing <code>/</code></td><td>“The directive's rules” — eight patterns, each validated</td></tr>
+    <tr><td>Package-level vars only</td><td>stated, with the exact compile error</td></tr>
+    <tr><td><code>http.FS(ui.Files)</code> replaces <code>http.Dir("./ui/static/")</code></td><td>every file on <code>/embed</code> is fetched from memory</td></tr>
+    <tr><td>Because the root is <code>ui/</code>, <code>StripPrefix</code> goes away</td><td>the request path is already the path in the FS</td></tr>
+    <tr><td><code>fs.Glob</code> replaces <code>filepath.Glob</code></td><td>“fs.Glob + ParseFS” lists the matches</td></tr>
+    <tr><td><code>ParseFS(patterns...)</code> replaces <code>ParseFiles</code> + <code>ParseGlob</code></td><td>the cache is rebuilt from the embedded files</td></tr>
+    <tr><td>The binary runs with no <code>ui/</code> directory anywhere</td><td>“A self-contained binary”</td></tr>
+    <tr><td><code>func f[T comparable](…)</code> — type parameter + constraint</td><td>“Run PermittedValue” — int, string and float64</td></tr>
+    <tr><td>The constraint is checked at compile time</td><td>the slice case is rejected, not silently false</td></tr>
+    <tr><td><code>PermittedInt</code> → <code>PermittedValue</code> is the only real candidate</td><td>the chapter's honest conclusion</td></tr>
+    <tr><td>Don't use generics for clarity or vanity</td><td>the three “when not to” rules above</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 14, <em>Testing</em>, starts on page 333 — and it is the longest chapter left. Unit tests and sub-tests for
+  <code>humanDate</code>, handler and middleware tests using <code>httptest</code>, end-to-end tests against
+  <code>app.routes()</code>, the <code>-run</code> and <code>-short</code> flags, and mocking dependencies with an
+  interface. It is also where the generics advice from section 13.2 finally pays off: a set of generic assertion helpers
+  for the tests.</p>

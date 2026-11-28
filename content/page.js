@@ -1037,6 +1037,60 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 13 */
+
+  var CH13_SLOT = { embed: 'embed', rules: 'embed', parsefs: 'embed', binary: 'embed',
+                    generics: 'generics', memcss: 'css', diskcss: 'css' };
+
+  function ch13Post(slot, kind, done) {
+    fetch(DEMO + '/api/ch13', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: kind }),
+      cache: 'no-store'
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || 200, d.label, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  // The two CSS buttons show the real response, headers included, so the
+  // X-Served-From header is visible next to the bytes.
+  function ch13Css(url, label, done) {
+    var slot = document.querySelector('[data-ch13-slot="css"]');
+    fetch(DEMO + url, { cache: 'no-store' })
+      .then(function (r) {
+        return r.text().then(function (body) {
+          var head = [];
+          ['content-type', 'content-length', 'x-served-from', 'last-modified'].forEach(function (h) {
+            var v = r.headers.get(h);
+            if (v) head.push(h + ': ' + v);
+          });
+          var shown = body.length > 900 ? body.slice(0, 900) + ' ... (' + body.length + ' bytes total)' : body;
+          slot.hidden = false;
+          slot.innerHTML =
+            '<div class="resp__bar"><span class="status ' + statusClass(r.status) + '">' + r.status + ' ' +
+              esc(label) + '</span><span style="margin-left:auto;color:#6d7c84">' + esc("GET " + url) + '</span></div>' +
+            '<div class="meta">' + head.map(esc).join('\n') + '</div>' +
+            '<pre>' + esc(shown) + '</pre>';
+        });
+      })
+      .catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch13]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch13');
+      btn.disabled = true;
+      var done = function () { btn.disabled = false; };
+
+      if (key === 'memcss') { ch13Css('/embedded/static/css/main.css', 'from embed.FS', done); return; }
+      if (key === 'diskcss') { ch13Css('/static/css/main.css', 'from disk', done); return; }
+
+      var slot = document.querySelector('[data-ch13-slot="' + (CH13_SLOT[key] || 'embed') + '"]');
+      ch13Post(slot, key, done);
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -1062,6 +1116,7 @@
   badge('ch10State');
   badge('ch11State');
   badge('ch12State');
+  badge('ch13State');
 
   /* ------------------------------------------------------- replica form */
 

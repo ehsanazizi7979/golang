@@ -12,7 +12,8 @@
  *
  * The helper predicates are the same three the book writes: NotBlank() (after
  * strings.TrimSpace), MaxChars() (counting *characters*, not bytes — "Zoë" is 3
- * characters and 4 bytes), and PermittedInt().
+ * characters and 4 bytes), PermittedInt(), and — from 13.2 — the generic
+ * PermittedValue().
  */
 
 class Validator {
@@ -77,6 +78,45 @@ function PermittedInt(value, ...permitted) {
   return permitted.includes(Number(value));
 }
 
+/*
+ * 13.2: PermittedInt() becomes generic.
+ *
+ *     func PermittedValue[T comparable](value T, permittedValues ...T) bool {
+ *         for i := range permittedValues {
+ *             if value == permittedValues[i] { return true }
+ *         }
+ *         return false
+ *     }
+ *
+ * The type parameter T, constrained to `comparable`, is what lets one function
+ * serve int, string, float64 and every other type that supports ==. In Go the
+ * constraint is what makes the == legal, and the compiler checks it: calling
+ * PermittedValue with a slice (not comparable) is a compile error, not a
+ * runtime surprise. JavaScript has no such check, so this version documents the
+ * constraint and enforces the one case the demo can hit — passing a non-
+ * comparable value — with a clear error rather than a silent `false`.
+ *
+ * The int version is kept as a thin wrapper so chapter 8's call site and its
+ * prose still read correctly; this is exactly the "default to simple, switch
+ * later" advice the chapter gives.
+ */
+function PermittedValue(value, ...permittedValues) {
+  for (const candidate of permittedValues) {
+    // Go's == on comparable types. Objects/arrays/functions are not comparable
+    // in Go, so they cannot be type arguments for T comparable.
+    if (isComparable(value) === false) {
+      throw new TypeError(
+        'validator: PermittedValue: type is not comparable (T is constrained to comparable)');
+    }
+    if (value === candidate) return true;
+  }
+  return false;
+}
+
+function isComparable(v) {
+  return v === null || (typeof v !== 'object' && typeof v !== 'function' && typeof v !== 'symbol');
+}
+
 /* ------------------------------------------------- 11.3 two new helpers */
 
 /*
@@ -103,6 +143,6 @@ function Matches(value, rx) {
 }
 
 module.exports = {
-  Validator, NotBlank, MaxChars, PermittedInt, TrimSpace,
+  Validator, NotBlank, MaxChars, PermittedInt, PermittedValue, isComparable, TrimSpace,
   MinChars, Matches, EmailRX,
 };
