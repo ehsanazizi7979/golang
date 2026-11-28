@@ -120,31 +120,8 @@ function home(app, db, res) {
 function handle(req, res, url, app, db) {
   const p = url.pathname;
 
-  if (p === '/newsnippet/create' && req.method === 'GET') {
-    return snippetCreate(app, res);
-  }
-
-  if (p === '/newsnippet/create' && req.method === 'POST') {
-    let body = '';
-    // net/http caps a form body at 10MB; the demo caps the raw read above that
-    // so ParseForm() is the thing that rejects it.
-    req.on('data', (c) => { body += c; if (body.length > 12e6) req.destroy(); });
-    req.on('end', () => {
-      try {
-        snippetCreatePost(app, db, res, body, req.headers['content-type']);
-      } catch (err) {
-        // recoverPanic() would catch this in the real chain.
-        app.serverError(res, err);
-      }
-    });
-    return true;
-  }
-
-  if (p === '/newsnippet' || p === '/newsnippet/') return home(app, db, res);
-
-  const m = /^\/newsnippet\/view\/(\d+)$/.exec(p);
-  if (m) return snippetView(app, db, Number(m[1]), res);
-
+  // The /newsnippet* routes moved to chapter9.js in chapter 9, where they run
+  // behind the session middleware. What is left here is the form playground.
   if (p === '/forms' || p === '/forms/') {
     return send(res, 200, chapter8ui.indexPage());
   }

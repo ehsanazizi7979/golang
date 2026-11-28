@@ -26,12 +26,19 @@ const chapter5 = require('./snippetbox/chapter5');
 const chapter6 = require('./snippetbox/chapter6');
 const chapter7 = require('./snippetbox/chapter7');
 const chapter8 = require('./snippetbox/chapter8');
+const chapter9 = require('./snippetbox/chapter9');
+const session = require('./snippetbox/session');
 const models = require('./snippetbox/models');
 
 // Chapter 3.1: configuration comes from command-line flags, parsed before
 // anything else happens.
 const config = parseConfig(process.argv);
 const app = new Application(config);
+
+// Chapter 9.2: scs.New(), a store, and a lifetime of 12 hours — created once in
+// main() alongside the decoder, then injected via the application struct.
+app.sessionManager = new session.SessionManager(new session.Table());
+app.sessionManager.Lifetime = 12 * 60 * 60 * 1000;
 
 // Chapter 4.4: the pool is created once in main(), not per request. Here it is
 // an in-memory table, but the shape is the same: one long-lived object, passed
@@ -420,8 +427,12 @@ function handler(req, res) {
   if (chapter6.handle(req, res, url, app)) return;
   // Chapter 7: the same application on httprouter, with clean URLs.
   if (chapter7.handle(req, res, url, app, db)) return;
-  // Chapter 8: the create form, Post-Redirect-Get and the form pipeline.
+  // Chapter 9: the same pages behind the session middleware, plus the table.
+  if (chapter9.handle(req, res, url, app, db)) return;
+  // Chapter 8: the form pipeline playground (its /newsnippet routes moved to
+  // chapter 9, where they gained sessions).
   if (chapter8.handle(req, res, url, app, db)) return;
+
   if (chapter2.handle(req, res, url, config, app)) return;
 
   // 1. The home route.

@@ -1,0 +1,363 @@
+<h2 class="sec" id="ch9" style="margin-top:0">Chapter 9 — Stateful HTTP</h2>
+<h3>“Sessions, and a message that shows up exactly once”</h3>
+<p class="lead">Everything so far has been stateless: each request arrived with no memory of any other. That is
+  fine for showing a snippet. It is not fine for telling <em>this</em> user, once, that the snippet they just
+  created was saved. To do that, data has to survive between two requests from the same browser — and the only
+  thing a browser will reliably hand back is a cookie.</p>
+
+<p>The target is small and specific: after a successful <code>POST /snippet/create</code>, the user is redirected
+  to the new snippet and sees a one-time confirmation above it. Nobody else ever sees it, and refreshing makes it
+  disappear.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch9-01}}" alt="A wireframe of the snippet view page with a message bar above the snippet reading your new snippet was saved successfully.">
+  <figcaption><b>Figure 9.1</b> — the goal: a one-time message on the page the redirect lands on.</figcaption>
+</figure>
+
+<p>That is a <b>flash message</b> (or toast). Making it work needs a <em>session</em>: server-side storage, keyed by
+  a token the browser carries in a cookie.</p>
+
+<h2 class="sec" id="s91">9.1 · Choosing a session manager</h2>
+<p>Sessions have a lot of sharp edges — token generation, fixation, expiry, cookie flags, concurrent requests. The
+  book's advice is not to write this yourself, and to pick a maintained package.</p>
+
+<table class="tbl">
+  <thead><tr><th>Package</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>gorilla/sessions</code></td>
+      <td>Once the obvious choice. Now <b>unmaintained and archived</b>, so bugs — including security bugs — will
+          not be fixed. Avoid.</td>
+    </tr>
+    <tr>
+      <td><code>alexedwards/scs</code></td>
+      <td>Simple API, automatic load/save via middleware, and server-side storage in MySQL, PostgreSQL or Redis.
+          The book's recommendation, and what this project uses.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go get github.com/alexedwards/scs/v2@v2</span>
+<span class="out">go: downloading github.com/alexedwards/scs/v2 v2.5.0
+go get: added github.com/alexedwards/scs/v2 v2.5.0</span>
+<span class="prompt">$ go get github.com/alexedwards/scs/mysqlstore@latest</span>
+<span class="out">go: downloading github.com/alexedwards/scs/mysqlstore v0.0.0-20230217120314-6b1bedc0f08c
+go get: added github.com/alexedwards/scs/mysqlstore v0.0.0-20230217120314-6b1bedc0f08c</span></pre>
+</div>
+
+<h2 class="sec" id="s92">9.2 · Setting up the session manager</h2>
+<p>First, the table the MySQL store writes to:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>mysql&gt; — the sessions table</span><span class="lang">sql</span></div>
+  <pre class="code">USE snippetbox;
+
+CREATE TABLE sessions (
+    token CHAR(43) PRIMARY KEY,
+    data BLOB NOT NULL,
+    expiry TIMESTAMP(6) NOT NULL
+);
+
+CREATE INDEX sessions_expiry_idx ON sessions (expiry);</pre>
+</div>
+
+<p>Three columns, each doing one job. <code>token</code> is a unique random identifier for the session — 43
+  characters, because scs uses 32 bytes of <code>crypto/rand</code> base64url-encoded without padding.
+  <code>data</code> is the session data itself, as a gob-encoded <code>BLOB</code>. <code>expiry</code> is when the
+  session stops being valid; scs deletes expired rows so the table does not grow forever.</p>
+
+<p>Then the manager, built in <code>main()</code> and injected like every other dependency:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/main.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// Add a new sessionManager field to the application struct.</span>
+<span class="kw">type</span> application <span class="kw">struct</span> {
+    errorLog       *log.Logger
+    infoLog        *log.Logger
+    snippets       *models.SnippetModel
+    templateCache  map[<span class="kw">string</span>]*template.Template
+    formDecoder    *form.Decoder
+    sessionManager *scs.SessionManager
+}
+
+<span class="com">// Use the scs.New() function to initialize a new session manager. Then we</span>
+<span class="com">// configure it to use our MySQL database as the session store, and set a</span>
+<span class="com">// lifetime of 12 hours (so that sessions automatically expire 12 hours</span>
+<span class="com">// after first being created).</span>
+sessionManager := scs.New()
+sessionManager.Store = mysqlstore.New(db)
+sessionManager.Lifetime = 12 * time.Hour
+
+<span class="com">// And add the session manager to our application dependencies.</span>
+app := &amp;application{
+    errorLog:       errorLog,
+    infoLog:        infoLog,
+    snippets:       &amp;models.SnippetModel{DB: db},
+    templateCache:  templateCache,
+    formDecoder:    formDecoder,
+    sessionManager: sessionManager,
+}</pre>
+</div>
+
+<p>Those are two fields of many. <code>SessionManager</code> also carries <code>IdleTimeout</code>,
+  <code>Cookie</code> (name, path, domain, <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>,
+  <code>Persist</code>), <code>ErrorFunc</code>, and the store — all worth setting deliberately for a real
+  application.</p>
+
+<h4>The middleware, and where it does <em>not</em> go</h4>
+<p>Sessions only work once <code>LoadAndSave()</code> is in the chain: it reads the cookie on the way in, puts the
+  session data on the request context, and saves any changes on the way out.</p>
+<p>It should not go on the <code>/static/*filepath</code> route — serving a CSS file needs no state, and every
+  request would pay for a database round trip. So the chain splits in two: a <b>standard</b> chain for everything,
+  and a <b>dynamic</b> chain for the routes that need sessions.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// Leave the static files route unchanged.</span>
+fileServer := http.FileServer(http.Dir(<span class="str">"./ui/static/"</span>))
+router.Handler(http.MethodGet, <span class="str">"/static/*filepath"</span>, http.StripPrefix(<span class="str">"/static"</span>, fileServer))
+
+<span class="com">// Create a new middleware chain containing the middleware specific to our</span>
+<span class="com">// dynamic application routes. For now, this chain will only contain the</span>
+<span class="com">// LoadAndSave session middleware but we'll add more to it later.</span>
+dynamic := alice.New(app.sessionManager.LoadAndSave)
+
+<span class="com">// Update these routes to use the new dynamic middleware chain followed by</span>
+<span class="com">// the appropriate handler function. Note that because the alice ThenFunc()</span>
+<span class="com">// method returns a http.Handler (rather than a http.HandlerFunc) we also</span>
+<span class="com">// need to switch to registering the route using the router.Handler() method.</span>
+router.Handler(http.MethodGet, <span class="str">"/"</span>, dynamic.ThenFunc(app.home))
+router.Handler(http.MethodGet, <span class="str">"/snippet/view/:id"</span>, dynamic.ThenFunc(app.snippetView))
+router.Handler(http.MethodGet, <span class="str">"/snippet/create"</span>, dynamic.ThenFunc(app.snippetCreate))
+router.Handler(http.MethodPost, <span class="str">"/snippet/create"</span>, dynamic.ThenFunc(app.snippetCreatePost))
+
+standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)
+
+<span class="kw">return</span> standard.Then(router)</pre>
+</div>
+
+<p class="note"><b>What the demo does.</b> The same split exists in the running server: <code>/static/</code> is
+  served with no session at all, while <code>/newsnippet/*</code> runs inside
+  <code>sessionManager.LoadAndSave</code>. The &ldquo;MySQL&rdquo; is an in-memory table with the same three columns,
+  inspectable at <a href="http://localhost:3000/sessions" target="_blank" rel="noopener"><code>/sessions</code></a> —
+  which is the <code>SELECT * FROM sessions</code> the book runs by hand.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Without alice — the same thing, more typing</span><span class="lang">go</span></div>
+  <pre class="code">router.Handler(http.MethodGet, <span class="str">"/"</span>, app.sessionManager.LoadAndSave(http.HandlerFunc(app.home)))
+router.Handler(http.MethodGet, <span class="str">"/snippet/view/:id"</span>, app.sessionManager.LoadAndSave(http.HandlerFunc(app.snippetView)))
+<span class="com">// ... etc</span></pre>
+</div>
+
+<h2 class="sec" id="s93">9.3 · Working with session data</h2>
+<p>One line in <code>snippetCreatePost</code>, after the insert succeeds and before the redirect:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go</span><span class="lang">go</span></div>
+  <pre class="code">    id, err := app.snippets.Insert(form.Title, form.Content, form.Expires)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        app.serverError(w, err)
+        <span class="kw">return</span>
+    }
+
+    <span class="com">// Use the Put() method to add a string value ("Snippet successfully</span>
+    <span class="com">// created!") and the corresponding key ("flash") to the session data.</span>
+    app.sessionManager.Put(r.Context(), <span class="str">"flash"</span>, <span class="str">"Snippet successfully created!"</span>)
+
+    http.Redirect(w, r, fmt.Sprintf(<span class="str">"/snippet/view/%d"</span>, id), http.StatusSeeOther)</pre>
+</div>
+
+<p>Three things about that call. The first argument is the request <em>context</em> — scs uses it as a handle to
+  find the loaded session, which is also how it knows which response to save the data on. The second is the key
+  you will read it back with. And if the user has no session yet (or theirs has expired), the middleware creates a
+  fresh, empty one for them automatically.</p>
+
+<p>Reading it back is <code>PopString()</code>, not <code>GetString()</code>, because the message must be shown
+  once:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go</span><span class="lang">go</span></div>
+  <pre class="code">    <span class="com">// Use the PopString() method to retrieve the value for the "flash" key.</span>
+    <span class="com">// PopString() also deletes the key and value from the session data, so it</span>
+    <span class="com">// acts like a one-time fetch. If there is no matching key in the session</span>
+    <span class="com">// data this will return the empty string.</span>
+    flash := app.sessionManager.PopString(r.Context(), <span class="str">"flash"</span>)
+
+    data := app.newTemplateData(r)
+    data.Snippet = snippet
+    <span class="com">// Pass the flash message to the template.</span>
+    data.Flash = flash
+
+    app.render(w, http.StatusOK, <span class="str">"view.tmpl"</span>, data)</pre>
+</div>
+
+<p class="note"><b>Get versus Pop.</b> <code>GetString()</code> reads and leaves the value in place — right for a
+  username you display on every page, wrong for a one-time message. scs also offers <code>GetInt</code>,
+  <code>GetBool</code>, <code>GetBytes</code> and <code>GetTime</code>, plus the <code>Pop</code> variants of each.
+  <code>PopString()</code> on a missing key returns <code>""</code>, with no error.</p>
+
+<p>Then the field on the template data, and five lines of markup in <code>base.tmpl</code> so every page can show a
+  message:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates.go &amp; ui/html/base.tmpl</span><span class="lang">go + tmpl</span></div>
+  <pre class="code"><span class="kw">type</span> templateData <span class="kw">struct</span> {
+    CurrentYear <span class="kw">int</span>
+    Snippet     *models.Snippet
+    Snippets    []*models.Snippet
+    Form        <span class="kw">any</span>
+    Flash       <span class="kw">string</span> <span class="com">// Add a Flash field to the templateData struct.</span>
+}
+
+<span class="com">&lt;main&gt;
+    &lt;!-- Display the flash message if one exists --&gt;
+    {{with .Flash}}
+        &lt;div class='flash'&gt;{{.}}&lt;/div&gt;
+    {{end}}
+    {{template "main" .}}
+&lt;/main&gt;</span></pre>
+</div>
+
+<p><code>{{with}}</code> executes its block only if the value is not the empty string, so when the session has no
+  <code>"flash"</code> key the markup is not emitted at all — no empty bar, no placeholder.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch9-02}}" alt="The create form in a browser, filled in with the title The wren and a four-line haiku, One Year selected.">
+  <figcaption><b>Figure 9.2</b> — the form, filled in.</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch9-03}}" alt="The snippet view page for snippet #6 with a dark bar above it reading Snippet successfully created!">
+  <figcaption><b>Figure 9.3</b> — after the 303: the message, once, above the new snippet.</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch9-04}}" alt="The same snippet view page with no message bar at all.">
+  <figcaption><b>Figure 9.4</b> — refresh. The message is gone, because <code>PopString()</code> deleted it while
+    rendering figure 9.3. Same URL, same user, same session.</figcaption>
+</figure>
+
+<h4>Auto-displaying flash messages</h4>
+<p>Passing <code>Flash</code> through each handler will not scale: chapter 10 adds more forms, and every one of them
+  would need the same line. So the book moves it into <code>newTemplateData()</code>, which every handler already
+  calls:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/helpers.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) newTemplateData(r *http.Request) *templateData {
+    <span class="kw">return</span> &amp;templateData{
+        CurrentYear: time.Now().Year(),
+        <span class="com">// Add the flash message to the template data, if one exists.</span>
+        Flash:       app.sessionManager.PopString(r.Context(), <span class="str">"flash"</span>),
+    }
+}</pre>
+</div>
+
+<p>Now <code>snippetView</code> goes back to its chapter-8 form — no flash line at all — and the message still
+  appears, because the helper popped it. Any page rendered next will show it, which is exactly what a flash message
+  means.</p>
+
+<h4>Behind the scenes</h4>
+<p>Open the browser's developer tools and look at the cookies. There is one called <code>session</code>:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch9-05}}" alt="Firefox developer tools Network tab with the Cookies panel open, showing a request cookie named session with a long random token value.">
+  <figcaption><b>Figure 9.5</b> — the <code>session</code> cookie: a token,
+    <code>y9y1-mXyQUoAM6V5s9lXNjbZ_vXSGkO7jy-KL-di7A4</code>, and nothing else.</figcaption>
+</figure>
+
+<p>That value is the <b>session token</b>, sometimes called the session ID. It is high-entropy random data and it
+  carries <em>no session data of its own</em>. Query the table with it and the data appears:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>mysql&gt; — the row behind that cookie</span><span class="lang">sql</span></div>
+  <pre class="code">mysql&gt; SELECT * FROM sessions WHERE token = 'y9y1-mXyQUoAM6V5s9lXNjbZ_vXSGkO7jy-KL-di7A4';
++---------------------------------------------+---------------------------------------------------------------+
+| token                                       | data                                                          |
++---------------------------------------------+---------------------------------------------------------------+
+| y9y1-mXyQUoAM6V5s9lXNjbZ_vXSGkO7jy-KL-di7A4 | 0x26FF81030102FF820001020108446561646C696E6501FF8400010656.. |
++---------------------------------------------+---------------------------------------------------------------+
+1 row in set (0.00 sec)</pre>
+</div>
+
+<p>That <code>data</code> value is a gob-encoded representation of the session data, and it is rewritten every time
+  the data changes. So the whole mechanism is:</p>
+
+<ol class="steps">
+  <li>The <code>LoadAndSave()</code> middleware looks for a session cookie on each incoming request.</li>
+  <li>If one is present it reads the token, fetches the matching row (checking it has not expired), and puts the
+      session data on the request context.</li>
+  <li>Handlers read and write that data through the manager.</li>
+  <li>Before the response is returned, the middleware writes any changes back to the database.</li>
+</ol>
+
+<div class="note"><b>Why the data is not in the cookie.</b> A cookie is a value the client holds and can edit. A
+  token is a claim the client can only present. Putting session data in the cookie would mean trusting the client
+  not to alter it (some frameworks work around that by signing or encrypting the cookie, which has its own size and
+  rotation problems). Keeping it server-side and handing out an unguessable pointer sidesteps the question — and
+  makes <code>Destroy()</code> a genuinely effective logout, because the row holding the data is gone.</div>
+
+<h2 class="sec" id="ch9-demo">Chapter 9, running live</h2>
+<p>The demo's <code>/newsnippet/*</code> routes run inside the same <code>LoadAndSave</code> middleware. The
+  buttons below act on <em>your</em> session — the cookie in this browser — so the state you see is real, not a
+  simulation.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 9 controls</h3>
+    <span class="live"><i></i><span id="ch9State">connecting…</span></span>
+    <a class="btn" href="http://localhost:3000/sessions" target="_blank" rel="noopener" style="margin-left:auto">Open the sessions table ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>9.3 A message that lives for one request</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>Put</code>, <code>Get</code>, <code>Pop</code></span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch9="create">POST a snippet, then follow the redirect</button>
+      <button class="btn" data-ch9="put">Put a flash message</button>
+      <button class="btn" data-ch9="get">GetString (leaves it)</button>
+      <button class="btn" data-ch9="pop">PopString (removes it)</button>
+      <button class="btn" data-ch9="pop2">Pop it again</button>
+    </div>
+    <div class="resp" data-ch9-slot="flash" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>9.2 The sessions table</strong>
+      <span style="color:#7b8b93;font-size:14px">— one row per browser, keyed by a 43-character token</span></p>
+    <div class="row">
+      <button class="btn" data-ch9="rows">SELECT * FROM sessions</button>
+      <button class="btn" data-ch9="isolated">Two browsers, isolated</button>
+      <button class="btn" data-ch9="expire">Expire this session</button>
+    </div>
+    <div class="resp" data-ch9-slot="table" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Pages: <code>/sessions</code> · <code>/newsnippet/create</code> · <code>/api/session/state</code></span>
+    <a href="http://localhost:3000/sessions" target="_blank" rel="noopener">The table</a>
+    <a href="http://localhost:3000/newsnippet/create" target="_blank" rel="noopener">The real form</a>
+  </div>
+</div>
+
+<h2 class="sec" id="ch9-takeaways">What chapter 9 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>Use a maintained session package, not your own</td><td><code>alexedwards/scs</code>, as in the book</td></tr>
+    <tr><td><code>sessions</code> table: token, data, expiry</td><td><code>/sessions</code></td></tr>
+    <tr><td>One manager, built in <code>main()</code>, injected as a dependency</td><td>the <code>application</code> struct</td></tr>
+    <tr><td><code>LoadAndSave</code> on dynamic routes only</td><td><code>/static/</code> is outside it; <code>/newsnippet/*</code> is inside</td></tr>
+    <tr><td><code>Put</code> to write, <code>PopString</code> to read once, <code>GetString</code> to read and keep</td><td>the flash buttons, side by side</td></tr>
+    <tr><td>Flash message rendered from <code>base.tmpl</code> via <code>{{with .Flash}}</code></td><td>the dark bar after creating a snippet</td></tr>
+    <tr><td>Automatic display from <code>newTemplateData()</code></td><td>any page shows it, no handler changes</td></tr>
+    <tr><td>A session is per-browser and isolated by an unguessable token</td><td>&ldquo;Two browsers, isolated&rdquo;</td></tr>
+    <tr><td>Expiry, and expired rows swept</td><td>&ldquo;Expire this session&rdquo;, and the row disappears</td></tr>
+    <tr><td>The cookie holds a token, never the data</td><td><code>/api/session/state</code> and the table, side by side</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 10, <em>Security improvements</em>, starts on page 242 — and it starts exactly here, because the session
+  cookie is now the most valuable thing the application hands out. The chapter covers cookie settings
+  (<code>Secure</code>, <code>SameSite</code>), HTTPS with TLS, and the pieces that make a session you can actually
+  ship: user signup, login and logout, with <code>RenewToken()</code> after authentication.</p>

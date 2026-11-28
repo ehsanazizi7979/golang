@@ -132,6 +132,16 @@ table { width: 100%; border-collapse: collapse; font-size: 16px; margin-bottom: 
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #E4E5E7; vertical-align: top; }
 th { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: #9AA3AB; }
 
+.flash {
+    background-color: #283C46;
+    color: #FFFFFF;
+    font-weight: bold;
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
 .badge {
     display: inline-block;
     font-size: 13px;

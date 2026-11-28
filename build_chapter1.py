@@ -78,6 +78,11 @@ IMAGES = {
     "ch8-06": ROOT / "assets" / "ch8" / "06-errors-dump.jpg",
     "ch8-07": ROOT / "assets" / "ch8" / "07-blank-title.jpg",
     "ch8-08": ROOT / "assets" / "ch8" / "08-validation-error.jpg",
+    "ch9-01": ROOT / "assets" / "ch9" / "01-flash-message.jpg",
+    "ch9-02": ROOT / "assets" / "ch9" / "02-create-form.jpg",
+    "ch9-03": ROOT / "assets" / "ch9" / "03-flash-shown.jpg",
+    "ch9-04": ROOT / "assets" / "ch9" / "04-after-refresh.jpg",
+    "ch9-05": ROOT / "assets" / "ch9" / "05-session-cookie.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -148,6 +153,12 @@ def verify_pages() -> None:
         214: "Creating validation helpers",
         219: "Automatic form parsing",
         224: "app.decodePostForm(r, &form)",
+        225: "Stateful HTTP",
+        226: "Choosing a session manager",
+        227: "Setting up the session manager",
+        232: "Working with session data",
+        238: "Auto-displaying flash messages",
+        241: "LoadAndSave() middleware",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -281,7 +292,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–8 — <span>Introduction</span><br>&amp; Foundations to Forms</h1>
+    <h1>Chapters 1–9 — <span>Introduction</span><br>&amp; Foundations to Sessions</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -291,12 +302,13 @@ HERO = f"""
        the whole thing in middleware: security headers, request logging and panic recovery. Chapter seven swaps the
        router out for method-based routing and clean URLs, and chapter eight finally lets a user type something: an
        HTML form, parsed and validated and re-displayed when it is wrong, then a redirect so a refresh cannot submit
-       it twice.</p>
+       it twice. Chapter nine makes the application stateful: a session keyed by a random token in a cookie, and a
+       flash message that shows up once and is then gone.</p>
     <div class="meta">
-      <span>219 pages of source (pp. 6–224)</span>
-      <span>all 40 images embedded</span>
+      <span>236 pages of source (pp. 6–241)</span>
+      <span>all 45 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 100 min</span>
+      <span>Reading time ≈ 110 min</span>
     </div>
   </div>
 </div>
@@ -393,6 +405,14 @@ TOC = """
       <li><a href="#ch8-demo">Chapter 8 live</a></li>
       <li><a href="#ch8-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 9 · Stateful HTTP</p>
+    <ol>
+      <li><a href="#s91">9.1 Choosing a manager</a></li>
+      <li><a href="#s92">9.2 Setting it up</a></li>
+      <li><a href="#s93">9.3 Session data</a></li>
+      <li><a href="#ch9-demo">Chapter 9 live</a></li>
+      <li><a href="#ch9-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -410,6 +430,7 @@ def build() -> str:
     ch6 = (ROOT / "content" / "chapter6.html").read_text(encoding="utf-8")
     ch7 = (ROOT / "content" / "chapter7.html").read_text(encoding="utf-8")
     ch8 = (ROOT / "content" / "chapter8.html").read_text(encoding="utf-8")
+    ch9 = (ROOT / "content" / "chapter9.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -441,6 +462,8 @@ def build() -> str:
         + ch7.strip()
         + '\n<hr class="rule" id="chapter8">\n'
         + ch8.strip()
+        + '\n<hr class="rule" id="chapter9">\n'
+        + ch9.strip()
         + "\n</article></div>"
     )
 
@@ -449,7 +472,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–8 summary</title>
+<title>Let&#39;s Go — chapters 1–9 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -457,11 +480,11 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–8 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–9 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
-    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7 and 193–224 for chapter 8. All 40 images — the book cover,
-    the app mock-up, and 38 figures (chapter 3 has none) — were extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
+    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8 and 225–241 for chapter 9. All 45
+    images — the book cover, the app mock-up, and 43 figures (chapter 3 has none) — were extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with
     <code>python3 build_chapter1.py</code>.

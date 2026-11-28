@@ -1,4 +1,4 @@
-/* Page script for chapter-one.html — the chapters 1-8 summary.
+/* Page script for chapter-one.html — the chapters 1-9 summary.
  *
  * Kept as a real .js file (rather than a Python string) so the escaping is
  * unambiguous; build_chapter1.py inlines it into the generated page. */
@@ -790,6 +790,90 @@
     });
   });
 
+
+  /* ------------------------------------------------------------ chapter 9 */
+
+  var CH9_SLOT = { create: 'flash', put: 'flash', get: 'flash', pop: 'flash', pop2: 'flash',
+                   rows: 'table', isolated: 'table', expire: 'table' };
+
+  function ch9Api(slot, kind, note, done) {
+    fetch(DEMO + '/api/session/demo/' + kind, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      cache: 'no-store',
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      message(slot, d.status, d.label, (note ? note + '\n\n' : '') + d.text);
+    }).catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch9]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch9');
+      var slot = document.querySelector('[data-ch9-slot="' + (CH9_SLOT[key] || 'flash') + '"]');
+      btn.disabled = true;
+      var done = function () { btn.disabled = false; };
+
+      if (key === 'create') {
+        // The real handler, through fetch with redirect: 'manual', then the
+        // 303 followed by hand so both responses can be shown.
+        fetch(DEMO + '/newsnippet/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'title=The+wren&content=The+wren%0AEarns+his+living%0ANoiselessly.%0A%0A-+Kobayashi+Issa&expires=365',
+          cache: 'no-store',
+          redirect: 'manual'
+        }).then(function (r) {
+          var loc = r.headers.get('location');
+          var cookie = r.headers.get('set-cookie');
+          return fetch(DEMO + loc, { cache: 'no-store' }).then(function (r2) {
+            return r2.text().then(function (body) {
+              var flash = /<div class='flash'>([\s\S]*?)<\/div>/.exec(body);
+              var head = [
+                'POST /newsnippet/create',
+                'HTTP/1.1 ' + r.status + ' ' + r.statusText,
+                'Set-Cookie: ' + (cookie ? cookie.split(';')[0] + '; …' : '(none — session already existed)'),
+                'Location: ' + loc,
+                '',
+                'The handler inserted the snippet and called',
+                '  app.sessionManager.Put(r.Context(), "flash", "Snippet successfully created!")',
+                'then redirected. LoadAndSave() wrote the session row and the cookie',
+                'on the way out.',
+                '',
+                'GET ' + loc,
+                'HTTP/1.1 ' + r2.status + ' ' + r2.statusText,
+                '',
+                flash
+                  ? 'The page rendered:\n  <div class=\'flash\'>' + flash[1] + '</div>\n\n' +
+                    'That PopString() has now deleted the key, so loading this URL\n' +
+                    'again shows no bar. Press this button twice and compare.'
+                  : 'No flash bar in the response — the key was already popped,\n' +
+                    'either by this click or an earlier one.'
+              ];
+              message(slot, r.status, '303 See Other → panel', head.join('\n'));
+            });
+          });
+        }).catch(failOn(slot)).then(done);
+        return;
+      }
+
+      if (key === 'rows') {
+        ch9Api(slot, 'rows', 'The rows behind every browser that has used this server:', done);
+        return;
+      }
+      if (key === 'isolated') {
+        ch9Api(slot, 'isolated', null, done);
+        return;
+      }
+      if (key === 'expire') {
+        ch9Api(slot, 'expire', 'Expiring your own session — the cookie survives, the row does not:', done);
+        return;
+      }
+      ch9Api(slot, key === 'pop2' ? 'pop' : key, null, done);
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -811,6 +895,7 @@
   badge('ch6State');
   badge('ch7State');
   badge('ch8State');
+  badge('ch9State');
 
   /* ------------------------------------------------------- replica form */
 

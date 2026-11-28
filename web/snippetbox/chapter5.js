@@ -38,6 +38,8 @@ function templateData(extra) {
     CurrentYear: new Date().getFullYear(),
     Snippet: null,
     Snippets: null,
+    // 9.3: every page gets the flash message, so no handler has to pass it.
+    Flash: '',
   }, extra || {});
 }
 
