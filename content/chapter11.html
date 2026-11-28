@@ -461,6 +461,12 @@ err = bcrypt.CompareHashAndPassword(hash, []<span class="kw">byte</span>(<span c
 }</pre>
 </div>
 
+<div class="note"><b>Chapter 12 rewrites this function.</b> Checking the session proves only that the user logged in
+  once, not that they still exist; but the honest check needs a database query, and this helper is called twice per
+  request. Chapter 12 does the query once in middleware and hands the answer down through the request's
+  <code>context.Context</code>, which is where the version shown below ends up. The interface — a bool on
+  <code>templateData</code> — does not change.</div>
+
 <p>The second needs the answer in the template data, so <code>templateData</code> gains a field and
   <code>newTemplateData()</code> fills it — once, for every render, so no handler can forget it:</p>
 

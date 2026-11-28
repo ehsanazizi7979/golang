@@ -1011,6 +1011,32 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 12 */
+
+  var CH12_SLOT = { syntax: 'ctx', keys: 'ctx', trace: 'chain', live: 'chain',
+                    cost: 'chain', delete: 'delete' };
+
+  function ch12Post(slot, kind, done) {
+    fetch(DEMO + '/auth/api/ch12', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: kind }),
+      cache: 'no-store',
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || 200, d.label, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch12]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch12');
+      var slot = document.querySelector('[data-ch12-slot="' + (CH12_SLOT[key] || 'ctx') + '"]');
+      btn.disabled = true;
+      ch12Post(slot, key, function () { btn.disabled = false; });
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -1035,6 +1061,7 @@
   badge('ch9State');
   badge('ch10State');
   badge('ch11State');
+  badge('ch12State');
 
   /* ------------------------------------------------------- replica form */
 

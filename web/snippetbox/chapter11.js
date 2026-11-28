@@ -42,11 +42,25 @@ const forms = require('./forms');
 const validator = require('./validator');
 const users = require('./users');
 const chapter11ui = require('./chapter11ui');
+const rc = require('./requestcontext');
 
 const UI_ROOT = path.join(__dirname, 'ui', 'html11');
 const CACHE = () => chapter5.newTemplateCache(UI_ROOT);
 
 const PREFIX = '/auth';
+
+/* ------------------------------------------------------- 12.1 the key */
+
+/*
+ * context.go
+ *
+ *   type contextKey string
+ *   const isAuthenticatedContextKey = contextKey("isAuthenticated")
+ *
+ * A custom key type, so a third-party package storing something under the
+ * string "isAuthenticated" cannot collide with us.
+ */
+const isAuthenticatedContextKey = rc.contextKey('isAuthenticated');
 
 /* ------------------------------------------------------------ templateData */
 
@@ -74,9 +88,75 @@ function templateData(app, req, extra) {
 
 /* ------------------------------------------------------------- 11.6 auth */
 
-// helpers.go: app.isAuthenticated(r)
+/*
+ * helpers.go, as 12.2 rewrites it:
+ *
+ *   func (app *application) isAuthenticated(r *http.Request) bool {
+ *       isAuthenticated, ok := r.Context().Value(isAuthenticatedContextKey).(bool)
+ *       if !ok {
+ *           return false
+ *       }
+ *       return isAuthenticated
+ *   }
+ *
+ * No session lookup, no database round trip — it reads a value that the
+ * authenticate() middleware has already put there. And the failing type
+ * assertion falls back to `false`: if the key is absent, the request is not
+ * authenticated, which is the safe answer.
+ */
 function isAuthenticated(app, req) {
-  return app.sessionManager.Exists(req, 'authenticatedUserID');
+  const value = reqContext(req).Value(isAuthenticatedContextKey);
+  if (typeof value !== 'boolean') return false;
+  return value;
+}
+
+/*
+ * The context as the middleware left it. Server requests arrive as Node's
+ * IncomingMessage, which has no Context() method — so the authenticate()
+ * middleware attaches one, and a request that never went through it falls back
+ * to the background context, where every lookup fails and isAuthenticated() is
+ * false. That is the same behaviour as a handler reached outside the chain.
+ */
+function reqContext(req) {
+  if (req.__ctx) return req.__ctx;
+  if (typeof req.Context === 'function') return req.Context();
+  return rc.Context.background();
+}
+
+/*
+ * middleware.go: authenticate()
+ *
+ * One session read, at most one database query, and then the answer is carried
+ * for the rest of the request. This is the chapter's fix for isAuthenticated()
+ * being called twice per request — once by requireAuthentication() and once by
+ * newTemplateData() — and querying the database both times.
+ */
+function authenticate(app) {
+  return function authenticateMiddleware(req, res, next) {
+    const id = app.sessionManager.GetInt(req, 'authenticatedUserID');
+    if (!id) {
+      // No id in the session: the request is passed on UNCHANGED, with a
+      // context that never gained the key.
+      req.__ctx = reqContext(req);
+      return next(req, res);
+    }
+
+    const [exists, err] = app.users.Exists(id);
+    if (err) {
+      app.serverError(res, err);
+      return;
+    }
+
+    if (exists) {
+      // A COPY of the request, carrying a context that has the key. The
+      // original request object is untouched.
+      req.__ctx = rc.WithValue(reqContext(req), isAuthenticatedContextKey, true);
+      req.__copied = true;
+    } else {
+      req.__ctx = reqContext(req);
+    }
+    return next(req, res);
+  };
 }
 
 /*
@@ -451,6 +531,10 @@ function handle(req, res, url, app, db) {
   const dynamic = [
     (rq, rs, next) => app.sessionManager.LoadAndSave((a, b) => next(a, b))(rq, rs),
     (rq, rs, next) => noSurf(app, next)(rq, rs),
+    // 12.2: the new link in the chain, after sessions (it needs the session)
+    // and after noSurf (which reads the body). Everything downstream — the
+    // protected chain included, since it appends — now sees the result.
+    (rq, rs, next) => authenticate(app)(rq, rs, next),
   ];
   const protectedChain = dynamic.concat([
     (rq, rs, next) => requireAuthentication(app, next)(rq, rs),
@@ -458,6 +542,30 @@ function handle(req, res, url, app, db) {
 
   const unprotected = (fn) => chain(dynamic, fn);
   const protectedRoute = (fn) => chain(protectedChain, fn);
+
+  // ------------------------------------------ 12.2 the context API (JSON)
+  if (route === '/api/ch12' && method === 'POST') {
+    // Same chain as everything else, so the trace is of the real middleware
+    // order rather than a hand-built diagram.
+    const run = (payload) => chapter11ui.ch12(app, db, req, payload);
+    const collect = (rq, rs) => {
+      let payload = {};
+      try { payload = JSON.parse(rq.__rawBody || '{}'); } catch (e) { payload = {}; }
+      let out;
+      try {
+        out = run(payload);
+      } catch (err) {
+        out = { status: 500, label: 'error', text: String(err.message) };
+      }
+      const buf = Buffer.from(JSON.stringify(out), 'utf8');
+      rs.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': buf.length });
+      rs.end(buf);
+    };
+    // deliberately NOT the JSON shortcut above: this goes through dynamic, so
+    // authenticate() really runs and the trace is of this request.
+    unprotected(collect)(req, res);
+    return true;
+  }
 
   // ---------------------------------------------------------------- the API
   if (route.startsWith('/api/')) {
@@ -510,6 +618,8 @@ module.exports = {
   handle,
   PREFIX,
   isAuthenticated,
+  authenticate,
+  isAuthenticatedContextKey,
   requireAuthentication,
   noSurf,
   csrfToken,

@@ -141,6 +141,10 @@ class Table {
     this.rejected = 0;
     this.authAttempts = 0;
     this.authFailures = 0;
+    // 12.2: every IsAuthenticated check is a round trip to the database in the
+    // book, so the number of them is the number of queries the middleware saves
+    // or costs. The demo shows this count.
+    this.existsCalls = 0;
   }
 
   all() {
@@ -228,7 +232,17 @@ class UserModel {
     return [row.id, null, 'match'];
   }
 
+  /*
+   * 12.2 rewrites Exists() so it can answer the question the middleware needs:
+   * does this id belong to a user who still exists? The book's SQL is
+   *
+   *   SELECT EXISTS(SELECT true FROM users WHERE id = ?)
+   *
+   * which returns one row containing true or false — never sql.ErrNoRows, so
+   * there is no "not found" case to handle separately.
+   */
   Exists(id) {
+    this.table.existsCalls += 1;
     return [Boolean(this.table.byID(id)), null];
   }
 }

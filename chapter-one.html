@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–11 summary</title>
+<title>Let&#39;s Go — chapters 1–12 summary</title>
 <style>
 :root{
   --ink:#283c46; --soft:#54636c; --faint:#7b8b93; --paper:#fff; --page:#f1f3f6;
@@ -126,7 +126,7 @@ footer a{border:0;text-decoration:underline}
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–11 — <span>Introduction</span><br>&amp; Foundations to Authentication</h1>
+    <h1>Chapters 1–12 — <span>Introduction</span><br>&amp; Foundations to Request Context</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -141,10 +141,10 @@ footer a{border:0;text-decoration:underline}
        certificate, an HTTPS-only server, the TLS settings worth changing, and connection timeouts that stop a slow
        client from holding a connection open forever.</p>
     <div class="meta">
-      <span>307 pages of source (pp. 6–312)</span>
+      <span>315 pages of source (pp. 6–320)</span>
       <span>all 67 images embedded</span>
       <span>Live demo on port 3000</span>
-      <span>Reading time ≈ 145 min</span>
+      <span>Reading time ≈ 155 min</span>
     </div>
   </div>
 </div>
@@ -268,6 +268,13 @@ footer a{border:0;text-decoration:underline}
       <li><a href="#s117">11.7 CSRF</a></li>
       <li><a href="#ch11-demo">Chapter 11 live</a></li>
       <li><a href="#ch11-takeaways">Takeaways</a></li>
+    </ol>
+    <p class="part">Chapter 12 · Request context</p>
+    <ol>
+      <li><a href="#s121">12.1 How it works</a></li>
+      <li><a href="#s122">12.2 Auth via context</a></li>
+      <li><a href="#ch12-misuse">When not to use it</a></li>
+      <li><a href="#ch12-takeaways">Takeaways</a></li>
     </ol>
   </nav>
 <article><div class="cover">
@@ -5599,6 +5606,12 @@ err = bcrypt.CompareHashAndPassword(hash, []<span class="kw">byte</span>(<span c
 }</pre>
 </div>
 
+<div class="note"><b>Chapter 12 rewrites this function.</b> Checking the session proves only that the user logged in
+  once, not that they still exist; but the honest check needs a database query, and this helper is called twice per
+  request. Chapter 12 does the query once in middleware and hands the answer down through the request's
+  <code>context.Context</code>, which is where the version shown below ends up. The interface — a bool on
+  <code>templateData</code> — does not change.</div>
+
 <p>The second needs the answer in the template data, so <code>templateData</code> gains a field and
   <code>newTemplateData()</code> fills it — once, for every render, so no handler can forget it:</p>
 
@@ -5935,15 +5948,315 @@ content-length: 0</span></pre>
   hanging — the <code>authenticatedUserID</code> that every handler has to look up in the session, and the per-request
   data that is copied into every template — and threads them through the request's own <code>context.Context</code>, so
   that <code>isAuthenticated()</code> stops being a database of one and becomes a value the middleware puts there once.</p>
+<hr class="rule" id="chapter12">
+<h2 class="sec" id="ch12" style="margin-top:0">Chapter 12 — Using request context</h2>
+<h3>“Do the check once, then carry the answer”</h3>
+<p class="lead">Chapter 11 left a small lie in the codebase. <code>isAuthenticated()</code> answers “is this user
+  logged in?” by looking for a key in the session — and a session keeps saying yes even after the account it names has
+  been deleted. This chapter fixes the lie, and then fixes the bill that comes with fixing it.</p>
+
+<p>The problem is two problems, and they pull in opposite directions:</p>
+
+<ol class="steps">
+  <li><b>Correctness.</b> A session saying <code>authenticatedUserID = 7</code> proves only that the user logged in
+      once, not that user 7 still exists. Deleting an account should log that person out immediately.</li>
+  <li><b>Cost.</b> The fix is a database query. But <code>isAuthenticated()</code> is called <em>twice</em> per
+      request — once by <code>requireAuthentication()</code> and once by <code>newTemplateData()</code> — so putting
+      the query inside the helper means two identical round trips on every page.</li>
+</ol>
+
+<p>The answer is to do the check once, in middleware, and hand the result to everything downstream. Go has a mechanism
+  for exactly that, and it is already on every request: <code>context.Context</code>.</p>
+
+<h2 class="sec" id="s121">12.1 · How request context works</h2>
+<p>Every <code>*http.Request</code> carries a context — a small value bag whose lifetime is the request itself. Chapter
+  6's middleware chain is the obvious place to put something into it: the middleware runs first, the handlers run
+  after, and the context travels with the request between them.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>The syntax, in its most explicit form</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// Where r is a *http.Request...</span>
+ctx := r.Context()
+ctx = context.WithValue(ctx, <span class="str">"isAuthenticated"</span>, <span class="kw">true</span>)
+r = r.WithContext(ctx)</pre>
+</div>
+
+<p>Three lines, and each one is doing something slightly unexpected:</p>
+
+<ul>
+  <li><code>r.Context()</code> returns the context the request already has.</li>
+  <li><code>context.WithValue()</code> does not write into it. It returns a <b>new context</b> that wraps the old one
+      and adds a single key-value pair. The original is untouched.</li>
+  <li><code>r.WithContext()</code> does not write into the request either. It returns a <b>copy of the
+      <code>*http.Request</code></b> holding the new context. The original request is untouched.</li>
+</ul>
+
+<p>That third point is the one to sit with, because it explains everything that follows. You are not mutating a
+  request; you are making a new one and passing it onwards. The book makes the same code more idiomatic by nesting the
+  two calls, which is honest about what is happening:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>The same thing, less verbosely</span><span class="lang">go</span></div>
+  <pre class="code">ctx = context.WithValue(r.Context(), <span class="str">"isAuthenticated"</span>, <span class="kw">true</span>)
+r = r.WithContext(ctx)</pre>
+</div>
+
+<h3>Reading it back, and the assertion</h3>
+<p>Context values are stored as <code>any</code> — Go's empty interface — because the package cannot know what you put
+  in. So retrieving one requires a type assertion, and the assertion can fail:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Retrieval</span><span class="lang">go</span></div>
+  <pre class="code">isAuthenticated, ok := r.Context().Value(<span class="str">"isAuthenticated"</span>).(bool)
+<span class="kw">if</span> !ok {
+    <span class="kw">return</span> errors.New(<span class="str">"could not convert value to bool"</span>)
+}</pre>
+</div>
+
+<p><code>ok</code> is <code>false</code> in two different situations that you must not conflate: the key is not there,
+  or it is there and holds something that is not a <code>bool</code>. Either way you do not have an answer, and
+  section 12.2 chooses to treat “no answer” as “not authenticated”.</p>
+
+<h3>Avoiding key collisions</h3>
+<p>The snippet above uses the string <code>"isAuthenticated"</code> as a key, and that is a bug waiting to happen. Any
+  third-party package in the same binary is free to store its own data under the same string, and then one of you
+  reads the other's value. Go's answer is to give the key a type of its own:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>cmd/web/context.go — the whole file</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">package</span> main
+
+<span class="kw">type</span> contextKey <span class="kw">string</span>
+
+<span class="kw">const</span> isAuthenticatedContextKey = contextKey(<span class="str">"isAuthenticated"</span>)</pre>
+</div>
+
+<p>Two keys are now equal only if they are both <code>contextKey</code> values with the same text — so a package using
+  the plain string <code>"isAuthenticated"</code> cannot collide with this one, even though the text is identical. And
+  the constant is lower-case, so nothing outside package <code>main</code> can name it at all.</p>
+
+<div class="note"><b>Why not a struct key?</b> The usual advice is the strongest form: an unexported empty struct
+  type, <code>type ctxKey struct{}</code>, where the key is <code>ctxKey{}</code> and no string exists to guess. The
+  book's <code>contextKey string</code> is a middle ground — still collision-proof by type, still readable in a
+  debugger. Both are correct; the string version is easier to reason about while learning.</div>
+
+<h2 class="sec" id="s122">12.2 · Request context for authentication/authorization</h2>
+<p>Four small changes, in this order: give the model a real <code>Exists()</code>, define the key, write the
+  middleware, and point the helper at the context instead of the session.</p>
+
+<h3>1. A model method that answers the actual question</h3>
+<p>Chapter 11's <code>Exists()</code> was a placeholder. It becomes a real query, and the SQL is written so there is no
+  “not found” case to handle: <code>SELECT EXISTS(...)</code> always returns one row containing <code>true</code> or
+  <code>false</code>, never <code>sql.ErrNoRows</code>.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/users.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (m *UserModel) Exists(id <span class="kw">int</span>) (<span class="kw">bool</span>, <span class="kw">error</span>) {
+    <span class="kw">var</span> exists <span class="kw">bool</span>
+    stmt := <span class="str">"SELECT EXISTS(SELECT true FROM users WHERE id = ?)"</span>
+    err := m.DB.QueryRow(stmt, id).Scan(&amp;exists)
+    <span class="kw">return</span> exists, err
+}</pre>
+</div>
+
+<h3>2. The key</h3>
+<p>The two lines from 12.1, in their own file, for exactly the reason the book gives: a key used by more than one
+  file deserves a name, and a name used as a context key deserves a type.</p>
+
+<h3>3. The middleware — and the copy</h3>
+<p>This is the chapter's centre of gravity. Read it for what it does in the two branches, not for what it computes:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/middleware.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) authenticate(next http.Handler) http.Handler {
+    <span class="kw">return</span> http.HandlerFunc(<span class="kw">func</span>(w http.ResponseWriter, r *http.Request) {
+        <span class="com">// GetInt() returns 0 when the key is absent, which is the "not logged in" case.</span>
+        id := app.sessionManager.GetInt(r.Context(), <span class="str">"authenticatedUserID"</span>)
+        <span class="kw">if</span> id == 0 {
+            next.ServeHTTP(w, r)
+            <span class="kw">return</span>
+        }
+
+        <span class="com">// The id is only a claim. Ask the database whether the user exists.</span>
+        exists, err := app.users.Exists(id)
+        <span class="kw">if</span> err != <span class="kw">nil</span> {
+            app.serverError(w, err)
+            <span class="kw">return</span>
+        }
+
+        <span class="kw">if</span> exists {
+            ctx := context.WithValue(r.Context(), isAuthenticatedContextKey, <span class="kw">true</span>)
+            r = r.WithContext(ctx)
+        }
+
+        next.ServeHTTP(w, r)
+    })
+}</pre>
+</div>
+
+<p>Two things to be precise about, because the book is:</p>
+
+<ul>
+  <li>When there is <b>no</b> valid user, the request is passed on <b>unchanged</b> — same pointer, same context, no
+      key. Nothing downstream can distinguish “never logged in” from “logged in as someone who has since been
+      deleted”, and nothing downstream needs to.</li>
+  <li>When there <b>is</b> a valid user, the request passed on is a <b>copy</b>, and the original never learns the
+      answer. Any handler that receives the original request — a handler wired outside the chain, say — sees no key
+      and therefore no authentication. This is a good failure mode.</li>
+</ul>
+
+<h3>4. The chain, and the helper</h3>
+<p>The middleware joins <code>dynamic</code>, after <code>LoadAndSave</code> (it needs the session) and after
+  <code>noSurf</code> (which reads the body):</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code">    dynamic := alice.New(app.sessionManager.LoadAndSave, noSurf, app.authenticate)
+    <span class="com">// ...</span>
+    protected := dynamic.Append(app.requireAuthentication)</pre>
+</div>
+
+<p>Because <code>protected</code> is built by appending to <code>dynamic</code>, <code>authenticate()</code> runs for
+  the protected routes too — ahead of <code>requireAuthentication()</code>, which is exactly what it needs, since that
+  middleware's job is now to read what <code>authenticate()</code> wrote.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/helpers.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) isAuthenticated(r *http.Request) <span class="kw">bool</span> {
+    isAuthenticated, ok := r.Context().Value(isAuthenticatedContextKey).(<span class="kw">bool</span>)
+    <span class="kw">if</span> !ok {
+        <span class="kw">return</span> <span class="kw">false</span>
+    }
+    <span class="kw">return</span> isAuthenticated
+}</pre>
+</div>
+
+<p>The signature is unchanged, and so is every call site. What changed is the cost: this function no longer touches the
+  session, and it cannot touch the database. Call it twice in a request or twenty times, the answer was paid for once,
+  by <code>authenticate()</code>.</p>
+
+<p>And the failing assertion is deliberately lenient. If the key is missing — because the request went through a chain
+  without <code>authenticate()</code>, or because the user is not logged in, or because someone stored a string under
+  that key — the answer is <code>false</code>. Assuming a stranger is a stranger is the only safe default.</p>
+
+<h3>The proof</h3>
+<p>Nothing about the application's visible behaviour changes, which is the point: it still compiles, still logs in,
+  still logs out. To see that it now does something the old version could not, delete the logged-in user out from
+  under the session:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">mysql&gt; USE snippetbox;</span>
+<span class="prompt">mysql&gt; DELETE FROM users WHERE email = 'bob@example.com';</span>
+<span class="out">Query OK, 1 row affected (0.01 sec)</span></pre>
+</div>
+
+<p>Refresh the browser. The session still contains <code>authenticatedUserID = 1</code>, and it will keep containing it
+  for another twelve hours — but <code>authenticate()</code> finds no row with that id, so it passes the request on
+  unchanged, <code>isAuthenticated()</code> returns <code>false</code>, the nav bar reverts to Signup and Login, and
+  <code>/snippet/create</code> redirects to the login page. The user has been logged out by a database row
+  disappearing.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 12 controls</h3>
+    <span class="live"><i></i><span id="ch12State">connecting…</span></span>
+    <a class="btn" href="http://localhost:3000/auth/" target="_blank" rel="noopener" style="margin-left:auto">Open the app ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>12.1 The syntax, and why the key has a type</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>WithValue</code> copies, <code>WithContext</code> copies,
+      a string key does not match</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch12="syntax">A copy, not a mutation</button>
+      <button class="btn" data-ch12="keys">String key vs. contextKey</button>
+    </div>
+    <div class="resp" data-ch12-slot="ctx" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>12.2 The middleware, traced on your own request</strong>
+      <span style="color:#7b8b93;font-size:14px">— which handler saw the original, and which saw a copy</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch12="trace">Trace the chain</button>
+      <button class="btn" data-ch12="live">This request's context</button>
+      <button class="btn" data-ch12="cost">Why one query, not two</button>
+    </div>
+    <div class="resp" data-ch12-slot="chain" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>12.2 Delete the user and watch them be logged out</strong>
+      <span style="color:#7b8b93;font-size:14px">— log in first, then delete your own account</span></p>
+    <div class="row">
+      <button class="btn" data-ch12="delete">DELETE FROM users (you)</button>
+    </div>
+    <div class="resp" data-ch12-slot="delete" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>API: <code>POST /auth/api/ch12</code> · the same middleware chain as every other route</span>
+    <a href="http://localhost:3000/auth/users" target="_blank" rel="noopener">The users table</a>
+  </div>
+</div>
+
+<p>The trace button is worth pressing twice: once logged out, once logged in. The first time, every handler reports the
+  original request and an empty context; the second, <code>authenticate</code> is the last handler to see the original,
+  and everything after it is a copy carrying <code>isAuthenticated=true</code>. The delete button then shows the
+  session still holding <code>authenticatedUserID</code> while the nav has already reverted — the two facts that
+  chapter 11 could not tell apart.</p>
+
+<h2 class="sec" id="ch12-misuse">A warning, and what not to put in a context</h2>
+<p>The chapter's aside is the most important paragraph in it, because context is easy to over-use. The Go documentation
+  is blunt: <em>use context values only for request-scoped data that transits processes and APIs.</em> The test is
+  whether the thing dies with the request.</p>
+
+<table>
+  <thead><tr><th>Belongs in the context</th><th>Does not</th></tr></thead>
+  <tbody>
+    <tr><td>Whether this request is authenticated</td><td>The logger</td></tr>
+    <tr><td>The current user's id or record</td><td>The template cache</td></tr>
+    <tr><td>A request id, for correlating log lines</td><td>The database connection pool</td></tr>
+    <tr><td>A deadline or cancellation signal</td><td>Configuration parsed from flags</td></tr>
+  </tbody>
+</table>
+
+<p>The reason is not style. Context values are <code>any</code>, so retrieving one is a runtime type assertion that can
+  fail — and a dependency fetched from a context is a dependency your compiler cannot see, which means a handler that
+  “just works” today fails at 3am because a middleware was reordered. Dependencies belong on the <code>application</code>
+  struct, exactly as chapter 3 arranged, or in a closure. The context is for facts about <em>this request</em>, and
+  <code>isAuthenticated</code> is a fact about this request.</p>
+
+<h2 class="sec" id="ch12-takeaways">What chapter 12 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td><code>WithValue</code> returns a new context wrapping the old one</td><td>“A copy, not a mutation” — the original still answers nil</td></tr>
+    <tr><td><code>WithContext</code> returns a copy of the request</td><td>the same, with two distinct object ids</td></tr>
+    <tr><td>Values are <code>any</code>, so retrieval is a type assertion</td><td><code>ok</code> is checked, and <code>false</code> is the safe default</td></tr>
+    <tr><td>A custom key type prevents third-party collisions</td><td>“String key vs. contextKey” — same text, no match</td></tr>
+    <tr><td>An unexported key cannot be named from another package</td><td><code>isAuthenticatedContextKey</code></td></tr>
+    <tr><td><code>SELECT EXISTS(...)</code> avoids the not-found case</td><td>“Trace the chain” reports the <code>Exists()</code> calls</td></tr>
+    <tr><td>Unauthenticated requests pass through <b>unchanged</b></td><td>the trace before logging in — all five hops see the original</td></tr>
+    <tr><td>Authenticated requests pass through as a <b>copy</b></td><td>the trace after logging in — hops 4 and 5 are copies</td></tr>
+    <tr><td>Doing the check once removes a query per request</td><td>“Why one query, not two”</td></tr>
+    <tr><td><code>isAuthenticated()</code> reads the context, not the session</td><td>every page's nav, at no cost</td></tr>
+    <tr><td>Deleting a user logs them out immediately</td><td>“DELETE FROM users (you)” — session unchanged, nav reverted</td></tr>
+    <tr><td>Context is for request-scoped data only</td><td>loggers, caches and pools stay on the <code>application</code> struct</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 13, <em>Optional Go features</em>, starts on page 321 — <code>go:embed</code> for the templates and static
+  files, so the binary carries its own assets, and a short look at generics. It is the first chapter since chapter 3
+  that is about the language rather than the application.</p>
 </article></div>
 <footer>
   <div class="wrap">
-    Summary of chapters 1–11 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–12 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
     chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
-    chapter 10 and 260–312 for chapter 11. All 67 images — the book cover, the app mock-up, and 65 figures (chapter 3
-    has none) — were
+    chapter 10, 260–312 for chapter 11 and 313–320 for chapter 12. All 67 images — the book cover, the app mock-up, and
+    65 figures (chapters 3 and 12 have none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port 3000. Rebuild this page with
@@ -6965,6 +7278,32 @@ content-length: 0</span></pre>
     });
   });
 
+  /* ----------------------------------------------------------- chapter 12 */
+
+  var CH12_SLOT = { syntax: 'ctx', keys: 'ctx', trace: 'chain', live: 'chain',
+                    cost: 'chain', delete: 'delete' };
+
+  function ch12Post(slot, kind, done) {
+    fetch(DEMO + '/auth/api/ch12', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: kind }),
+      cache: 'no-store',
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || 200, d.label, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch12]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch12');
+      var slot = document.querySelector('[data-ch12-slot="' + (CH12_SLOT[key] || 'ctx') + '"]');
+      btn.disabled = true;
+      ch12Post(slot, key, function () { btn.disabled = false; });
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -6989,6 +7328,7 @@ content-length: 0</span></pre>
   badge('ch9State');
   badge('ch10State');
   badge('ch11State');
+  badge('ch12State');
 
   /* ------------------------------------------------------- replica form */
 

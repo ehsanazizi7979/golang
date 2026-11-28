@@ -12,6 +12,7 @@
 
 const users = require('./users');
 const validator = require('./validator');
+const rc = require('./requestcontext');
 
 /* ------------------------------------------------------------------- pages */
 
@@ -649,4 +650,335 @@ function demo(app, db, req, kind, payload) {
   return { status: 404, label: 'unknown demo action', text: `no handler for ${kind}` };
 }
 
-module.exports = { usersPage, demo, layout };
+/* ------------------------------------------- 12.2 the request-context demo */
+
+/*
+ * The chapter-12 controls. Everything here reads the context that the real
+ * authenticate() middleware put on this request — the same one
+ * isAuthenticated() reads — so the trace is of what actually happened.
+ */
+function ch12(app, db, req, payload) {
+  const sm = app.sessionManager;
+  const table = app.users.table;
+  const kind = String(payload.kind || 'syntax');
+
+  const id = sm.GetInt(req, 'authenticatedUserID');
+  const inContext = (req.__ctx || rc.Context.background()).chain();
+  const KEY = require('./chapter11').isAuthenticatedContextKey;
+
+  /* ---------------------------------------------- the syntax, line by line */
+  if (kind === 'syntax') {
+    const req0 = new rc.Request({ method: 'GET', url: '/' });
+    const ctx1 = req0.Context();                                   // r.Context()
+    const ctx2 = rc.WithValue(ctx1, KEY, true);                    // context.WithValue
+    const req1 = req0.WithContext(ctx2);                           // r.WithContext
+
+    return {
+      status: 200,
+      label: 'a copy, not a mutation',
+      text: [
+        'ctx := r.Context()',
+        'ctx = context.WithValue(ctx, isAuthenticatedContextKey, true)',
+        'r = r.WithContext(ctx)',
+        '',
+        'Three lines, three things to notice:',
+        '',
+        `  1. WithValue returned a NEW context (id ${ctxObjectId(ctx2)}), wrapping the old`,
+        `     one (id ${ctxObjectId(ctx1)}). The old context is unchanged.`,
+        '',
+        `  2. WithContext returned a NEW request (id ${reqObjectId(req1)}). The original`,
+        `     request (id ${reqObjectId(req0)}) is unchanged — same method, same URL,`,
+        '     same context, no key in it.',
+        '',
+        '  3. Reading the value back needs a type assertion, because context',
+        '     values are stored as `any`:',
+        '',
+        '       v, ok := r.Context().Value(isAuthenticatedContextKey).(bool)',
+        '',
+        '  original request → ' + renderValue(req0.Context().Value(KEY)),
+        '  copied request   → ' + renderValue(req1.Context().Value(KEY)),
+        '',
+        'The original still answers nil. That is not a bug, it is the mechanism:',
+        'each middleware gets its own request pointer, and the copy it makes dies',
+        'with it unless it passes the copy on.',
+      ].join('\n'),
+    };
+  }
+
+  /* ------------------------------------- 12.1b the key-collision problem */
+  if (kind === 'keys') {
+    const ctx = rc.WithValue(rc.Context.background(), KEY, true);
+    const asString = ctx.Value('isAuthenticated');
+    const asKey = ctx.Value(KEY);
+    return {
+      status: 200,
+      label: 'a string key does not match',
+      text: [
+        'Storing a value under the plain string "isAuthenticated" works, and is what',
+        'the book shows first — then warns against:',
+        '',
+        '    ctx = context.WithValue(ctx, "isAuthenticated", true)   // works, fragile',
+        '',
+        'Any third-party package is free to use the same string for its own data,',
+        'and then one of you silently reads the other\'s value. So the key gets a',
+        'custom type:',
+        '',
+        '    type contextKey string',
+        '    const isAuthenticatedContextKey = contextKey("isAuthenticated")',
+        '',
+        'Now the key has a type of its own, and two keys are equal only if both are',
+        'contextKey values with the same text. Demonstrated on this request:',
+        '',
+        `    Value(contextKey("isAuthenticated")) → ${renderValue(asKey)}`,
+        `    Value("isAuthenticated")            → ${renderValue(asString)}   (string key)`,
+        '',
+        'Same text, different type, no match. That is the collision being prevented.',
+        '',
+        'Uniqueness alone is not enough, though: the book also exports nothing, so',
+        'the constant is package-private and no other package can name the key.',
+      ].join('\n'),
+    };
+  }
+
+  /* ------------------------------------- 12.2 the chain, traced for real */
+  if (kind === 'trace') {
+    /*
+     * The same middleware order, run against this request's real session and
+     * database, recording at each hop whether the handler saw the original
+     * request object or a copy, and what its context held.
+     */
+    const seen = [];
+    const record = (name, r) => {
+      seen.push({
+        handler: name,
+        requestSame: r === start,
+        context: (r.Context ? r.Context() : (r.__ctx || rc.Context.background())).chain(),
+      });
+      return r;
+    };
+
+    // Start from a clean background context — the point of the trace is to show
+    // the key APPEARING at the authenticate() hop, so it must not be pre-seeded
+    // with the one this request already carries.
+    const start = new rc.Request({ method: 'GET', url: '/snippet/create' });
+
+    const chain = [
+      rc.middleware('LoadAndSave', (r, next) => next(record('LoadAndSave', r))),
+      rc.middleware('noSurf', (r, next) => next(record('noSurf', r))),
+      rc.middleware('authenticate', (r, next) => {
+        record('authenticate', r);
+        if (!id) return next(r);                       // unchanged request
+        const [exists] = app.users.Exists(id);
+        if (!exists) return next(r);                   // unchanged request
+        const ctx = rc.WithValue(r.Context(), KEY, true);
+        return next(r.WithContext(ctx));               // A COPY from here on
+      }),
+      rc.middleware('requireAuthentication', (r, next) => next(record('requireAuthentication', r))),
+      rc.middleware('snippetCreate', (r, next) => next(record('snippetCreate (handler)', r))),
+    ];
+
+    rc.runChain(chain, 'response', start);
+
+    const lines = seen.map((t, i) => {
+      const ctx = t.context.length
+        ? t.context.map((c) => `${c.key}=${renderValue(c.value)}`).join(', ')
+        : '(empty)';
+      const which = t.requestSame ? 'original request' : 'a copy of the request';
+      return `${String(i + 1).padStart(2)}. ${t.handler.padEnd(26)} ${which.padEnd(22)} context: ${ctx}`;
+    });
+
+    lines.push('');
+    if (!id) {
+      lines.push('authenticatedUserID is not in your session, so authenticate() neither');
+      lines.push('queried the database nor made a copy. Every handler saw the original');
+      lines.push('request, the context stayed empty, and isAuthenticated() returns false.');
+    } else {
+      lines.push(`authenticatedUserID = ${id} and that row exists, so authenticate() put the`);
+      lines.push('key in a brand-new context and passed a COPY of the request onwards.');
+      lines.push('Everything after that point reads the context rather than the session:');
+      lines.push('');
+      lines.push('    func (app *application) isAuthenticated(r *http.Request) bool {');
+      lines.push('        isAuthenticated, ok := r.Context().Value(isAuthenticatedContextKey).(bool)');
+      lines.push('        if !ok { return false }');
+      lines.push('        return isAuthenticated');
+      lines.push('    }');
+      lines.push('');
+      lines.push('requireAuthentication() and newTemplateData() both call it, and now');
+      lines.push('both calls are free. Making this check robust — "does that user still');
+      lines.push('exist?" — would otherwise mean two identical queries per request.');
+    }
+    lines.push('');
+    lines.push('(The trace re-runs the middleware, so its Exists() call is a second');
+    lines.push('query on top of the one this request already made.)');
+    lines.push('');
+    lines.push(`Exists() calls on this server so far: ${table.existsCalls}`);
+
+    return { status: 200, label: 'the chain, traced', text: lines.join('\n') };
+  }
+
+  /* ------------------------------------- 12.2 the reason it matters */
+  if (kind === 'cost') {
+    return {
+      status: 200,
+      label: 'one query instead of two',
+      text: [
+        'isAuthenticated() is called twice in a request cycle:',
+        '',
+        '  1. requireAuthentication() — decide whether the handler may run',
+        '  2. newTemplateData()      — decide whether nav.tmpl shows Logout',
+        '',
+        'Before this chapter, both calls read the session. Cheap, but also a lie:',
+        'a session that says authenticatedUserID = 7 keeps saying it even after',
+        'user 7 has been deleted.',
+        '',
+        'Making the check robust — "does that user still exist?" — means a database',
+        'query. Doing it inside isAuthenticated() would mean:',
+        '',
+        '    GET /snippet/create  → 2 × SELECT EXISTS(SELECT true FROM users WHERE id = ?)',
+        '    any page with a nav  → 2 queries, every time, for every logged-in user',
+        '',
+        'With authenticate() in the chain:',
+        '',
+        '    GET /snippet/create  → 1 × SELECT EXISTS(...), then 0 more',
+        '',
+        'and the answer is available to every handler downstream — including the',
+        'ones that need it for cosmetic reasons, which should not be able to',
+        'trigger database work.',
+        '',
+        `This server has made ${table.existsCalls} Exists() call(s) since it started.`,
+        `There are ${table.rows.length} row(s) in users right now.`,
+      ].join('\n'),
+    };
+  }
+
+  /* ------------------------------------- 12.2 delete the user, stay logged in */
+  if (kind === 'delete') {
+    if (!id) {
+      return {
+        status: 400,
+        label: 'log in first',
+        text: [
+          'This demo deletes the account you are currently logged in as, then shows',
+          'that the very next request is treated as logged out — even though the',
+          'session still says otherwise.',
+          '',
+          'Log in first: POST /auth/api/login (bob@example.com / pa$$word), or use the',
+          'button in the chapter-11 controls.',
+        ].join('\n'),
+      };
+    }
+
+    const row = table.byID(id);
+    if (!row) {
+      return {
+        status: 200,
+        label: 'already deleted',
+        text: `No user with id ${id} — the account is already gone.`,
+      };
+    }
+
+    const email = row.email;
+    const name = row.name;
+
+    // The session deliberately keeps authenticatedUserID: that is how the book
+    // reproduces the bug, by deleting the row and leaving the session alone.
+    table.rows = table.rows.filter((r) => r.id !== id);
+
+    const [stillExists] = app.users.Exists(id);
+
+    return {
+      status: 200,
+      label: `deleted user ${id} — now refresh the page`,
+      text: [
+        'mysql> DELETE FROM users WHERE email = \'' + email + '\';',
+        'Query OK, 1 row affected',
+        '',
+        `Deleted "${name}" (id ${id}) from the users table.`,
+        '',
+        'Your session was NOT touched. It still contains:',
+        '',
+        '    ' + JSON.stringify(sm.Get(req, 'authenticatedUserID') !== undefined
+          ? { authenticatedUserID: sm.Get(req, 'authenticatedUserID') }
+          : {}),
+        '',
+        'Before chapter 12, that was the whole check — the key exists, so the user',
+        'is logged in. The application would happily keep serving authenticated',
+        'pages for an account that no longer exists, until the session expired',
+        'twelve hours later.',
+        '',
+        'After chapter 12, authenticate() asks the database:',
+        '',
+        `    app.users.Exists(${id})  →  ${stillExists}`,
+        '',
+        'so the next request through the chain is treated as unauthenticated: the',
+        'nav reverts to Signup/Login, and /snippet/create redirects to /user/login.',
+        '',
+        'Reload http://localhost:3000/auth/ and then press "Who am I?" in the',
+        'chapter-11 controls to see it.',
+        '',
+        'The session is still there — it just no longer means what it did. That is',
+        'the difference between "the session claims a user id" and "the user',
+        'exists", and it is the reason the middleware earns its query.',
+      ].join('\n'),
+    };
+  }
+
+  /* ------------------------------------- the live context of this request */
+  if (kind === 'live') {
+    return {
+      status: 200,
+      label: 'this request\'s context',
+      text: [
+        'The request that carried this button press went through the real chain:',
+        '',
+        '    dynamic := alice.New(app.sessionManager.LoadAndSave, noSurf, app.authenticate)',
+        '',
+        'so by the time the handler ran, its context held:',
+        '',
+        inContext.length
+          ? inContext.map((c) => `    ${c.key} = ${renderValue(c.value)}  (${c.type})`).join('\n')
+          : '    (nothing — authenticate() made no copy for this request)',
+        '',
+        'isAuthenticated(r) on this request → ' + String(isAuthenticatedNow(app, req)),
+        '',
+        'session data: ' + JSON.stringify(req.__session ? req.__session.data : {}),
+        '',
+        inContext.length
+          ? 'authenticate() found authenticatedUserID in the session AND a matching' +
+            '\nrow in users, so it passed a copy of the request downstream with the key' +
+            '\nset. The handler never looked at the session to find out.'
+          : 'Either there is no authenticatedUserID in the session, or the id no longer' +
+            '\nmatches a row in users. Either way the request went downstream unchanged,' +
+            '\nand isAuthenticated() answers false without any database work of its own.',
+      ].join('\n'),
+    };
+  }
+
+  return { status: 404, label: 'unknown action', text: `no chapter-12 handler for ${kind}` };
+}
+
+function isAuthenticatedNow(app, req) {
+  const v = (req.__ctx || rc.Context.background()).Value(
+    require('./chapter11').isAuthenticatedContextKey);
+  return v === true;
+}
+
+/* Small helpers so the trace can talk about object identity without printing
+ * a whole object. */
+let __objSeq = 0;
+const __objIds = new WeakMap();
+function objectId(obj) {
+  if (!__objIds.has(obj)) { __objSeq += 1; __objIds.set(obj, __objSeq); }
+  return __objIds.get(obj);
+}
+function ctxObjectId(c) { return '@' + objectId(c); }
+function reqObjectId(r) { return '@' + objectId(r); }
+
+function renderValue(v) {
+  if (v === undefined) return 'nil';
+  if (v === null) return 'nil';
+  if (typeof v === 'string') return JSON.stringify(v);
+  return String(v);
+}
+
+module.exports = { usersPage, demo, ch12, layout };
