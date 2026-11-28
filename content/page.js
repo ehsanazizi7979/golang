@@ -1091,6 +1091,56 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 14 */
+
+  var CH14_SLOT = { verbose: 'tests', plain: 'tests', buggy: 'tests', suite: 'tests',
+                    'flag-run': 'flags', 'flag-sub': 'flags', 'flag-skip': 'flags',
+                    'flag-failfast': 'flags', 'flag-cached': 'flags', 'flag-count': 'flags',
+                    'server-missing': 'server', 'server-ok': 'server',
+                    mock: 'models', csrf: 'models', integration: 'models', 'integration-short': 'models',
+                    coverage: 'coverage', 'coverage-sat': 'coverage' };
+
+  // The run buttons map onto the demo's two API shapes: the test runner takes
+  // flags, the rest take a kind.
+  function ch14Payload(key) {
+    if (key === 'verbose') return { kind: 'tests', verbose: true };
+    if (key === 'plain') return { kind: 'tests', verbose: false };
+    if (key === 'buggy') return { kind: 'tests', verbose: true, buggy: true };
+    if (key === 'suite') return { kind: 'suite' };
+    if (key === 'server-missing') return { kind: 'server', route: false };
+    if (key === 'server-ok') return { kind: 'server', route: true };
+    if (key === 'integration-short') return { kind: 'integration', short: true };
+    if (key === 'coverage') return { kind: 'coverage', mode: 'count' };
+    if (key === 'coverage-sat') return { kind: 'coverage', mode: 'saturate' };
+    if (key.indexOf('flag-') === 0) return { kind: 'flags', flag: key.slice(5) };
+    return { kind: key };
+  }
+
+  document.querySelectorAll('[data-ch14]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch14');
+      var slot = document.querySelector('[data-ch14-slot="' + (CH14_SLOT[key] || 'tests') + '"]');
+      btn.disabled = true;
+      slot.hidden = false;
+      slot.innerHTML = '<div class="resp__bar"><span class="status">...</span>' +
+        '<span style="margin-left:auto;color:#6d7c84">running the suite</span></div>';
+      fetch(DEMO + '/api/ch14', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ch14Payload(key)),
+        cache: 'no-store'
+      }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          // The runner is slow on the first coverage run because it forks a
+          // child process; show the label the demo reported instead of a
+          // generic 200 so the reader can see which run this was.
+          message(slot, d.status || 200, d.label, d.text);
+        })
+        .catch(failOn(slot))
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -1117,6 +1167,7 @@
   badge('ch11State');
   badge('ch12State');
   badge('ch13State');
+  badge('ch14State');
 
   /* ------------------------------------------------------- replica form */
 

@@ -108,6 +108,8 @@ IMAGES = {
     "ch13-01": ROOT / "assets" / "ch13" / "01-home-embedded.jpg",
     "ch13-02": ROOT / "assets" / "ch13" / "02-css-served.jpg",
     "ch13-03": ROOT / "assets" / "ch13" / "03-home-from-binary.jpg",
+    "ch14-01": ROOT / "assets" / "ch14" / "01-coverage-html.jpg",
+    "ch14-02": ROOT / "assets" / "ch14" / "02-coverage-count.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -207,6 +209,16 @@ def verify_pages() -> None:
         329: "Using generics",
         330: "When to use generics",
         331: "Perhaps the only thing really suited to being made generic",
+        334: "Unit testing and sub-tests",
+        338: 'templates_test.go:44: got "01 Jan 0001 at 00:00"',
+        342: "Testing HTTP handlers and middleware",
+        347: "End-to-end testing",
+        355: "Customizing how tests run",
+        359: "Mocking dependencies",
+        370: "Testing HTML forms",
+        377: "Integration testing",
+        385: "Profiling test coverage",
+        387: "It’s easy to see exactly which statements get executed",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -340,7 +352,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–13 — <span>Introduction</span><br>&amp; Foundations to a Self-Contained Binary</h1>
+    <h1>Chapters 1–14 — <span>Introduction</span><br>&amp; Foundations to a Tested Application</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -353,12 +365,19 @@ HERO = f"""
        it twice. Chapter nine makes the application stateful: a session keyed by a random token in a cookie, and a
        flash message that shows up once and is then gone. Chapter ten turns the screw on security: a self-signed TLS
        certificate, an HTTPS-only server, the TLS settings worth changing, and connection timeouts that stop a slow
-       client from holding a connection open forever.</p>
+       client from holding a connection open forever. Chapter eleven makes it personal — signup, login, logout and
+       authorisation, with bcrypt and CSRF tokens — and chapter twelve takes the user out of the handler signature and
+       puts it in the request context, where it belongs. Chapter thirteen adds the two optional features worth knowing:
+       <code>//go:embed</code>, which folds the whole UI into the binary, and generics, applied honestly and sparingly.
+       Chapter fourteen is the longest in the book and changes nothing a user sees: unit tests, table-driven tests, a
+       generic assertion helper, handler tests with <code>httptest</code>, end-to-end tests against the real router,
+       mocks that force an interface into existence, a CSRF round-trip, an integration test against MySQL, and coverage
+       measured rather than admired.</p>
     <div class="meta">
-      <span>327 pages of source (pp. 6–332)</span>
-      <span>all 70 images embedded</span>
+      <span>383 pages of source (pp. 6–388)</span>
+      <span>all 72 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 165 min</span>
+      <span>Reading time ≈ 205 min</span>
     </div>
   </div>
 </div>
@@ -497,6 +516,18 @@ TOC = """
       <li><a href="#s132">13.2 Generics</a></li>
       <li><a href="#ch13-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 14 · Testing</p>
+    <ol>
+      <li><a href="#s141">14.1 Unit tests &amp; sub-tests</a></li>
+      <li><a href="#s142">14.2 Testing handlers</a></li>
+      <li><a href="#s143">14.3 End-to-end testing</a></li>
+      <li><a href="#s144">14.4 Flags &amp; the cache</a></li>
+      <li><a href="#s145">14.5 Mocking dependencies</a></li>
+      <li><a href="#s146">14.6 Testing a form</a></li>
+      <li><a href="#s147">14.7 Integration testing</a></li>
+      <li><a href="#s148">14.8 Coverage</a></li>
+      <li><a href="#ch14-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -519,6 +550,7 @@ def build() -> str:
     ch11 = (ROOT / "content" / "chapter11.html").read_text(encoding="utf-8")
     ch12 = (ROOT / "content" / "chapter12.html").read_text(encoding="utf-8")
     ch13 = (ROOT / "content" / "chapter13.html").read_text(encoding="utf-8")
+    ch14 = (ROOT / "content" / "chapter14.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -560,6 +592,8 @@ def build() -> str:
         + ch12.strip()
         + '\n<hr class="rule" id="chapter13">\n'
         + ch13.strip()
+        + '\n<hr class="rule" id="chapter14">\n'
+        + ch14.strip()
         + "\n</article></div>"
     )
 
@@ -568,7 +602,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–13 summary</title>
+<title>Let&#39;s Go — chapters 1–14 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -576,12 +610,12 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–13 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–14 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
     chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
-    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12 and 321–332 for chapter 13. All 70 images — the book
-    cover, the app mock-up, and 68 figures (chapters 3 and 12 have none) — were
+    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12, 321–332 for chapter 13 and 333–388 for chapter 14.
+    All 72 images — the book cover, the app mock-up, and 70 figures (chapters 3 and 12 have none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with

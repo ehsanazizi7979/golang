@@ -31,6 +31,7 @@ const session = require('./snippetbox/session');
 const chapter10 = require('./snippetbox/chapter10');
 const chapter11 = require('./snippetbox/chapter11');
 const chapter13 = require('./snippetbox/chapter13');
+const chapter14 = require('./snippetbox/chapter14');
 const chapter13ui = require('./snippetbox/chapter13ui');
 const users = require('./snippetbox/users');
 const models = require('./snippetbox/models');
@@ -444,6 +445,8 @@ function handler(req, res) {
   if (chapter11.handle(req, res, url, app, db)) return;
   // Chapter 13: the embedded filesystem, and the demo API behind it.
   if (chapter13.handle(req, res, url, app, db)) return;
+  // Chapter 14: the test runner, /testing, and /api/ch14 behind it.
+  if (chapter14.handle(req, res, url, app, db)) return;
   // Chapter 8: the form pipeline playground (its /newsnippet routes moved to
   // chapter 9, where they gained sessions).
   if (chapter8.handle(req, res, url, app, db)) return;
