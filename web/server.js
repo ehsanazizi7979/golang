@@ -28,6 +28,7 @@ const chapter7 = require('./snippetbox/chapter7');
 const chapter8 = require('./snippetbox/chapter8');
 const chapter9 = require('./snippetbox/chapter9');
 const session = require('./snippetbox/session');
+const chapter10 = require('./snippetbox/chapter10');
 const models = require('./snippetbox/models');
 
 // Chapter 3.1: configuration comes from command-line flags, parsed before
@@ -429,6 +430,8 @@ function handler(req, res) {
   if (chapter7.handle(req, res, url, app, db)) return;
   // Chapter 9: the same pages behind the session middleware, plus the table.
   if (chapter9.handle(req, res, url, app, db)) return;
+  // Chapter 10: TLS, the certificate and the connection probes.
+  if (chapter10.handle(req, res, url, app, db)) return;
   // Chapter 8: the form pipeline playground (its /newsnippet routes moved to
   // chapter 9, where they gained sessions).
   if (chapter8.handle(req, res, url, app, db)) return;

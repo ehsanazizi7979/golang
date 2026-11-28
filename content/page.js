@@ -1,4 +1,4 @@
-/* Page script for chapter-one.html — the chapters 1-9 summary.
+/* Page script for chapter-one.html — the chapters 1-10 summary.
  *
  * Kept as a real .js file (rather than a Python string) so the escaping is
  * unambiguous; build_chapter1.py inlines it into the generated page. */
@@ -874,6 +874,91 @@
     });
   });
 
+
+  /* ----------------------------------------------------------- chapter 10 */
+
+  var CH10_SLOT = { cert: 'cert', plainhttp: 'http', h2: 'http',
+                    curves: 'tls', versions: 'tls', ciphers: 'tls',
+                    timeout1: 'timeout', timeout0: 'timeout' };
+
+  function ch10Get(slot, url, label, done) {
+    fetch(DEMO + url, { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || 200, label, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  function ch10Post(slot, url, payload, status, label, done) {
+    fetch(DEMO + url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+      cache: 'no-store'
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || status, d.label || label, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch10]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch10');
+      var slot = document.querySelector('[data-ch10-slot="' + (CH10_SLOT[key] || 'cert') + '"]');
+      btn.disabled = true;
+      var done = function () { btn.disabled = false; };
+
+      if (key === 'cert') {
+        ch10Get(slot, '/api/security/cert', 'cert.pem + key.pem', done);
+        return;
+      }
+      if (key === 'plainhttp') {
+        ch10Get(slot, '/api/security/plainhttp', '400 Bad Request', done);
+        return;
+      }
+      if (key === 'h2') {
+        message(slot, 200, 'HTTP/2, for free',
+          'ListenAndServeTLS does two things beyond encrypting:\n\n' +
+          '1. It rejects anything that is not TLS, with the 400 above.\n\n' +
+          '2. If the client advertises HTTP/2 during the handshake — via the\n' +
+          '   ALPN extension — Go upgrades the connection automatically.\n' +
+          '   No configuration, no certificate-dance, no h2c preamble.\n\n' +
+          'Firefox then reports:\n' +
+          '   Version: HTTP/2\n' +
+          '   X-Firefox-Spdy: h2\n\n' +
+          'which is figure 10.5. Over a multiplexed connection the six requests\n' +
+          'on that page share one TCP connection instead of opening six, so the\n' +
+          'page loads sooner — the same HTML, delivered better.\n\n' +
+          'This demo server is plain HTTP, which is why it cannot show you the\n' +
+          'upgrade itself; the book sees it on the Go server at :4000.');
+        done();
+        return;
+      }
+      if (key === 'curves') {
+        ch10Post(slot, '/api/security/tlsconfig',
+          { minVersion: '1.2', maxVersion: '1.3' }, 200, 'CurvePreferences', done);
+        return;
+      }
+      if (key === 'versions') {
+        ch10Post(slot, '/api/security/tlsconfig',
+          { minVersion: '1.3', maxVersion: '1.3' }, 200, 'TLS 1.3 only', done);
+        return;
+      }
+      if (key === 'ciphers') {
+        ch10Post(slot, '/api/security/tlsconfig',
+          { minVersion: '1.2', maxVersion: '1.3', restrictCiphers: true }, 200, 'ECDHE only', done);
+        return;
+      }
+      if (key === 'timeout1') {
+        ch10Post(slot, '/api/security/timeout',
+          { readTimeoutMs: 600 }, 200, 'ReadTimeout = 600ms', done);
+        return;
+      }
+      if (key === 'timeout0') {
+        ch10Post(slot, '/api/security/timeout',
+          { readTimeoutMs: 0 }, 200, 'ReadTimeout = 0', done);
+        return;
+      }
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -896,6 +981,7 @@
   badge('ch7State');
   badge('ch8State');
   badge('ch9State');
+  badge('ch10State');
 
   /* ------------------------------------------------------- replica form */
 

@@ -1,0 +1,333 @@
+<h2 class="sec" id="ch10" style="margin-top:0">Chapter 10 — Security improvements</h2>
+<h3>“HTTPS, and not waiting forever for a slow client”</h3>
+<p class="lead">The application now stores users' data and hands out session cookies. Both travel over the network,
+  and until this chapter they travel in clear text. Chapter 10 fixes that — and then fixes the other half of the
+  problem, which is a server that will happily wait forever for a client that is never going to finish.</p>
+
+<p>Four things, each small:</p>
+<ol class="steps">
+  <li>Generate a self-signed TLS certificate, using only Go.</li>
+  <li>Serve everything over HTTPS, and mark the session cookie <code>Secure</code>.</li>
+  <li>Tune the TLS settings that matter — starting with the elliptic curves.</li>
+  <li>Set connection timeouts, so a slow client cannot hold a connection open indefinitely.</li>
+</ol>
+
+<h2 class="sec" id="s101">10.1 · Generating a self-signed TLS certificate</h2>
+<p>HTTPS is HTTP carried over a TLS connection, so the data is encrypted and signed — private and intact in
+  transit. (TLS is the modern successor to SSL; SSL is deprecated, but the name survives.)</p>
+
+<p>In production you would use Let's Encrypt. For development, a <b>self-signed certificate</b> is enough: identical
+  to a normal certificate except that no trusted certificate authority signed it, so the browser warns the first
+  time. The traffic is still properly encrypted.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — generate_cert.go ships with Go</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ cd $HOME/code/snippetbox</span>
+<span class="prompt">$ mkdir tls</span>
+<span class="prompt">$ cd tls</span>
+<span class="prompt">$ go run /usr/local/go/src/crypto/tls/generate_cert.go --rsa-bits=2048 --host=localhost</span>
+<span class="out">2022/02/17 18:51:29 wrote cert.pem
+2022/02/17 18:51:29 wrote key.pem</span></pre>
+</div>
+
+<p>The tool works in two stages, and the order matters:</p>
+<ol class="steps">
+  <li>Generate a 2048-bit RSA key pair — a cryptographically secure public key and private key.</li>
+  <li>Store the private key in <code>key.pem</code>, and generate a self-signed certificate for
+      <code>localhost</code> containing the public key, in <code>cert.pem</code>. Both are PEM-encoded, the format
+      most TLS implementations use.</li>
+</ol>
+
+<figure class="shot">
+  <img src="{{IMG:ch10-01}}" alt="A file manager showing the snippetbox project: cmd, internal, tls (containing cert.pem 1.1 kB and key.pem 1.7 kB), ui, go.mod and go.sum.">
+  <figcaption><b>Figure 10.1</b> — the new <code>tls/</code> directory, with the certificate and the private key.</figcaption>
+</figure>
+
+<div class="note"><b>Permissions and source control.</b> <code>generate_cert.go</code> makes <code>cert.pem</code>
+  world-readable but <code>key.pem</code> readable only by its owner — which is the right shape for a private key.
+  And the directory should not be committed: <code>echo 'tls/' &gt;&gt; .gitignore</code>.</div>
+
+<h2 class="sec" id="s102">10.2 · Running a HTTPS server</h2>
+<p>One method call changes: <code>ListenAndServe()</code> becomes <code>ListenAndServeTLS()</code>, given the
+  certificate and key paths. And while we are here, the session cookie now gets the <code>Secure</code> attribute.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/main.go</span><span class="lang">go</span></div>
+  <pre class="code">    <span class="com">// Make sure that the Secure attribute is set on our session cookies.</span>
+    <span class="com">// Setting this means that the cookie will only be sent by a user's web</span>
+    <span class="com">// browser when a HTTPS connection is being used (and won't be sent over an</span>
+    <span class="com">// unsecure HTTP connection).</span>
+    sessionManager.Cookie.Secure = <span class="kw">true</span>
+
+    <span class="com">// ...</span>
+
+    srv := &amp;http.Server{
+        Addr:     *addr,
+        ErrorLog: errorLog,
+        Handler:  app.routes(),
+    }
+
+    infoLog.Printf(<span class="str">"Starting server on %s"</span>, *addr)
+
+    <span class="com">// Use the ListenAndServeTLS() method to start the HTTPS server. We</span>
+    <span class="com">// pass in the paths to the TLS certificate and corresponding private key as</span>
+    <span class="com">// the two parameters.</span>
+    err = srv.ListenAndServeTLS(<span class="str">"./tls/cert.pem"</span>, <span class="str">"./tls/key.pem"</span>)
+    errorLog.Fatal(err)</pre>
+</div>
+
+<p>Still port 4000 — the only difference is that it now speaks HTTPS. Visit
+  <code>https://localhost:4000/</code> and the browser objects, because nobody it trusts signed the certificate:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch10-02}}" alt="Firefox showing a full-page warning: Warning: Potential Security Risk Ahead, with Go Back and Advanced buttons.">
+  <figcaption><b>Figure 10.2</b> — the warning a self-signed certificate earns. In Firefox: <em>Advanced</em> →
+    <em>Accept the Risk and Continue</em>. In Chrome: <em>Advanced</em> → <em>Proceed to localhost (unsafe)</em>.</figcaption>
+</figure>
+
+<p>Accept it and the application appears normally — with a warning left in the URL bar.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch10-03}}" alt="The Snippetbox home page loading at https://localhost:4000 with the Latest Snippets table listing six snippets.">
+  <figcaption><b>Figure 10.3</b> — the same home page, over HTTPS. Note the padlock is present but the connection is
+    still flagged, because the certificate is self-signed.</figcaption>
+</figure>
+
+<p>Firefox's <em>Ctrl+i</em> page info is the proof that encryption is actually on:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch10-04}}" alt="Firefox Page Info, Security tab, showing the Web Site Identity verified by Acme Co and Technical Details reading Connection Encrypted (TLS_AES_128_GCM_SHA256, 128 bit keys, TLS 1.3).">
+  <figcaption><b>Figure 10.4</b> — <code>Connection Encrypted (TLS_AES_128_GCM_SHA256, 128 bit keys, TLS 1.3)</code>.
+    “Acme Co” is a placeholder name <code>generate_cert.go</code> hard-codes.</figcaption>
+</figure>
+
+<h4>Additional information</h4>
+<div class="card">
+  <p><b>An HTTPS server only speaks HTTPS.</b> A plain HTTP request gets a <code>400 Bad Request</code> and the body
+     <code>Client sent an HTTP request to an HTTPS server.</code> — and <b>nothing is logged</b>, because the request
+     never becomes an HTTP request for the application to see.</p>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — the two protocols do not mix</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ curl -i http://localhost:4000/</span>
+<span class="out">HTTP/1.0 400 Bad Request
+Client sent an HTTP request to an HTTPS server.</span></pre>
+</div>
+
+<p><b>HTTP/2 comes free.</b> If the client supports it, Go's HTTPS server upgrades the connection automatically, so
+  pages load faster. Up-to-date Firefox shows it in the developer tools' headers as <code>HTTP/2</code>:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch10-05}}" alt="Firefox developer tools Network tab: the request for https://localhost:4000/ selected, with response headers showing Status 200 OK, Version HTTP/2, and a security header X-Firefox-Spdy: h2.">
+  <figcaption><b>Figure 10.5</b> — <code>Version: HTTP/2</code>, and <code>X-Firefox-Spdy: h2</code> in the response
+    headers. No configuration was needed.</figcaption>
+</figure>
+
+<h2 class="sec" id="s103">10.3 · Configuring HTTPS settings</h2>
+<p>Go's defaults are good. One change is almost always worth making: restrict the elliptic curves used in the
+  handshake. Go supports several, but as of Go 1.20 only <code>tls.CurveP256</code> and <code>tls.X25519</code> have
+  assembly implementations — the others are pure Go and very CPU-intensive, which makes them a lever for a
+  denial-of-service attack under load.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/main.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// Initialize a tls.Config struct to hold the non-default TLS settings we</span>
+<span class="com">// want the server to use. In this case the only thing that we're changing</span>
+<span class="com">// is the curve preferences value, so that only elliptic curves with</span>
+<span class="com">// assembly implementations are used.</span>
+tlsConfig := &amp;tls.Config{
+    CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
+}
+
+<span class="com">// Set the server's TLSConfig field to use the tlsConfig variable we just</span>
+<span class="com">// created.</span>
+srv := &amp;http.Server{
+    Addr:      *addr,
+    ErrorLog:  errorLog,
+    Handler:   app.routes(),
+    TLSConfig: tlsConfig,
+}</pre>
+</div>
+
+<h4>TLS versions</h4>
+<p>Versions are constants in <code>crypto/tls</code>, and Go supports 1.0 through 1.3. Set a floor and a ceiling
+  with <code>MinVersion</code> and <code>MaxVersion</code> — for example, if every client you care about supports 1.2
+  but not 1.3:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Pinning to TLS 1.2</span><span class="lang">go</span></div>
+  <pre class="code">tlsConfig := &amp;tls.Config{
+    MinVersion: tls.VersionTLS12,
+    MaxVersion: tls.VersionTLS12,
+}</pre>
+</div>
+
+<h4>Restricting cipher suites</h4>
+<p>You can also list exactly which cipher suites are acceptable — for instance, only ECDHE suites (forward secrecy)
+  and nothing using RC4, 3DES or CBC:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>ECDHE-only cipher suites</span><span class="lang">go</span></div>
+  <pre class="code">tlsConfig := &amp;tls.Config{
+    CipherSuites: []uint16{
+        tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+        tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+        tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305,
+        tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305,
+        tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+        tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+    },
+}</pre>
+</div>
+
+<p>Go picks which of those to use at runtime, balancing security, performance and what the client and server
+  hardware support.</p>
+
+<div class="note"><b>Two things to know before you tighten this.</b>
+  <p><b>It costs compatibility.</b> Restricting to strong modern ciphers means users on old browsers cannot connect
+  at all. Mozilla publishes recommended configurations for modern, intermediate and old browser support — that is
+  the trade-off to decide deliberately.</p>
+  <p><b>It does nothing for TLS 1.3.</b> If a TLS 1.3 connection is negotiated, <code>CipherSuites</code> is
+  ignored entirely, because every suite Go supports for 1.3 is considered safe. A custom list therefore only
+  affects TLS 1.0–1.2 connections.</p></div>
+
+<h2 class="sec" id="s104">10.4 · Connection timeouts</h2>
+<p>Three settings, all server-wide: they act on the underlying connection and apply to every request regardless of
+  handler or URL.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/main.go</span><span class="lang">go</span></div>
+  <pre class="code">    srv := &amp;http.Server{
+        Addr:      *addr,
+        ErrorLog:  errorLog,
+        Handler:   app.routes(),
+        TLSConfig: tlsConfig,
+        <span class="com">// Add Idle, Read and Write timeouts to the server.</span>
+        IdleTimeout:  time.Minute,
+        ReadTimeout:  5 * time.Second,
+        WriteTimeout: 10 * time.Second,
+    }</pre>
+</div>
+
+<h4><code>IdleTimeout</code></h4>
+<p>Go enables keep-alives on every accepted connection, so a client can reuse one connection for several requests
+  without repeating the TLS handshake. By default keep-alive connections close after a couple of minutes (the exact
+  figure depends on the OS) — you cannot raise that without writing your own <code>net.Listener</code>, but you can
+  lower it. Here, one minute of inactivity closes the connection. That is what clears up connections whose client
+  vanished, say after a power cut.</p>
+
+<h4><code>ReadTimeout</code></h4>
+<p>If the request headers or body are still being read five seconds after the request was accepted, Go closes the
+  connection. Note <em>hard</em> closure: the user gets no HTTP response at all.</p>
+<p>That is the point. It mitigates <b>slow-client attacks</b> such as Slowloris, which keep a connection alive
+  indefinitely by dribbling partial requests. With a read timeout, each connection costs at most five seconds.</p>
+
+<h4><code>WriteTimeout</code></h4>
+<p>Closes the connection if the server tries to write more than ten seconds after the deadline — and the deadline
+  differs by protocol:</p>
+<ul>
+  <li><b>HTTP:</b> ten seconds after the read of the request header finished.</li>
+  <li><b>HTTPS:</b> ten seconds after the request was first accepted — which is why, over HTTPS, this should be set
+      larger than <code>ReadTimeout</code>.</li>
+</ul>
+<p>Writes made by a handler are buffered and flushed together when the handler returns, so this is not a way to cap
+  long-running handlers. It caps how long the <em>response</em> may take to write.</p>
+
+<div class="note"><b>Set <code>IdleTimeout</code> explicitly.</b> If you set <code>ReadTimeout</code> but not
+  <code>IdleTimeout</code>, then <code>IdleTimeout</code> silently inherits <code>ReadTimeout</code> — so setting a
+  3-second read timeout would also close every keep-alive connection after 3 seconds of inactivity. Always set both,
+  and the behaviour is unambiguous.</div>
+
+<h4>Additional information</h4>
+<div class="card">
+  <p><b><code>ReadHeaderTimeout</code></b> is like <code>ReadTimeout</code> but applies to the headers only. Set it
+     to 3 seconds and a connection is closed if headers are still being read after 3 seconds — yet the body may still
+     be read afterwards. Useful when you want a server-wide header limit but per-route body timeouts (perhaps with
+     <code>http.TimeoutHandler()</code>). Snippetbox has no route that needs that, so it keeps
+     <code>ReadTimeout</code>.</p>
+  <p><b><code>MaxHeaderBytes</code></b> caps how many bytes are read when parsing request headers. The default is
+     1MB; <code>MaxHeaderBytes: 524288</code> halves it. Exceeding it produces an automatic
+     <code>431 Request Header Fields Too Large</code>. One gotcha: Go always adds 4096 bytes of headroom to whatever
+     you set, so the effective limit is your value plus 4KB.</p>
+</div>
+
+<h2 class="sec" id="ch10-demo">Chapter 10, running live</h2>
+<p>Two of this chapter's claims are about what happens on the wire, so the demo checks them on the wire: the timeout
+  probe opens a real socket and sends a partial request, and the HTTP-to-HTTPS probe talks to a listener that really
+  is speaking TLS.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 10 controls</h3>
+    <span class="live"><i></i><span id="ch10State">connecting…</span></span>
+    <a class="btn" href="http://localhost:3000/security" target="_blank" rel="noopener" style="margin-left:auto">Open the playground ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>10.1 A key pair, generated for real</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>generate_cert.go</code>, stage one and stage two</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch10="cert">Generate a certificate</button>
+    </div>
+    <div class="resp" data-ch10-slot="cert" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>10.2 Plain HTTP at an HTTPS server</strong>
+      <span style="color:#7b8b93;font-size:14px">— a real socket, a real 400</span></p>
+    <div class="row">
+      <button class="btn" data-ch10="plainhttp">curl http://localhost:4000/</button>
+      <button class="btn" data-ch10="h2">What HTTPS brings besides encryption</button>
+    </div>
+    <div class="resp" data-ch10-slot="http" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>10.3 TLS configuration</strong>
+      <span style="color:#7b8b93;font-size:14px">— curves, versions, cipher suites</span></p>
+    <div class="row">
+      <button class="btn" data-ch10="curves">The one change the book makes</button>
+      <button class="btn" data-ch10="versions">TLS 1.3 only</button>
+      <button class="btn" data-ch10="ciphers">ECDHE-only cipher suites</button>
+    </div>
+    <div class="resp" data-ch10-slot="tls" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>10.4 A slow client, for real</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>ReadTimeout</code> and Slowloris</span></p>
+    <div class="row">
+      <button class="btn" data-ch10="timeout1">ReadTimeout = 600ms</button>
+      <button class="btn" data-ch10="timeout0">ReadTimeout = 0 (the default)</button>
+    </div>
+    <div class="resp" data-ch10-slot="timeout" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Pages: <code>/security</code> · <code>/api/security/cert</code> · <code>/api/security/timeout</code></span>
+    <a href="http://localhost:3000/security" target="_blank" rel="noopener">The playground</a>
+  </div>
+</div>
+
+<h2 class="sec" id="ch10-takeaways">What chapter 10 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>A self-signed certificate from Go's own <code>generate_cert.go</code></td><td>“Generate a certificate”</td></tr>
+    <tr><td>Two stages: an RSA key pair, then a certificate signed with it</td><td>the same result, with the key material generated for real</td></tr>
+    <tr><td><code>ListenAndServeTLS</code> instead of <code>ListenAndServe</code></td><td>the server you are using right now</td></tr>
+    <tr><td><code>sessionManager.Cookie.Secure = true</code></td><td>the session cookie only travels over HTTPS</td></tr>
+    <tr><td>An HTTPS server rejects plain HTTP with a 400, and logs nothing</td><td>“curl http://localhost:4000/”</td></tr>
+    <tr><td>HTTP/2 upgrade is automatic</td><td>“What HTTPS brings besides encryption”</td></tr>
+    <tr><td><code>CurvePreferences</code>, so only assembly-backed curves are used</td><td>“The one change the book makes”</td></tr>
+    <tr><td><code>MinVersion</code>/<code>MaxVersion</code>, and their compatibility cost</td><td>“TLS 1.3 only”</td></tr>
+    <tr><td><code>CipherSuites</code> affects TLS 1.0–1.2 only</td><td>“ECDHE-only cipher suites”</td></tr>
+    <tr><td><code>ReadTimeout</code> closes slow connections with no response</td><td>the socket probe, both settings</td></tr>
+    <tr><td><code>WriteTimeout</code> differs between HTTP and HTTPS</td><td>covered in the prose above</td></tr>
+    <tr><td><code>IdleTimeout</code> inherits <code>ReadTimeout</code> if unset</td><td>why the book always sets it explicitly</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 11, <em>User authentication</em>, starts on page 260 — and it builds directly on the session machinery
+  from chapter 9: a <code>users</code> table, bcrypt password hashing, signup and login forms using the chapter-8
+  form pattern, <code>RenewToken()</code> after a successful login, and the authorization middleware that hides the
+  create form from anyone who is not signed in.</p>

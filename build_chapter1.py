@@ -83,6 +83,11 @@ IMAGES = {
     "ch9-03": ROOT / "assets" / "ch9" / "03-flash-shown.jpg",
     "ch9-04": ROOT / "assets" / "ch9" / "04-after-refresh.jpg",
     "ch9-05": ROOT / "assets" / "ch9" / "05-session-cookie.jpg",
+    "ch10-01": ROOT / "assets" / "ch10" / "01-project-tree.jpg",
+    "ch10-02": ROOT / "assets" / "ch10" / "02-browser-warning.jpg",
+    "ch10-03": ROOT / "assets" / "ch10" / "03-page-info.jpg",
+    "ch10-04": ROOT / "assets" / "ch10" / "04-technical-details.jpg",
+    "ch10-05": ROOT / "assets" / "ch10" / "05-http2-protocol.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -159,6 +164,12 @@ def verify_pages() -> None:
         232: "Working with session data",
         238: "Auto-displaying flash messages",
         241: "LoadAndSave() middleware",
+        242: "Security improvements",
+        243: "Generating a self-signed TLS certificate",
+        245: "Running a HTTPS server",
+        252: "Configuring HTTPS settings",
+        256: "Connection timeouts",
+        258: "The ReadHeaderTimeout setting",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -292,7 +303,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–9 — <span>Introduction</span><br>&amp; Foundations to Sessions</h1>
+    <h1>Chapters 1–10 — <span>Introduction</span><br>&amp; Foundations to HTTPS</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -303,12 +314,14 @@ HERO = f"""
        router out for method-based routing and clean URLs, and chapter eight finally lets a user type something: an
        HTML form, parsed and validated and re-displayed when it is wrong, then a redirect so a refresh cannot submit
        it twice. Chapter nine makes the application stateful: a session keyed by a random token in a cookie, and a
-       flash message that shows up once and is then gone.</p>
+       flash message that shows up once and is then gone. Chapter ten turns the screw on security: a self-signed TLS
+       certificate, an HTTPS-only server, the TLS settings worth changing, and connection timeouts that stop a slow
+       client from holding a connection open forever.</p>
     <div class="meta">
-      <span>236 pages of source (pp. 6–241)</span>
-      <span>all 45 images embedded</span>
+      <span>254 pages of source (pp. 6–259)</span>
+      <span>all 50 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 110 min</span>
+      <span>Reading time ≈ 120 min</span>
     </div>
   </div>
 </div>
@@ -413,6 +426,15 @@ TOC = """
       <li><a href="#ch9-demo">Chapter 9 live</a></li>
       <li><a href="#ch9-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 10 · Security</p>
+    <ol>
+      <li><a href="#s101">10.1 Self-signed TLS</a></li>
+      <li><a href="#s102">10.2 HTTPS server</a></li>
+      <li><a href="#s103">10.3 TLS settings</a></li>
+      <li><a href="#s104">10.4 Timeouts</a></li>
+      <li><a href="#ch10-demo">Chapter 10 live</a></li>
+      <li><a href="#ch10-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -431,6 +453,7 @@ def build() -> str:
     ch7 = (ROOT / "content" / "chapter7.html").read_text(encoding="utf-8")
     ch8 = (ROOT / "content" / "chapter8.html").read_text(encoding="utf-8")
     ch9 = (ROOT / "content" / "chapter9.html").read_text(encoding="utf-8")
+    ch10 = (ROOT / "content" / "chapter10.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -464,6 +487,8 @@ def build() -> str:
         + ch8.strip()
         + '\n<hr class="rule" id="chapter9">\n'
         + ch9.strip()
+        + '\n<hr class="rule" id="chapter10">\n'
+        + ch10.strip()
         + "\n</article></div>"
     )
 
@@ -472,7 +497,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–9 summary</title>
+<title>Let&#39;s Go — chapters 1–10 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -480,11 +505,12 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–9 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–10 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
-    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8 and 225–241 for chapter 9. All 45
-    images — the book cover, the app mock-up, and 43 figures (chapter 3 has none) — were extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
+    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9 and 242–259
+    for chapter 10. All 50 images — the book cover, the app mock-up, and 48 figures (chapter 3 has none) — were
+    extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with
     <code>python3 build_chapter1.py</code>.
