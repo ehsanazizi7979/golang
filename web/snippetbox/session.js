@@ -106,7 +106,13 @@ class SessionManager {
         } catch (err) {
           if (self.ErrorFunc) self.ErrorFunc(res, err);
         }
-        if (req.__setCookie && !res.headersSent) res.setHeader('Set-Cookie', req.__setCookie);
+        // Append rather than replace: chapter 11's noSurf() may already have
+        // set a CSRF cookie on this response, and Set-Cookie is a list.
+        if (req.__setCookie && !res.headersSent) {
+          const existing = res.getHeader('Set-Cookie');
+          const list = existing ? (Array.isArray(existing) ? existing : [existing]) : [];
+          res.setHeader('Set-Cookie', list.concat(req.__setCookie));
+        }
       };
 
       res.writeHead = function patchedWriteHead(...args) {

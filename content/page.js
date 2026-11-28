@@ -959,6 +959,58 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 11 */
+
+  var CH11_SLOT = { schema: 'hash', bcrypt: 'hash', bcrypt4: 'hash', validate: 'hash',
+                    signup: 'session', login: 'session', loginbad: 'session',
+                    whoami: 'auth', protected: 'auth', logout: 'auth',
+                    'csrf-missing': 'csrf', 'csrf-mismatch': 'csrf', 'csrf-ok': 'csrf',
+                    cookiepath: 'csrf', samesite: 'csrf' };
+
+  function ch11Post(slot, kind, payload, fallbackLabel, done) {
+    fetch(DEMO + '/auth/api/' + kind, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+      cache: 'no-store',
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { message(slot, d.status || 200, d.label || fallbackLabel, d.text); })
+      .catch(failOn(slot)).then(done);
+  }
+
+  document.querySelectorAll('[data-ch11]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch11');
+      var slot = document.querySelector('[data-ch11-slot="' + (CH11_SLOT[key] || 'hash') + '"]');
+      btn.disabled = true;
+      var done = function () { btn.disabled = false; };
+
+      if (key === 'schema') { ch11Post(slot, 'schema', {}, 'users table', done); return; }
+      if (key === 'bcrypt') { ch11Post(slot, 'bcrypt', { cost: 12 }, 'cost 12', done); return; }
+      if (key === 'bcrypt4') { ch11Post(slot, 'bcrypt', { cost: 4 }, 'cost 4', done); return; }
+      if (key === 'validate') { ch11Post(slot, 'validate', {}, '422', done); return; }
+
+      if (key === 'signup') {
+        ch11Post(slot, 'signup', { email: 'demo' + Date.now().toString().slice(-6) + '@example.com' },
+          'signed up', done);
+        return;
+      }
+      if (key === 'login') { ch11Post(slot, 'login', { email: 'bob@example.com', password: 'pa$$word' }, '303', done); return; }
+      if (key === 'loginbad') { ch11Post(slot, 'login', { email: 'bob@example.com', password: 'wrong' }, '422', done); return; }
+
+      if (key === 'whoami') { ch11Post(slot, 'whoami', {}, 'who am I', done); return; }
+      if (key === 'protected') { ch11Post(slot, 'protected', {}, 'protected', done); return; }
+      if (key === 'logout') { ch11Post(slot, 'logout', {}, 'logged out', done); return; }
+
+      if (key === 'csrf-missing') { ch11Post(slot, 'csrf', { mode: 'missing' }, '400', done); return; }
+      if (key === 'csrf-mismatch') { ch11Post(slot, 'csrf', { mode: 'mismatch' }, '400', done); return; }
+      if (key === 'csrf-ok') { ch11Post(slot, 'csrf', { mode: 'ok' }, 'passes', done); return; }
+      if (key === 'cookiepath') { ch11Post(slot, 'cookiepath', {}, 'cookie path', done); return; }
+      if (key === 'samesite') { ch11Post(slot, 'samesite', {}, 'SameSite', done); return; }
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -982,6 +1034,7 @@
   badge('ch8State');
   badge('ch9State');
   badge('ch10State');
+  badge('ch11State');
 
   /* ------------------------------------------------------- replica form */
 

@@ -17,15 +17,27 @@
 
 class Validator {
   constructor() {
+    // 11.4: a slice for the errors that do not belong to a field. A login
+    // failure is deliberately one of those — see AddNonFieldError().
+    this.NonFieldErrors = [];
     // A nil map in Go still answers lookups with the zero value, so
     // {{with .Form.FieldErrors.title}} renders nothing rather than failing.
     // An empty object reproduces that exactly.
     this.FieldErrors = {};
   }
 
-  /** Valid reports whether there are no field errors. */
+  /**
+   * Valid reports whether there are no field errors *and* no non-field errors.
+   * A form with only a NonFieldErrors entry is invalid, which is exactly how
+   * the login page re-displays itself with the generic message.
+   */
   Valid() {
-    return Object.keys(this.FieldErrors).length === 0;
+    return Object.keys(this.FieldErrors).length === 0 && this.NonFieldErrors.length === 0;
+  }
+
+  /** AddNonFieldError adds a message that is not attached to one field. */
+  AddNonFieldError(message) {
+    this.NonFieldErrors.push(message);
   }
 
   /** AddFieldError adds a message, but never replaces an existing one. */
@@ -65,4 +77,32 @@ function PermittedInt(value, ...permitted) {
   return permitted.includes(Number(value));
 }
 
-module.exports = { Validator, NotBlank, MaxChars, PermittedInt, TrimSpace };
+/* ------------------------------------------------- 11.3 two new helpers */
+
+/*
+ * MinChars: at least n *characters*. utf8.RuneCountInString, not len() — "ë" is
+ * one character and two bytes, and a password policy that counts bytes lets a
+ * shorter-than-advertised password through.
+ */
+function MinChars(value, n) {
+  return [...String(value)].length >= n;
+}
+
+/*
+ * Matches: value matches the regular expression.
+ *
+ * The book's EmailRX is the W3C/WHATWG email pattern. It is written there as an
+ * interpreted string literal ("...") with every backslash doubled, because the
+ * pattern contains a backquote and so cannot be a raw string in Go. In
+ * JavaScript it can be a plain literal, which is this.
+ */
+const EmailRX = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+function Matches(value, rx) {
+  return rx.test(String(value));
+}
+
+module.exports = {
+  Validator, NotBlank, MaxChars, PermittedInt, TrimSpace,
+  MinChars, Matches, EmailRX,
+};

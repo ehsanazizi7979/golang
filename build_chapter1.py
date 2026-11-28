@@ -88,6 +88,23 @@ IMAGES = {
     "ch10-03": ROOT / "assets" / "ch10" / "03-page-info.jpg",
     "ch10-04": ROOT / "assets" / "ch10" / "04-technical-details.jpg",
     "ch10-05": ROOT / "assets" / "ch10" / "05-http2-protocol.jpg",
+    "ch11-01": ROOT / "assets" / "ch11" / "01-nav-links.jpg",
+    "ch11-02": ROOT / "assets" / "ch11" / "02-signup-placeholder.jpg",
+    "ch11-03": ROOT / "assets" / "ch11" / "03-signup-form.jpg",
+    "ch11-04": ROOT / "assets" / "ch11" / "04-signup-invalid.jpg",
+    "ch11-05": ROOT / "assets" / "ch11" / "05-signup-errors.jpg",
+    "ch11-06": ROOT / "assets" / "ch11" / "06-signup-filled.jpg",
+    "ch11-07": ROOT / "assets" / "ch11" / "07-login-placeholder.jpg",
+    "ch11-08": ROOT / "assets" / "ch11" / "08-duplicate-email.jpg",
+    "ch11-09": ROOT / "assets" / "ch11" / "09-login-form.jpg",
+    "ch11-10": ROOT / "assets" / "ch11" / "10-login-filled.jpg",
+    "ch11-11": ROOT / "assets" / "ch11" / "11-login-error.jpg",
+    "ch11-12": ROOT / "assets" / "ch11" / "12-create-snippet.jpg",
+    "ch11-13": ROOT / "assets" / "ch11" / "13-logout.jpg",
+    "ch11-14": ROOT / "assets" / "ch11" / "14-nav-signed-in.jpg",
+    "ch11-15": ROOT / "assets" / "ch11" / "15-nav-signed-out.jpg",
+    "ch11-16": ROOT / "assets" / "ch11" / "16-csrf-400.jpg",
+    "ch11-17": ROOT / "assets" / "ch11" / "17-csrf-token.jpg",
 }
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -170,6 +187,14 @@ def verify_pages() -> None:
         252: "Configuring HTTPS settings",
         256: "Connection timeouts",
         258: "The ReadHeaderTimeout setting",
+        260: "User authentication",
+        265: "Creating a users model",
+        269: "User signup and password encryption",
+        284: "User login",
+        293: "User logout",
+        295: "User authorization",
+        302: "CSRF protection",
+        311: "SameSite ‘Strict’ setting",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -303,7 +328,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–10 — <span>Introduction</span><br>&amp; Foundations to HTTPS</h1>
+    <h1>Chapters 1–11 — <span>Introduction</span><br>&amp; Foundations to Authentication</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -318,10 +343,10 @@ HERO = f"""
        certificate, an HTTPS-only server, the TLS settings worth changing, and connection timeouts that stop a slow
        client from holding a connection open forever.</p>
     <div class="meta">
-      <span>254 pages of source (pp. 6–259)</span>
-      <span>all 50 images embedded</span>
+      <span>307 pages of source (pp. 6–312)</span>
+      <span>all 67 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 120 min</span>
+      <span>Reading time ≈ 145 min</span>
     </div>
   </div>
 </div>
@@ -435,6 +460,18 @@ TOC = """
       <li><a href="#ch10-demo">Chapter 10 live</a></li>
       <li><a href="#ch10-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 11 · Authentication</p>
+    <ol>
+      <li><a href="#s111">11.1 Routes setup</a></li>
+      <li><a href="#s112">11.2 Users model</a></li>
+      <li><a href="#s113">11.3 Signup &amp; bcrypt</a></li>
+      <li><a href="#s114">11.4 Login</a></li>
+      <li><a href="#s115">11.5 Logout</a></li>
+      <li><a href="#s116">11.6 Authorization</a></li>
+      <li><a href="#s117">11.7 CSRF</a></li>
+      <li><a href="#ch11-demo">Chapter 11 live</a></li>
+      <li><a href="#ch11-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -454,6 +491,7 @@ def build() -> str:
     ch8 = (ROOT / "content" / "chapter8.html").read_text(encoding="utf-8")
     ch9 = (ROOT / "content" / "chapter9.html").read_text(encoding="utf-8")
     ch10 = (ROOT / "content" / "chapter10.html").read_text(encoding="utf-8")
+    ch11 = (ROOT / "content" / "chapter11.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -489,6 +527,8 @@ def build() -> str:
         + ch9.strip()
         + '\n<hr class="rule" id="chapter10">\n'
         + ch10.strip()
+        + '\n<hr class="rule" id="chapter11">\n'
+        + ch11.strip()
         + "\n</article></div>"
     )
 
@@ -497,7 +537,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–10 summary</title>
+<title>Let&#39;s Go — chapters 1–11 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -505,11 +545,12 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–10 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–11 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
-    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9 and 242–259
-    for chapter 10. All 50 images — the book cover, the app mock-up, and 48 figures (chapter 3 has none) — were
+    chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
+    chapter 10 and 260–312 for chapter 11. All 67 images — the book cover, the app mock-up, and 65 figures (chapter 3
+    has none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with

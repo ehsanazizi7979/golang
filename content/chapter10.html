@@ -327,7 +327,8 @@ srv := &amp;http.Server{
   </tbody>
 </table>
 
-<p>Chapter 11, <em>User authentication</em>, starts on page 260 — and it builds directly on the session machinery
+<p>Chapter 11, <em>User authentication</em>, follows on page 260 — and it builds directly on the session machinery
   from chapter 9: a <code>users</code> table, bcrypt password hashing, signup and login forms using the chapter-8
   form pattern, <code>RenewToken()</code> after a successful login, and the authorization middleware that hides the
-  create form from anyone who is not signed in.</p>
+  create form from anyone who is not signed in. It is included below: the two chapters fit together, with this one
+  securing the transport and the next one deciding who is on the other end of it.</p>

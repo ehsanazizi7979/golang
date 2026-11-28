@@ -1,13 +1,13 @@
-# golang — Go books + a chapters 1–10 study page
+# golang — Go books + a chapters 1–11 study page
 
-Reference PDFs for Go, plus a self-contained HTML summary of **chapters 1–10 of _Let's Go_**
+Reference PDFs for Go, plus a self-contained HTML summary of **chapters 1–11 of _Let's Go_**
 (Alex Edwards, 2nd ed.) and a live Snippetbox demo server.
 
 ## What's here
 
 | Path | What it is |
 | --- | --- |
-| `chapter-one.html` | The deliverable: chapters 1–10 summary, with all 48 figures and the code samples **embedded** (open it directly, no server needed) |
+| `chapter-one.html` | The deliverable: chapters 1–11 summary, with all 65 figures and the code samples **embedded** (open it directly, no server needed) |
 | `content/chapter1.html` | Chapter 1 text fragment (Introduction, Prerequisites) |
 | `content/chapter2.html` | Chapter 2 text fragment (Foundations, sections 2.1–2.9) |
 | `content/chapter3.html` | Chapter 3 text fragment (Configuration and error handling, 3.1–3.5 — no figures) |
@@ -18,10 +18,11 @@ Reference PDFs for Go, plus a self-contained HTML summary of **chapters 1–10 o
 | `content/chapter8.html` | Chapter 8 text fragment (Processing forms, 8.1–8.6) |
 | `content/chapter9.html` | Chapter 9 text fragment (Stateful HTTP, 9.1–9.3) |
 | `content/chapter10.html` | Chapter 10 text fragment (Security improvements, 10.1–10.4) |
+| `content/chapter11.html` | Chapter 11 text fragment (User authentication, 11.1–11.7) |
 | `content/page.js` | The summary page's script (demo buttons for every chapter, live badges, Go highlighting) |
 | `build_chapter1.py` | Rebuilds `chapter-one.html` from the PDF and the chapter fragments |
 | `web/server.js` | Dependency-free Node server: the book's routes live, plus the pages below |
-| `web/snippetbox/` | The book's actual project tree: `ui/html/*.tmpl`, `ui/static/{css,img,js}`, plus `app.js` (flags, leveled loggers, app struct), `chapter3.js` (config/logging demo pages), `models.js` (an in-memory `snippets` table with the chapter's `SnippetModel`), `chapter4.js` (the SQL playground), `template.js` (a working `html/template`), `chapter5.js` (the template demo pages), `middleware.js` (the chapter-6 chain, real and traced), `chapter6.js`, `httprouter.js` (a working httprouter), `chapter7.js`, `validator.js` and `forms.js` (the chapter-8 `Validator` and the go-playground decoder, with `ParseForm`/`MaxBytesReader` semantics), `chapter8.js`/`chapter8ui.js` (the create form, Post-Redirect-Get and the form pipeline page), `session.js` (an `alexedwards/scs`-shaped session manager with an inspectable `sessions` table), `chapter9.js`/`chapter9ui.js` (sessions, flash messages, `/sessions`), and `tlsinfo.js`/`chapter10.js`/`chapter10ui.js` (real RSA key generation, TLS settings, socket-level timeout and HTTP-to-HTTPS probes, `/security`) |
+| `web/snippetbox/` | The book's actual project tree: `ui/html/*.tmpl`, `ui/static/{css,img,js}`, plus `app.js` (flags, leveled loggers, app struct), `chapter3.js` (config/logging demo pages), `models.js` (an in-memory `snippets` table with the chapter's `SnippetModel`), `chapter4.js` (the SQL playground), `template.js` (a working `html/template`), `chapter5.js` (the template demo pages), `middleware.js` (the chapter-6 chain, real and traced), `chapter6.js`, `httprouter.js` (a working httprouter), `chapter7.js`, `validator.js` and `forms.js` (the chapter-8 `Validator` and the go-playground decoder, with `ParseForm`/`MaxBytesReader` semantics), `chapter8.js`/`chapter8ui.js` (the create form, Post-Redirect-Get and the form pipeline page), `session.js` (an `alexedwards/scs`-shaped session manager with an inspectable `sessions` table), `chapter9.js`/`chapter9ui.js` (sessions, flash messages, `/sessions`), and `tlsinfo.js`/`chapter10.js`/`chapter10ui.js` (real RSA key generation, TLS settings, socket-level timeout and HTTP-to-HTTPS probes, `/security`), and `users.js`/`chapter11.js`/`chapter11ui.js` (a `users` table with a `UNIQUE(email)` constraint, a 60-character bcrypt-format hashing helper at a real cost, the book's `/auth/*` routes with signup, login, logout, `requireAuthentication` and a double-submit CSRF check, `/auth/users`) |
 | `assets/` | The chapter-1 figures (`snippetbox-app.png`, `book-cover.png`) |
 | `assets/ch2/` | The 14 chapter-2 figures, cropped from pp. 13–56 at 150 dpi |
 | `assets/ch4/` | The 5 chapter-4 figures, cropped from pp. 92–120 at 150 dpi |
@@ -31,6 +32,7 @@ Reference PDFs for Go, plus a self-contained HTML summary of **chapters 1–10 o
 | `assets/ch8/` | The 8 chapter-8 figures, cropped from pp. 193–213 at 150 dpi |
 | `assets/ch9/` | The 5 chapter-9 figures, cropped from pp. 225–240 at 150 dpi |
 | `assets/ch10/` | The 5 chapter-10 figures, cropped from pp. 244–250 at 150 dpi |
+| `assets/ch11/` | The 17 chapter-11 figures, cropped from pp. 263–311 at 150 dpi |
 
 ## Run the live demo
 
@@ -40,7 +42,7 @@ node web/server.js          # http://localhost:3000/console
 
 | URL | |
 | --- | --- |
-| `/summary` | The chapters 1–10 HTML summary (`chapter-one.html`) |
+| `/summary` | The chapters 1–11 HTML summary (`chapter-one.html`) |
 | `/logs` | Live `INFO`/`ERROR` stream from the custom loggers (chapter 3.2) |
 | `/config` | The command-line flags this server parsed (chapter 3.1) |
 | `/break` | Toggle the deliberate missing-template error (chapters 3.3/3.4) |
@@ -74,6 +76,14 @@ node web/server.js          # http://localhost:3000/console
 | `/sessions` | `SELECT * FROM sessions`: every live session's token, data and expiry (chapter 9.2) |
 | `/api/session/state` | What your own cookie's session currently holds |
 | `/security` | The chapter-10 playground: certificate generation, TLS settings, a real slow-client probe (chapter 10) |
+| `/auth/` | The book's home page at last: the nav changes with your login state (chapter 11.6) |
+| `/auth/user/signup`, `/auth/user/login` | The real signup and login forms, validating, hashing at bcrypt cost 12, and renewing the session token (chapters 11.3–11.4) |
+| `/auth/snippet/create` | Behind `requireAuthentication`: 303 to the login page when logged out, the form when not (chapter 11.6) |
+| `/auth/users` | `SELECT * FROM users`: the 60-character hashes, and which row is you |
+| `/api/auth/*` | The chapter-11 demo API (bcrypt timing, validation, CSRF checks) behind the summary page's buttons |
+
+Sign in with **`bob@example.com` / `pa$$word`** — the account is seeded through the same
+`UserModel.Insert()` path the signup form uses.
 
 ### Command-line flags
 
@@ -100,5 +110,6 @@ to run if an image placeholder is unresolved or unused.
 Prerequisites), chapter 2 on pp. 11–61 (Foundations, 2.1–2.9), chapter 3 on pp. 62–85
 (Configuration and error handling, 3.1–3.5; this chapter contains no figures) and chapter 4
 on pp. 86–126 (Database-driven responses, 4.1–4.9) and chapter 5 on pp. 127–161 (Dynamic HTML
-templates, 5.1–5.6), chapter 6 on pp. 162–179 (Middleware, 6.1–6.5), chapter 7 on pp. 180–192 (Advanced routing, 7.1–7.2), chapter 8 on pp. 193–224 (Processing forms, 8.1–8.6) chapter 9 on pp. 225–241 (Stateful HTTP, 9.1–9.3) and chapter 10 on pp. 242–259 (Security improvements, 10.1–10.4). The summary
+templates, 5.1–5.6), chapter 6 on pp. 162–179 (Middleware, 6.1–6.5), chapter 7 on pp. 180–192 (Advanced routing, 7.1–7.2), chapter 8 on pp. 193–224 (Processing forms, 8.1–8.6) chapter 9 on pp. 225–241 (Stateful HTTP, 9.1–9.3), chapter 10 on pp. 242–259 (Security improvements, 10.1–10.4)
+and chapter 11 on pp. 260–312 (User authentication, 11.1–11.7). The summary
 paraphrases the text; the figures and code samples are embedded for study.
