@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let's Go Further — Chapters 1–19 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication · Permissions · CORS · Metrics)</title>
+<title>Let's Go Further — Chapters 1–20 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication · Permissions · CORS · Metrics · Build &amp; Version)</title>
 <style>
   :root{
     --bg:#f7f8fa; --fg:#1f2430; --muted:#5b6472; --card:#ffffff; --line:#e3e6ec;
@@ -96,11 +96,11 @@
 <header class="hero">
   <div class="wrap">
     <h1>Let&rsquo;s Go Further — Chapter Summary</h1>
-    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> &amp; <strong>Chapter 17: Permission-based Authorization</strong> &amp; <strong>Chapter 18: Cross Origin Requests</strong> &amp; <strong>Chapter 19: Metrics</strong> — the first nineteen chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
+    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> &amp; <strong>Chapter 17: Permission-based Authorization</strong> &amp; <strong>Chapter 18: Cross Origin Requests</strong>, <strong>Chapter 19: Metrics</strong> &amp; <strong>Chapter 20: Building, Versioning and Quality Control</strong> — the first twenty chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
     <p class="small">A summary of what the book builds, how the project is set up, how the first HTTP server works, how RESTful routing with <code style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)">httprouter</code> is introduced, how the API learns to speak JSON, how it <em>reads</em> JSON, how it gets a real <strong>PostgreSQL</strong> database (setup, pooling, versioned <strong>SQL migrations</strong>), how it performs <strong>CRUD</strong>, the advanced patterns — <strong>partial updates</strong> with pointer fields and PATCH, <strong>optimistic concurrency control</strong> (version-checked updates → 409), and <strong>context timeouts</strong> on every query — and now how <code>GET /v1/movies</code> grows into a real list endpoint: <strong>query-string parsing &amp; validation</strong>, <strong>PostgreSQL full-text search</strong>, safe <strong>ORDER BY</strong> sorting, <strong>pagination</strong> with <code>LIMIT</code>/<code>OFFSET</code> and window-function <strong>metadata</strong> — plus a <strong>custom JSON logger</strong> (structured levelled entries with properties and stack traces, wired into handlers and <code>http.Server</code>) and <strong>panic-recovery middleware</strong> that answers crashes with a proper JSON 500 — and now a <strong>per-IP token-bucket rate limiter</strong> (<code>x/time/rate</code>, 429s, stale-entry cleanup, flag-driven config) sitting in front of every endpoint — and now <strong>graceful shutdown</strong>: catchable signals (SIGINT/SIGTERM) intercepted in a background goroutine, <code>srv.Shutdown()</code> with a 5-second grace period so in-flight requests still get their responses — and now the turn to <strong>users</strong>: a <code>citext</code> <code>users</code> table, a bcrypt-hashing <code>UserModel</code>, and a validating <code>POST /v1/users</code> registration endpoint — and now <strong>emails</strong>: a reusable <code>internal/mailer</code> package with <code>//go:embed</code>-ed templates and the <code>go-mail</code> dialer, a welcome email dispatched from a panic-safe <code>background()</code> helper (<strong>202 Accepted</strong>) that a <code>sync.WaitGroup</code> lets the graceful shutdown <em>wait for</em> — and now <strong>activation</strong>: a <code>tokens</code> table with a cascading foreign key, <strong><code>crypto/rand</code></strong> base32 tokens stored only as <strong>SHA-256 hashes</strong>, and an idempotent <strong><code>PUT /v1/users/activated</code></strong> that looks the user up via an <strong><code>INNER JOIN</code></strong> — with every code listing and picture from these chapters embedded below.</p>
     <div class="badges">
       <span class="badge">📖 Alex Edwards · © 2021 · v1.0.0</span>
-      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–451</span>
+      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–499</span>
       <span class="badge">🟢 Go 1.16 · PostgreSQL · DigitalOcean</span>
       <span class="badge">🎬 Includes a live demo of the chapters&rsquo; code</span>
     </div>
@@ -130,6 +130,7 @@
     <a href="#ch17">17 · Permissions</a>
     <a href="#ch18">18 · CORS</a>
     <a href="#ch19">19 · Metrics</a>
+    <a href="#ch20">20 · Build &amp; Version</a>
     <a href="#takeaways">Takeaways</a>
     <a href="#demo">▶ Live demo</a>
   </div>
@@ -9575,7 +9576,2510 @@ deltas: +12 requests, +12 responses, +270038 μs, avg 22503 μs/req</code></pre>
     </ul>
   </div>
 
-  <p class="small muted">Chapter 19 done: <code>expvar.Handler()</code> at <code>GET /debug/vars</code> (defaults <code>cmdline</code> + <code>memstats</code>), custom <code>NewString</code>/<code>NewInt</code>/<code>NewMap</code> registrations plus <code>expvar.Publish()</code> for computed values (version, goroutines, <code>db.Stats()</code>, timestamp), the <code>metrics()</code> middleware outermost in the chain tallying requests/responses/μs, and per-status counting via <code>httpsnoop.CaptureMetrics()</code> — with endpoint protection and visualization guidance. Next: <strong>Chapter 20 · Building, Versioning and Quality Control</strong> (p. 452) — build-time version stamps, <code>make</code> and <code>golangci-lint</code>.</p>
+  <p class="small muted">Chapter 19 done: <code>expvar.Handler()</code> at <code>GET /debug/vars</code> (defaults <code>cmdline</code> + <code>memstats</code>), custom <code>NewString</code>/<code>NewInt</code>/<code>NewMap</code> registrations plus <code>expvar.Publish()</code> for computed values (version, goroutines, <code>db.Stats()</code>, timestamp), the <code>metrics()</code> middleware outermost in the chain tallying requests/responses/μs, and per-status counting via <code>httpsnoop.CaptureMetrics()</code> — with endpoint protection and visualization guidance. Next: <strong>Chapter 20 · Building, Versioning and Quality Control</strong> (p. 452) — Makefiles, quality control, vendoring, binaries and Git-driven version numbers.</p>
+</section>
+
+<!-- ==================== CHAPTER 20 ==================== -->
+<section class="card" id="ch20">
+  <h2>Chapter 20 — Building, Versioning and Quality Control <span class="muted small">(pp. 452–499)</span></h2>
+  <p>So far you&rsquo;ve been running the API with <code>go run</code> and a pile of command-line flags. This chapter professionalizes the build: automate common tasks with a <strong>Makefile</strong>, keep configuration out of source code, <strong>quality-control</strong> the code before every commit, protect yourself against disappearing dependencies with <strong>module proxies and vendoring</strong>, produce distributable <strong>binaries</strong> (smaller, cross-compiled), and stamp executables with a <strong>version number and build time</strong> generated from Git. What you&rsquo;ll learn:</p>
+  <ul class="small">
+    <li>Creating and using Makefiles — rules, environment variables, named arguments, namespacing, prerequisites, help output and phony targets.</li>
+    <li>Managing environment variables with <code>.envrc</code> and keeping secrets out of source code.</li>
+    <li>Quality-controlling code with an <code>audit</code> rule: <code>go mod tidy</code>/<code>verify</code>, <code>go fmt</code>, <code>go vet</code>, <code>staticcheck</code> and <code>go test -race</code>.</li>
+    <li>Module proxies and <code>go mod vendor</code> — protecting yourself against repositories disappearing.</li>
+    <li>Building binaries: stripping symbols, cross-compilation with <code>GOOS</code>/<code>GOARCH</code>, build caching.</li>
+    <li>Burning in version numbers and build times with the <code>-X</code> linker flag, driven by <code>git describe</code>.</li>
+  </ul>
+
+  <h3>20.1 Creating and Using Makefiles <span class="muted small">(pp. 453–464)</span></h3>
+  <p><strong>GNU make</strong> is pre-installed on most Linux distributions (or install it with your package manager):</p>
+<pre class="term"><span class="bar">Install make (book)</span><code>$ sudo apt install make
+$ brew install make
+&gt; choco install make</code></pre>
+  <p>A makefile is a text file containing one or more <strong>rules</strong> that make can run. Each rule has a target and a sequence of commands executed when the rule is run:</p>
+  <pre class="file"><span class="bar">General rule structure</span><code># comment (optional)
+target: 
+ command
+ command
+ ...
+</code></pre>
+  <div class="callout important"><span class="tag">Important</span>
+    <p>Each command in a makefile rule must start with a <strong>tab character</strong>, not spaces. If you&rsquo;re reading this in PDF format the tab appears as a single space — make sure it&rsquo;s a real tab in your own file.</p>
+  </div>
+  <p>Create a first rule that runs the API:</p>
+<pre class="file"><span class="bar">File: Makefile</span><code>run:
+ go run ./cmd/api</code></pre>
+  <p>Execute a specific rule by name — <code>make run</code>:</p>
+<pre class="term"><span class="bar">$ make run (book output)</span><code>$ make run
+go run ./cmd/api
+{"level":"INFO","time":"2021-04-18T10:38:26Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T10:38:26Z","message":"starting server","properties":{"addr":":4000","env":"development"}}</code></pre>
+  <p>Make looks for a file called <code>Makefile</code> in the current directory and executes the commands for the <code>run</code> target. By default make <strong>echoes</strong> each command; prefix a command with <code>@</code> to suppress that.</p>
+  <h4>Environment variables</h4>
+  <p>Every environment variable available to make at startup becomes a make variable with the same name, referenced as <code>$&#123;VARIABLE_NAME&#125;</code>. Add two rules — one for <code>psql</code>, one to run migrations — that read <code>GREENLIGHT_DB_DSN</code>:</p>
+<pre class="file"><span class="bar">File: Makefile</span><code>run:
+ go run ./cmd/api
+psql:
+ psql ${GREENLIGHT_DB_DSN}
+up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up</code></pre>
+  <p>The <code>@</code> on the <code>up</code> rule stops <code>echo</code> itself from being echoed. Try it:</p>
+<pre class="term"><span class="bar">$ make up (book output)</span><code>$ make up
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change</code></pre>
+  <p>The DSN is pulled through from the environment — <code>make up</code> is a big improvement on remembering the full <code>migrate</code> command (and <code>make psql</code> connects you straight to the database).</p>
+  <h4>Passing arguments</h4>
+  <p>Named arguments work the same way — pass <code>name=…</code> when invoking make and read it via <code>$&#123;name&#125;</code>:</p>
+<pre class="file"><span class="bar">File: Makefile</span><code>run:
+ go run ./cmd/api
+psql:
+ psql ${GREENLIGHT_DB_DSN}
+migration:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up</code></pre>
+<pre class="term"><span class="bar">$ make migration name=create_example_table (book output)</span><code>$ make migration name=create_example_table
+Creating migration files for create_example_table ...
+migrate create -seq -ext=.sql -dir=./migrations create_example_table
+/home/alex/Projects/greenlight/migrations/000007_create_example_table.up.sql
+/home/alex/Projects/greenlight/migrations/000007_create_example_table.down.sql</code></pre>
+<pre class="term"><span class="bar">$ ls ./migrations/ (book output)</span><code>$ ls ./migrations/
+000001_create_movies_table.down.sql           000004_create_users_table.up.sql
+000001_create_movies_table.up.sql             000005_create_tokens_table.down.sql
+000002_add_movies_check_constraints.down.sql  000005_create_tokens_table.up.sql
+000002_add_movies_check_constraints.up.sql    000006_add_permissions.down.sql
+000003_add_movies_indexes.down.sql            000006_add_permissions.up.sql
+000003_add_movies_indexes.up.sql              000007_create_example_table.down.sql
+000004_create_users_table.down.sql            000007_create_example_table.up.sql
+</code></pre>
+  <p>Two new empty migration files — delete them again, we won&rsquo;t use them:</p>
+<pre class="term"><span class="bar">$ rm migrations/000007*</span><code>$ rm migrations/000007*</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>Variable names are <strong>case-sensitive</strong> (<code>foo</code>, <code>FOO</code> and <code>Foo</code> are different variables). The make documentation suggests lower case for internal variables and upper case otherwise.</p>
+  </div>
+  <h4>Namespacing targets</h4>
+  <p>As the makefile grows, namespace target names with <code>/</code> (avoid <code>.</code>, <code>-</code> and especially <code>:</code> — the colon breaks prerequisites):</p>
+<pre class="file"><span class="bar">File: Makefile</span><code>run/api:
+ go run ./cmd/api
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+db/migrations/up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up</code></pre>
+<pre class="term"><span class="bar">$ make run/api (book output)</span><code>$ make run/api 
+go run ./cmd/api
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"starting server","properties":{"addr":":4000","env":"development"}}</code></pre>
+  <p>The <code>/</code> separator gives you <strong>tab completion</strong> in the terminal:</p>
+<pre class="term"><span class="bar">$ make db/migrations/&amp;lt;tab&amp;gt;</span><code>$ make db/migrations/
+new  up</code></pre>
+  <h4>Prerequisite targets and confirmation</h4>
+  <p>The rule structure at the start of this chapter was a simplification — rules can declare <strong>prerequisites</strong>, which run first:</p>
+  <pre class="file"><span class="bar">Rule with prerequisites</span><code>target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...</code></pre>
+  <p>Use this to ask for confirmation before running destructive migrations — a <code>confirm</code> target that exits non-zero unless the answer is <code>y</code>, made a prerequisite of <code>db/migrations/up</code>:</p>
+<pre class="file"><span class="bar">File: Makefile</span><code># Create the new confirm target.
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+run/api:
+ go run ./cmd/api
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+# Include it as prerequisite.
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up</code></pre>
+  <p>The confirm code (taken from StackOverflow) reads <code>Are you sure? [y/N]</code> and evaluates <code>$&#123;&#123;ans:-N&#125; = y</code> — false stops make with an error. Answering <code>y</code>:</p>
+<pre class="term"><span class="bar">$ make db/migrations/up → y (book output)</span><code>$ make db/migrations/up 
+Are you sure? [y/N] y
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change</code></pre>
+  <p>Anything else aborts before the rule runs:</p>
+<pre class="term"><span class="bar">$ make db/migrations/up → n (book output)</span><code>$ make db/migrations/up 
+Are you sure? [y/N] y
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change
+That looks good — the commands in our db/migrations/up rule have been executed as we
+would expect.
+In contrast, let’s try the same thing again but enter any other letter when asked for
+confirmation. This time, make should exit without executing anything in the
+db/migrations/up rule. Like so:
+$ make db/migrations/up 
+Are you sure? [y/N] n
+make: *** [Makefile:3: confirm] Error 1
+</code></pre>
+  <p>A re-usable pattern: make any dangerous rule depend on <code>confirm</code>.</p>
+  <h4>Displaying help information</h4>
+  <p>Prefix each rule with a comment in a fixed format, then add a <code>help</code> rule that parses the makefile itself with <code>sed</code> and formats a table:</p>
+  <pre class="file"><span class="bar">Help comment format</span><code>## &lt;example target call&gt;: &lt;help text&gt;
+Then we’ll create a new help rule which parses the makefile itself, extracts the help text
+from the comments using sed, formats them into a table and then displays them to the
+user.</code></pre>
+<pre class="file"><span class="bar">File: Makefile</span><code>## help: print this help message
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p><code>MAKEFILE_LIST</code> is a special variable containing the name of the makefile being parsed.</p>
+  </div>
+<pre class="term"><span class="bar">$ make help (book output)</span><code>$ make help
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations </code></pre>
+  <p>Positioning <code>help</code> first is deliberate: <strong>running <code>make</code> with no target executes the first rule</strong>, so plain <code>make</code> now prints the help table too:</p>
+<pre class="term"><span class="bar">$ make (book output)</span><code>$ make
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations </code></pre>
+  <h4>Phony targets</h4>
+  <p>If make is used to <em>execute actions</em>, a file on disk with the same path as a target confuses it. Demonstrate the problem:</p>
+<pre class="term"><span class="bar">$ mkdir run &amp;&amp; touch run/api</span><code>$ mkdir run &amp;&amp; touch run/api
+</code></pre>
+<pre class="term"><span class="bar">$ make run/api (book output)</span><code>$ make run/api 
+make: 'run/api' is up to date. </code></pre>
+  <p>Make thinks the rule already &ldquo;ran&rdquo; (the file exists) and does nothing. The fix: declare action-targets as <strong>phony</strong> — a phony target is just a name for a rule, not a filename:</p>
+  <pre class="file"><span class="bar">Phony syntax</span><code>.PHONY: target
+target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...</code></pre>
+<pre class="file"><span class="bar">File: Makefile (all rules phony)</span><code>## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+.PHONY: confirm
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+.PHONY: db/psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+.PHONY: db/migrations/new
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+.PHONY: db/migrations/up
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up</code></pre>
+<pre class="term"><span class="bar">$ make run/api — now correct (book output)</span><code>$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"starting server","properties":{"addr":":4000","env":"development"}} </code></pre>
+  <div class="callout important"><span class="tag">Important</span>
+    <p>Always declare <code>.PHONY</code> for rules that carry out an action. Not doing so can cause nasty bugs — e.g. a stray file named <code>confirm</code> would silently skip your confirmation rule, letting destructive rules run unconfirmed.</p>
+  </div>
+  <p>Clean up the demonstration directory:</p>
+<pre class="term"><span class="bar">$ rm -rf run/</span><code>$ rm -rf run/</code></pre>
+  <p>That&rsquo;s a useful makefile foundation — the book notes that creating a makefile is one of the very first things it does on a new project: less typing during development, and a reminder of how things work when you return after a long break.</p>
+
+  <h3>20.2 Managing Environment Variables <span class="muted small">(pp. 465–467)</span></h3>
+  <p>Running via make opens an opportunity: <strong>remove the default DSN value from <code>main.go</code></strong> entirely, so configuration no longer depends on the operating environment:</p>
+<pre class="file"><span class="bar">File: cmd/api/main.go</span><code>package main
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    // Use the empty string "" as the default value for the db-dsn command-line flag,
+    // rather than os.Getenv("GREENLIGHT_DB_DSN") like we were previously.
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    ...
+}</code></pre>
+  <p>Instead, pass the DSN as part of the make rule:</p>
+<pre class="file"><span class="bar">File: Makefile (run/api passes the DSN)</span><code>run:
+ go run ./cmd/api
+Make sure that the Makefile is saved, and then you can execute a specific rule by running
+$ make &lt;target&gt; from your terminal.
+Let’s go ahead and call make run to start the API:
+$ make run
+go run ./cmd/api
+{"level":"INFO","time":"2021-04-18T10:38:26Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T10:38:26Z","message":"starting server","properties":{"addr":":4000","env":"development"}}
+Great, that’s worked well. When we type make run, the make utility looks for a file called
+Makefile or makefile in the current directory and then executes the commands associated
+with the run target.
+One thing to point out — by default make echoes commands in the terminal output. We can
+see that in the code above where the first line in the output is the echoed command
+go run ./cmd/api . If you want, it’s possible to suppress commands from being echoed by
+prefixing them with the @ character.
+Environment variables
+When we execute a make rule, every environment variable that is available to make when it
+starts is transformed into a make variable with the same name and value. We can then
+access these variables using the syntax ${VARIABLE_NAME} in our makefile.
+To illustrate this, let’s create two additional rules — a psql rule for connecting to our
+
+database and an up rule to execute our database migrations. If you’ve been following along,
+both of these rules will need access to the database DSN value from your
+GREENLIGHT_DB_DSN environment variable.
+Go ahead and update your Makefile to include these two new rules like so:
+File: Makefile
+run:
+ go run ./cmd/api
+psql:
+ psql ${GREENLIGHT_DB_DSN}
+up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+Notice here how we’ve used the @ character in the up rule to prevent the echo command
+from being echoed itself when running?
+OK, let’s try this out by running make up to execute our database migrations:
+$ make up
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change
+You should see from the output here that the value of your GREENLIGHT_DB_DSN environment
+variable is successfully pulled through and used in the make rule. If you’ve been following
+along, there shouldn’t be any outstanding migrations to apply, so this should then exit
+successfully with no further action.
+We’re also starting to see the benefits of using a makefile here — being able to type make up
+is a big improvement on having to remember and use the full command for executing our
+‘up’ migrations.
+Likewise, if you want, you can also try running make psql to connect to the greenlight
+database with psql.
+Passing arguments
+The make utility also allows you to pass named arguments when executing a particular rule.
+To illustrate this, let’s add a migration rule to our makefile to generate a new pair of
+
+migration files. The idea is that when we execute this rule we’ll pass the name of the
+migration files as an argument, similar to this:
+$ make migration name=create_example_table
+The syntax to access the value of named arguments is exactly the same as for accessing
+environment variables. So, in the example above, we could access the migration file name
+via ${name} in our makefile.
+Go ahead and update the makefile to include this new migration rule, like so:
+File: Makefile
+run:
+ go run ./cmd/api
+psql:
+ psql ${GREENLIGHT_DB_DSN}
+migration:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+And if you execute this new rule with the name=create_example_table argument you should
+see the following output:
+$ make migration name=create_example_table
+Creating migration files for create_example_table ...
+migrate create -seq -ext=.sql -dir=./migrations create_example_table
+/home/alex/Projects/greenlight/migrations/000007_create_example_table.up.sql
+/home/alex/Projects/greenlight/migrations/000007_create_example_table.down.sql
+You’ll now also have two new empty migration files with the name create_example_table
+in your migrations folder. Like so:
+$ ls ./migrations/
+000001_create_movies_table.down.sql           000004_create_users_table.up.sql
+000001_create_movies_table.up.sql             000005_create_tokens_table.down.sql
+000002_add_movies_check_constraints.down.sql  000005_create_tokens_table.up.sql
+000002_add_movies_check_constraints.up.sql    000006_add_permissions.down.sql
+000003_add_movies_indexes.down.sql            000006_add_permissions.up.sql
+000003_add_movies_indexes.up.sql              000007_create_example_table.down.sql
+000004_create_users_table.down.sql            000007_create_example_table.up.sql
+
+If you’re following along, we won’t actually be using these two new migration files, so feel
+free to delete them:
+$ rm migrations/000007*
+Note: Variable names in makefiles are case-sensitive, so foo, FOO, and Foo all refer to
+different variables. The make documentation suggests using lower case letters for
+variable names that only serve an internal purpose in the makefile, and using upper
+case variable names otherwise.
+Namespacing targets
+As your makefile continues to grow, you might want to start namespacing your target
+names to provide some differentiation between rules and help organize the file. For
+example, in a large makefile rather than having the target name up it would be clearer to
+give it the name db/migrations/up instead.
+I recommend using the / character as a namespace separator, rather a period, hyphen or
+the : character. In fact, the : character should be strictly avoided in target names as it can
+cause problems when using target prerequisites (something that we’ll cover in a moment).
+Let’s update our target names to use some sensible namespaces, like so:
+File: Makefile
+run/api:
+ go run ./cmd/api
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+db/migrations/up:
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+And you should be able to execute the rules by typing the full target name when running
+make. For example:
+
+$ make run/api 
+go run ./cmd/api
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"starting server","properties":{"addr":":4000","env":"development"}}
+A nice feature of using the / character as the namespace separator is that you get tab
+completion in the terminal when typing target names. For example, if you type
+make db/migrations/ and then hit tab on your keyboard the remaining targets under the
+namespace will be listed. Like so:
+$ make db/migrations/
+new  up
+Prerequisite targets and asking for confirmation
+The general syntax for a makefile rule that I gave at start of this chapter was a slight
+simplification, because it’s also possible to specify prerequisite targets.
+target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...
+When you specify a prerequisite target for a rule, the corresponding commands for the
+prerequisite targets will be run before executing the actual target commands.
+Let’s leverage this functionality to ask the user for confirmation to continue before executing
+our db/migrations/up rule.
+To do this, we’ll create a new confirm target which asks the user Are you sure? [y/N] and
+exits with an error if they do not enter y. Then we’ll use this new confirm target as a
+prerequisite for db/migrations/up.
+Go ahead and update your Makefile as follows:
+
+File: Makefile
+# Create the new confirm target.
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+run/api:
+ go run ./cmd/api
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+# Include it as prerequisite.
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+The code in the confirm target is taken from this StackOverflow post. Essentially, what
+happens here is that we ask the user Are you sure? [y/N] and then read the response. We
+then use the code [ $${ans:-N} = y ] to evaluate the response — this will return true if
+the user enters y and false if they enter anything else. If a command in a makefile returns
+false, then make will stop running the rule and exit with an error message — essentially
+stopping the rule in its tracks.
+Also, importantly, notice that we have set confirm as a prerequisite for the
+db/migrations/up target?
+Let’s try this out and see what happens when we enter y:
+$ make db/migrations/up 
+Are you sure? [y/N] y
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change
+That looks good — the commands in our db/migrations/up rule have been executed as we
+would expect.
+In contrast, let’s try the same thing again but enter any other letter when asked for
+confirmation. This time, make should exit without executing anything in the
+db/migrations/up rule. Like so:
+$ make db/migrations/up 
+Are you sure? [y/N] n
+make: *** [Makefile:3: confirm] Error 1
+
+Using a confirm rule as a prerequisite target like this is a really nice re-usable pattern. Any
+time you have a makefile rule which does something destructive or dangerous, you can now
+just include confirm as a prerequisite target to ask the user for confirmation to continue.
+Displaying help information
+Another small thing that we can do to make our makefile more user-friendly is to include
+some comments and help functionality. Specifically, we’ll prefix each rule in our makefile
+with a comment in the following format:
+## &lt;example target call&gt;: &lt;help text&gt;
+Then we’ll create a new help rule which parses the makefile itself, extracts the help text
+from the comments using sed, formats them into a table and then displays them to the
+user.
+If you’re following along, go ahead and update your Makefile so that it looks like this:
+File: Makefile
+## help: print this help message
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+
+Note: MAKEFILE_LIST is a special variable which contains the name of the makefile
+being parsed by make.
+And if you now execute the help target, you should get a response which lists all the
+available targets and the corresponding help text. Similar to this:
+$ make help
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations 
+I should also point out that positioning the help rule as the first thing in the Makefile is a
+deliberate move. If you run make without specifying a target then it will default to executing
+the first rule in the file.
+So this means that if you try to run make without a target you’ll now be presented with the
+help information, like so:
+$ make
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations 
+Phony targets
+In this chapter we’ve been using make to execute actions, but another (and arguably, the
+primary) purpose of make is to help create files on disk where the name of a target is the
+name of a file being created by the rule.
+If you’re using make primarily to execute actions, like we are, then this can cause a problem
+if there is a file in your project directory with the same path as a target name.
+If you want, you can demonstrate this problem by creating a file called ./run/api in the
+root of your project directory, like so:
+$ mkdir run &amp;&amp; touch run/api
+
+And then if you execute make run/api, instead of our API application starting up you’ll get
+the following message:
+$ make run/api 
+make: 'run/api' is up to date. 
+Because we already have a file on disk at ./run/api, the make tool considers this rule to
+have already been executed and so returns the message that we see above without taking
+any further action.
+To work around this, we can declare our makefile targets to be phony targets:
+A phony target is one that is not really the name of a file; rather it is just a name for a rule
+to be executed.
+To declare a target as phony, you can make it prerequisite of the special .PHONY target. The
+syntax looks like this:
+.PHONY: target
+target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...
+Let’s go ahead and update out Makefile so that all our rules have phony targets, like so:
+
+File: Makefile
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+.PHONY: confirm
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+.PHONY: db/psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+.PHONY: db/migrations/new
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+.PHONY: db/migrations/up
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+If you run make run/api again now, it should now correctly recognize this as a phony target
+and execute the rule for us:
+$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"starting server","properties":{"addr":":4000","env":"development"}} 
+You might think that it’s only necessary to declare targets as phony if you have a conflicting
+file name, but in practice not declaring a target as phony when it actually is can lead to bugs
+or confusing behavior. For example, imagine if in the future someone unknowingly creates a
+file called confirm in the root of the project directory. This would mean that our confirm
+rule is never executed, which in turn would lead to dangerous or destructive rules being
+executed without confirmation.
+To avoid this kind of bug, if you have a makefile rule which carries out an action (rather than
+creating a file) then it’s best to get into the habit of declaring it as phony.
+If you’re following along, you can go ahead and remove the contents of the run directory
+
+that we just made. Like so:
+$ rm -rf run/
+All in all, this is shaping up nicely. Our makefile is starting to contain some helpful
+functionality, and we’ll continue to add more to it over the next few chapters of this book.
+Although this is one of the last things we’re doing in this build, creating a makefile in the
+root of a project directory is normally one of the very first things I do when starting a
+project. I find that using a makefile for common tasks helps save both typing and mental
+overhead during development, and — in the longer term — it acts as a useful entry point
+and a reminder of how things work when you come back to a project after a long break.
+
+Chapter 20.2.
+Managing Environment Variables
+Using the make run/api command to run our API application opens up an opportunity to
+tweak our command-line flags, and remove the default value for our database DSN from the
+main.go file. Like so:
+File: cmd/api/main.go
+package main
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    // Use the empty string "" as the default value for the db-dsn command-line flag,
+    // rather than os.Getenv("GREENLIGHT_DB_DSN") like we were previously.
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    ...
+}
+Instead, we can update our makefile so that the DSN value from the GREENLIGHT_DB_DSN
+environment variable is passed in as part of the rule. If you’re following along, please go
+ahead and update the run/api rule as follows:
+File: Makefile
+...
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api -db-dsn=${GREENLIGHT_DB_DSN}
+...</code></pre>
+  <p>Nice change: default configuration values no longer change depending on environment — command-line flags passed at runtime are the <strong>sole mechanism</strong> for configuring the application, and there are still no secrets hard-coded in project files:</p>
+<pre class="term"><span class="bar">$ make run/api (book output)</span><code>$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T11:17:49Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T11:17:49Z","message":"starting server","properties":{"addr":":4000","env":"development"}}</code></pre>
+  <div class="callout note"><span class="tag">Hint</span>
+    <p>If you&rsquo;re not comfortable with the DSN (it contains a password) being echoed when you type <code>make run/api</code>, use the <code>@</code> character in the makefile to suppress the command echo.</p>
+  </div>
+  <h4>Using a .envrc file</h4>
+  <p>You can move <code>GREENLIGHT_DB_DSN</code> out of <code>$HOME/.profile</code> into a <code>.envrc</code> file in the project root, loaded either by <strong>direnv</strong> or by an <code>include</code> line at the top of the Makefile:</p>
+<pre class="term"><span class="bar">$ touch .envrc</span><code>$ touch .envrc</code></pre>
+<pre class="file"><span class="bar">File: .envrc</span><code>export GREENLIGHT_DB_DSN=postgres://greenlight:pa55word@localhost/greenlight</code></pre>
+<pre class="file"><span class="bar">File: Makefile</span><code># Include variables from the .envrc file
+include .envrc
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+...
+</code></pre>
+  <p>Convenient when variables change often (edit the file, no reboot/<code>source</code> needed) and it separates variables per project.</p>
+  <div class="callout important"><span class="tag">Important</span>
+    <p>If <code>.envrc</code> contains secrets you <strong>must not commit it</strong> to version control. The book preemptively adds an ignore rule:</p>
+  </div>
+<pre class="term"><span class="bar">$ echo &#x27;.envrc&#x27; &gt;&gt; .gitignore</span><code>$ echo '.envrc' &gt;&gt; .gitignore
+</code></pre>
+
+  <h3>20.3 Quality Controlling Code <span class="muted small">(pp. 468–472)</span></h3>
+  <p>Add an <code>audit</code> rule to check, test and tidy the codebase automatically. It will:</p>
+  <ul class="small">
+    <li><code>go mod tidy</code> — prune unused / add missing dependencies in <code>go.mod</code>/<code>go.sum</code>.</li>
+    <li><code>go mod verify</code> — check the module cache (<code>$GOPATH/pkg/mod</code>) still matches the hashes in <code>go.sum</code>.</li>
+    <li><code>go fmt ./...</code> — format all Go files in place, printing any changed files.</li>
+    <li><code>go vet ./...</code> — static analysis for things the compiler misses (unreachable code, unnecessary assignments, badly-formed build tags).</li>
+    <li><code>go test -race -vet=off ./...</code> — run all tests with the race detector; <code>-vet=off</code> avoids duplicating the vet checks <code>go test</code> runs by default.</li>
+    <li><strong><code>staticcheck</code></strong> — a third-party tool with additional static analysis checks.</li>
+  </ul>
+<pre class="term"><span class="bar">Install staticcheck (book output)</span><code>$ go install honnef.co/go/tools/cmd/staticcheck@latest
+go: downloading honnef.co/go/tools v0.1.3
+go: downloading golang.org/x/tools v0.1.0
+go: downloading github.com/BurntSushi/toml v0.3.1
+go: downloading golang.org/x/sys v0.0.0-20210119212857-b64e53b001e4
+go: downloading golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1
+go: downloading golang.org/x/mod v0.3.0
+$ which staticcheck
+/home/alex/go/bin/staticcheck
+$ which staticcheck
+/home/alex/go/bin/staticcheck
+Note: If nothing is found by the which command, check that your $GOPATH/bin
+directory is on your system path. If you’re not sure where your $GOPATH directory is,
+you can find out by running go env GOPATH from your terminal.</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>If <code>which</code> finds nothing, check that your <code>$GOPATH/bin</code> directory is on your system path (find it with <code>go env GOPATH</code>).</p>
+  </div>
+  <p>Create the audit rule and add banner comment blocks to organize the makefile:</p>
+<pre class="file"><span class="bar">File: Makefile (full — HELPERS / DEVELOPMENT / QUALITY CONTROL)</span><code>include .envrc
+# ==================================================================================== #
+# HELPERS
+# ==================================================================================== #
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+.PHONY: confirm
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+# ==================================================================================== #
+# DEVELOPMENT
+# ==================================================================================== #
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api -db-dsn=${GREENLIGHT_DB_DSN}
+## db/psql: connect to the database using psql
+.PHONY: db/psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+.PHONY: db/migrations/new
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+.PHONY: db/migrations/up
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+# ==================================================================================== #
+# QUALITY CONTROL
+# ==================================================================================== #
+## audit: tidy dependencies and format, vet and test all code
+.PHONY: audit
+audit:
+ @echo 'Tidying and verifying module dependencies...'
+ go mod tidy
+ go mod verify
+ @echo 'Formatting code...'
+ go fmt ./...
+ @echo 'Vetting code...'
+ go vet ./...
+ staticcheck ./...
+ @echo 'Running tests...'
+ go test -race -vet=off ./...</code></pre>
+  <p>Type <code>make audit</code> before committing code or building binaries:</p>
+<pre class="term"><span class="bar">$ make audit (book output)</span><code>$ make audit
+Tidying and verifying module dependencies...
+go mod tidy
+go: finding module for package gopkg.in/mail.v2
+go: downloading gopkg.in/mail.v2 v2.3.1
+go: found gopkg.in/mail.v2 in gopkg.in/mail.v2 v2.3.1
+go mod verify
+all modules verified
+Formatting code...
+go fmt ./...
+Vetting code...
+go vet ./...
+staticcheck ./...
+Running tests...
+go test -race -vet=off ./...
+?       greenlight.alexedwards.net/cmd/api      [no test files]
+?       greenlight.alexedwards.net/cmd/examples/cors/preflight  [no test files]
+?       greenlight.alexedwards.net/cmd/examples/cors/simple     [no test files]
+?       greenlight.alexedwards.net/internal/data        [no test files]
+?       greenlight.alexedwards.net/internal/jsonlog     [no test files]
+?       greenlight.alexedwards.net/internal/mailer      [no test files]
+?       greenlight.alexedwards.net/internal/validator   [no test files]</code></pre>
+  <p>Everything passes — <code>go mod tidy</code> downloaded a couple of additional packages, but all checks completed successfully.</p>
+
+  <div class="callout note"><span class="tag">Additional information — testing</span>
+    <ul class="small" style="margin-bottom:0">
+      <li>An end-to-end test for <code>GET /v1/healthcheck</code> verifying headers and response body.</li>
+      <li>A unit test for <code>rateLimit()</code> confirming a <code>429</code> after a certain number of requests.</li>
+      <li>An end-to-end integration test against a test database proving <code>authenticate()</code> + <code>requirePermission()</code> allow/deny correctly.</li>
+    </ul>
+  </div>
+
+  <h3>20.4 Module Proxies and Vendoring <span class="muted small">(pp. 473–484)</span></h3>
+  <p>Risk: a third-party package&rsquo;s repository may <strong>cease to be available</strong> — if the httprouter author deleted the GitHub repo, you&rsquo;d scramble for a replacement. Go offers two mitigations: <strong>module proxies</strong> and <strong>vendoring</strong>.</p>
+  <h4>Module proxies</h4>
+  <p>Since Go1.13, module proxies (mirrors) are supported by default — services that mirror source code from the authoritative repositories. <code>go env</code> shows the setting:</p>
+<pre class="term"><span class="bar">$ go env (extract — GOPROXY line)</span><code>$ go env
+GO111MODULE=""
+GOARCH="amd64"
+GOBIN=""
+GOCACHE="/home/alex/.cache/go-build"
+GOENV="/home/alex/.config/go/env"
+GOEXE=""
+GOFLAGS=""
+GOHOSTARCH="amd64"
+GOHOSTOS="linux"
+GOINSECURE=""
+GOMODCACHE="/home/alex/go/pkg/mod"
+GONOPROXY=""
+GONOSUMDB=""
+GOOS="linux"
+GOPATH="/home/alex/go"
+GOPRIVATE=""
+GOPROXY="https://proxy.golang.org,direct"
+GOROOT="/usr/local/go"
+GOSUMDB="sum.golang.org"
+GOTMPDIR=""
+GOTOOLDIR="/usr/local/go/pkg/tool/linux_amd64"
+GCCGO="gccgo"
+AR="ar"
+CC="gcc"
+CXX="g++"
+CGO_ENABLED="1"
+GOMOD="/home/alex/Projects/greenlight/go.mod"
+CGO_CFLAGS="-g -O2"
+CGO_CPPFLAGS=""
+CGO_CXXFLAGS="-g -O2"
+CGO_FFLAGS="-g -O2"
+CGO_LDFLAGS="-g -O2"
+PKG_CONFIG="pkg-config"
+GOGCCFLAGS="..."</code></pre>
+  <p>The important setting is <code>GOPROXY="https://proxy.golang.org,direct"</code> — a mirror maintained by Google. Fetches go to the mirror first; if it has a copy it returns it immediately (as a zip), otherwise it fetches from the authoritative repository, proxies it onwards, and stores it for future use. If the mirror can&rsquo;t fetch at all, the <code>direct</code> directive makes the go tool fall back to fetching straight from the source.</p>
+  <p>Benefits of the mirror:</p>
+  <ul class="small">
+    <li><strong>Long-term storage</strong> — protection if the original repository disappears.</li>
+    <li><strong>Immutability</strong> — stored versions can&rsquo;t be overridden or deleted, preventing bugs/attacks from an edited release reusing the same version number.</li>
+    <li><strong>Speed</strong> — fetching from the mirror is typically much faster than the authoritative repositories.</li>
+  </ul>
+  <p>Alternatives exist (<code>goproxy.io</code>, Microsoft&rsquo;s <code>athens.azurefd.net</code>, or self-hosting Athens/goproxy), and <code>GOPROXY</code> can be reconfigured:</p>
+<pre class="term"><span class="bar">Alternative GOPROXY values (book)</span><code>$ export GOPROXY=https://goproxy.io,https://proxy.golang.org,direct
+$ export GOPROXY=direct</code></pre>
+  <h4>Vendoring</h4>
+  <p>The mirror isn&rsquo;t a silver bullet: maybe you don&rsquo;t trust a third-party mirror, or you routinely work without network access. And the FAQ warns <strong>proxy.golang.org doesn&rsquo;t store all modules forever</strong> — if it can&rsquo;t detect a suitable license, only a temporary cache is kept. Will the mirror still exist when you return to a &ldquo;cold&rdquo; codebase in 5 or 10 years? Hopefully — but it&rsquo;s hard to say for sure.</p>
+  <div class="callout note"><span class="tag">FAQ (quoted from the Go module mirror docs)</span>
+    <p>&ldquo;proxy.golang.org does not save all modules forever. There are a number of reasons for this, but one reason is if proxy.golang.org is not able to detect a suitable license. In this case, only a temporarily cached copy of the module will be made available, and may become unavailable if it is removed from the original source and becomes outdated.&rdquo;</p>
+  </div>
+  <p>So <code>go mod vendor</code> still makes sense: it stores a complete copy of all third-party source code in a <code>vendor/</code> folder in your project. Add a <code>vendor</code> rule to the Makefile:</p>
+<pre class="file"><span class="bar">File: Makefile (vendor rule + audit restructured)</span><code>...
+# ==================================================================================== #
+# QUALITY CONTROL
+# ==================================================================================== #
+## audit: tidy and vendor dependencies and format, vet and test all code
+.PHONY: audit
+audit: vendor
+ @echo 'Formatting code...'
+ go fmt ./...
+ @echo 'Vetting code...'
+ go vet ./...
+ staticcheck ./...
+ @echo 'Running tests...'
+ go test -race -vet=off ./...
+## vendor: tidy and vendor dependencies
+.PHONY: vendor
+vendor:
+ @echo 'Tidying and verifying module dependencies...'
+ go mod tidy
+ go mod verify
+ @echo 'Vendoring dependencies...'
+ go mod vendor</code></pre>
+  <p>Two other changes: <code>go mod tidy</code>/<code>go mod verify</code> moved out of <code>audit</code> (now in <code>vendor</code>), and <code>vendor</code> is a <strong>prerequisite of <code>audit</code></strong> — it runs automatically every time. Behind the scenes <code>make vendor</code> runs: <code>tidy</code> (go.mod/go.sum = exactly the necessary dependencies), <code>verify</code> (cache matches go.sum hashes), then <code>vendor</code> (copy source from the module cache into <code>vendor/</code>):</p>
+<pre class="term"><span class="bar">$ make vendor (book output)</span><code>$ make vendor
+Tidying and verifying module dependencies...
+go mod tidy
+go mod verify
+all modules verified
+Vendoring dependencies...
+go mod vendor</code></pre>
+  <p>The resulting directory structure:</p>
+<pre class="term"><span class="bar">$ tree -L 3 ./vendor/ (book output)</span><code>$ tree -L 3 ./vendor/
+./vendor/
+├── github.com
+│   ├── felixge
+│   │   └── httpsnoop
+│   ├── go-mail
+│   │   └── mail
+│   ├── julienschmidt
+│   │   └── httprouter
+│   └── lib
+│       └── pq
+├── golang.org
+│   └── x
+│       ├── crypto
+│       └── time
+├── gopkg.in
+│   └── alexcesaro
+│       └── quotedprintable.v3
+└── modules.txt</code></pre>
+  <p>Now <code>go run</code>/<code>go test</code>/<code>go build</code> recognize <code>vendor/</code> and use <strong>that</strong> code instead of the local module cache — the API compiles and runs exactly as before:</p>
+<pre class="term"><span class="bar">$ make run/api with vendored deps (book output)</span><code>$ make run/api 
+go run ./cmd/api
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T10:50:23Z","message":"starting server","properties":{"addr":":4000","env":"development"}}
+A nice feature of using the / character as the namespace separator is that you get tab
+completion in the terminal when typing target names. For example, if you type
+make db/migrations/ and then hit tab on your keyboard the remaining targets under the
+namespace will be listed. Like so:
+$ make db/migrations/
+new  up
+Prerequisite targets and asking for confirmation
+The general syntax for a makefile rule that I gave at start of this chapter was a slight
+simplification, because it’s also possible to specify prerequisite targets.
+target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...
+When you specify a prerequisite target for a rule, the corresponding commands for the
+prerequisite targets will be run before executing the actual target commands.
+Let’s leverage this functionality to ask the user for confirmation to continue before executing
+our db/migrations/up rule.
+To do this, we’ll create a new confirm target which asks the user Are you sure? [y/N] and
+exits with an error if they do not enter y. Then we’ll use this new confirm target as a
+prerequisite for db/migrations/up.
+Go ahead and update your Makefile as follows:
+
+File: Makefile
+# Create the new confirm target.
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+run/api:
+ go run ./cmd/api
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+# Include it as prerequisite.
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+The code in the confirm target is taken from this StackOverflow post. Essentially, what
+happens here is that we ask the user Are you sure? [y/N] and then read the response. We
+then use the code [ $${ans:-N} = y ] to evaluate the response — this will return true if
+the user enters y and false if they enter anything else. If a command in a makefile returns
+false, then make will stop running the rule and exit with an error message — essentially
+stopping the rule in its tracks.
+Also, importantly, notice that we have set confirm as a prerequisite for the
+db/migrations/up target?
+Let’s try this out and see what happens when we enter y:
+$ make db/migrations/up 
+Are you sure? [y/N] y
+Running up migrations...
+migrate -path ./migrations -database postgres://greenlight:pa55word@localhost/greenlight up
+no change
+That looks good — the commands in our db/migrations/up rule have been executed as we
+would expect.
+In contrast, let’s try the same thing again but enter any other letter when asked for
+confirmation. This time, make should exit without executing anything in the
+db/migrations/up rule. Like so:
+$ make db/migrations/up 
+Are you sure? [y/N] n
+make: *** [Makefile:3: confirm] Error 1
+
+Using a confirm rule as a prerequisite target like this is a really nice re-usable pattern. Any
+time you have a makefile rule which does something destructive or dangerous, you can now
+just include confirm as a prerequisite target to ask the user for confirmation to continue.
+Displaying help information
+Another small thing that we can do to make our makefile more user-friendly is to include
+some comments and help functionality. Specifically, we’ll prefix each rule in our makefile
+with a comment in the following format:
+## &lt;example target call&gt;: &lt;help text&gt;
+Then we’ll create a new help rule which parses the makefile itself, extracts the help text
+from the comments using sed, formats them into a table and then displays them to the
+user.
+If you’re following along, go ahead and update your Makefile so that it looks like this:
+File: Makefile
+## help: print this help message
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+
+Note: MAKEFILE_LIST is a special variable which contains the name of the makefile
+being parsed by make.
+And if you now execute the help target, you should get a response which lists all the
+available targets and the corresponding help text. Similar to this:
+$ make help
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations 
+I should also point out that positioning the help rule as the first thing in the Makefile is a
+deliberate move. If you run make without specifying a target then it will default to executing
+the first rule in the file.
+So this means that if you try to run make without a target you’ll now be presented with the
+help information, like so:
+$ make
+Usage: 
+  help                        print this help message
+  run/api                     run the cmd/api application
+  db/psql                     connect to the database using psql
+  db/migrations/new name=$1   create a new database migration
+  db/migrations/up            apply all up database migrations 
+Phony targets
+In this chapter we’ve been using make to execute actions, but another (and arguably, the
+primary) purpose of make is to help create files on disk where the name of a target is the
+name of a file being created by the rule.
+If you’re using make primarily to execute actions, like we are, then this can cause a problem
+if there is a file in your project directory with the same path as a target name.
+If you want, you can demonstrate this problem by creating a file called ./run/api in the
+root of your project directory, like so:
+$ mkdir run &amp;&amp; touch run/api
+
+And then if you execute make run/api, instead of our API application starting up you’ll get
+the following message:
+$ make run/api 
+make: 'run/api' is up to date. 
+Because we already have a file on disk at ./run/api, the make tool considers this rule to
+have already been executed and so returns the message that we see above without taking
+any further action.
+To work around this, we can declare our makefile targets to be phony targets:
+A phony target is one that is not really the name of a file; rather it is just a name for a rule
+to be executed.
+To declare a target as phony, you can make it prerequisite of the special .PHONY target. The
+syntax looks like this:
+.PHONY: target
+target: prerequisite-target-1 prerequisite-target-2 ...
+ command
+ command
+ ...
+Let’s go ahead and update out Makefile so that all our rules have phony targets, like so:
+
+File: Makefile
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+.PHONY: confirm
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api
+## db/psql: connect to the database using psql
+.PHONY: db/psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+.PHONY: db/migrations/new
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+.PHONY: db/migrations/up
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+If you run make run/api again now, it should now correctly recognize this as a phony target
+and execute the rule for us:
+$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T11:04:06Z","message":"starting server","properties":{"addr":":4000","env":"development"}} 
+You might think that it’s only necessary to declare targets as phony if you have a conflicting
+file name, but in practice not declaring a target as phony when it actually is can lead to bugs
+or confusing behavior. For example, imagine if in the future someone unknowingly creates a
+file called confirm in the root of the project directory. This would mean that our confirm
+rule is never executed, which in turn would lead to dangerous or destructive rules being
+executed without confirmation.
+To avoid this kind of bug, if you have a makefile rule which carries out an action (rather than
+creating a file) then it’s best to get into the habit of declaring it as phony.
+If you’re following along, you can go ahead and remove the contents of the run directory
+
+that we just made. Like so:
+$ rm -rf run/
+All in all, this is shaping up nicely. Our makefile is starting to contain some helpful
+functionality, and we’ll continue to add more to it over the next few chapters of this book.
+Although this is one of the last things we’re doing in this build, creating a makefile in the
+root of a project directory is normally one of the very first things I do when starting a
+project. I find that using a makefile for common tasks helps save both typing and mental
+overhead during development, and — in the longer term — it acts as a useful entry point
+and a reminder of how things work when you come back to a project after a long break.
+
+Chapter 20.2.
+Managing Environment Variables
+Using the make run/api command to run our API application opens up an opportunity to
+tweak our command-line flags, and remove the default value for our database DSN from the
+main.go file. Like so:
+File: cmd/api/main.go
+package main
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    // Use the empty string "" as the default value for the db-dsn command-line flag,
+    // rather than os.Getenv("GREENLIGHT_DB_DSN") like we were previously.
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    ...
+}
+Instead, we can update our makefile so that the DSN value from the GREENLIGHT_DB_DSN
+environment variable is passed in as part of the rule. If you’re following along, please go
+ahead and update the run/api rule as follows:
+File: Makefile
+...
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api -db-dsn=${GREENLIGHT_DB_DSN}
+...
+This is a small change but a really nice one, because it means that the default configuration
+values for our application no longer change depending on the operating environment. The
+command-line flag values passed at runtime are the sole mechanism for configuring our
+application settings, and there are still no secrets hard-coded in our project files.
+During development running our application remains nice and easy — all we need to do is
+
+type make run/api, like so:
+$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T11:17:49Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T11:17:49Z","message":"starting server","properties":{"addr":":4000","env":"development"}}
+Hint: If you’re not comfortable with the DSN value (which contains a password) being
+displayed on your screen when you type make run/api, remember that you can use
+the @ character in your makefile to suppress that command from being echoed.
+Using a .envrc file
+If you like, you could also remove the GREENLIGHT_DB_DSN environment variable from your
+$HOME/.profile or $HOME/.bashrc files, and store it in a .envrc file in the root of your
+project directory instead.
+If you’re following along, go ahead and create a new .envrc file like so:
+$ touch .envrc
+File: .envrc
+export GREENLIGHT_DB_DSN=postgres://greenlight:pa55word@localhost/greenlight
+You can then use a tool like direnv to automatically load the variables from the .envrc file
+into your current shell, or alternatively, you can add an include command at the top of your
+Makefile to load them instead. Like so:
+File: Makefile
+# Include variables from the .envrc file
+include .envrc
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+...
+
+This approach is particularly convenient in projects where you need to make frequent
+changes to your environment variables, because it means that you can just edit the .envrc
+file without needing to reboot your computer or run source after each change.
+Another nice benefit of this approach is that it provides a degree of separation between
+variables if you’re working on multiple projects on the same machine.
+Important: If you use this approach and your .envrc file contains any secrets, you
+must be careful to not commit the file into a version control system (like Git or
+Mercurial).
+In a few chapters time we’ll start version controlling our codebase with Git, so let’s
+preemptively add an ignore rule so that the .envrc file is never committed.
+$ echo '.envrc' &gt;&gt; .gitignore
+
+Chapter 20.3.
+Quality Controlling Code
+In this chapter we’re going to focus on adding an audit rule to our Makefile to check, test
+and tidy up our codebase automatically. In particular, the rule will:
+Use the go mod tidy command to prune any unused dependencies from the go.mod and
+go.sum files, and add any missing dependencies.
+Use the go mod verify command to check that the dependencies on your computer
+(located in your module cache located at $GOPATH/pkg/mod) haven’t been changed since
+they were downloaded and that they match the cryptographic hashes in your go.sum file.
+Running this helps ensure that the dependencies being used are the exact ones that you
+expect.
+Use the go fmt ./... command to format all .go files in the project directory, according
+to the Go standard. This will reformat files ‘in place’ and output the names of any
+changed files.
+Use the go vet ./... command to check all .go files in the project directory. The
+go vet tool runs a variety of analyzers which carry out static analysis of your code and
+warn you about things which might be wrong but won’t be picked up by the compiler —
+such as unreachable code, unnecessary assignments, and badly-formed build tags.
+Use the go test -race -vet=off ./... command to run all tests in the project
+directory. By default, go test automatically executes a small subset of the go vet
+checks before running any tests, so to avoid duplication we’ll use the -vet=off flag to
+turn this off. The -race flag enables Go’s race detector, which can help pick up certain
+classes of race conditions while tests are running.
+Use the third-party staticcheck tool to carry out some additional static analysis checks.
+If you’re following along, you’ll need to install the staticcheck tool on your machine at this
+point. The simplest way to do this is by running the go install command like so:
+
+$ go install honnef.co/go/tools/cmd/staticcheck@latest
+go: downloading honnef.co/go/tools v0.1.3
+go: downloading golang.org/x/tools v0.1.0
+go: downloading github.com/BurntSushi/toml v0.3.1
+go: downloading golang.org/x/sys v0.0.0-20210119212857-b64e53b001e4
+go: downloading golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1
+go: downloading golang.org/x/mod v0.3.0
+$ which staticcheck
+/home/alex/go/bin/staticcheck
+Note: If nothing is found by the which command, check that your $GOPATH/bin
+directory is on your system path. If you’re not sure where your $GOPATH directory is,
+you can find out by running go env GOPATH from your terminal.
+Once that’s installed, let’s go ahead and create a new audit rule in our makefile. While
+we’re at it, let’s also add some comment blocks to help organize and clarify the purpose of
+our different makefile rules, like so:
+
+File: Makefile
+include .envrc
+# ==================================================================================== #
+# HELPERS
+# ==================================================================================== #
+## help: print this help message
+.PHONY: help
+help:
+ @echo 'Usage:'
+ @sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+.PHONY: confirm
+confirm:
+ @echo -n 'Are you sure? [y/N] ' &amp;&amp; read ans &amp;&amp; [ $${ans:-N} = y ]
+# ==================================================================================== #
+# DEVELOPMENT
+# ==================================================================================== #
+## run/api: run the cmd/api application
+.PHONY: run/api
+run/api:
+ go run ./cmd/api -db-dsn=${GREENLIGHT_DB_DSN}
+## db/psql: connect to the database using psql
+.PHONY: db/psql
+db/psql:
+ psql ${GREENLIGHT_DB_DSN}
+## db/migrations/new name=$1: create a new database migration
+.PHONY: db/migrations/new
+db/migrations/new:
+ @echo 'Creating migration files for ${name}...'
+ migrate create -seq -ext=.sql -dir=./migrations ${name}
+## db/migrations/up: apply all up database migrations
+.PHONY: db/migrations/up
+db/migrations/up: confirm
+ @echo 'Running up migrations...'
+ migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+# ==================================================================================== #
+# QUALITY CONTROL
+# ==================================================================================== #
+## audit: tidy dependencies and format, vet and test all code
+.PHONY: audit
+audit:
+ @echo 'Tidying and verifying module dependencies...'
+ go mod tidy
+ go mod verify
+ @echo 'Formatting code...'
+ go fmt ./...
+ @echo 'Vetting code...'
+ go vet ./...
+ staticcheck ./...
+ @echo 'Running tests...'
+ go test -race -vet=off ./...
+Now that’s done, all you need to do is type make audit to run these checks before you
+
+commit any code changes into your version control system or build any binaries.
+Let’s give it a try. If you’ve been following along closely, the output should look very similar
+to this:
+$ make audit
+Tidying and verifying module dependencies...
+go mod tidy
+go: finding module for package gopkg.in/mail.v2
+go: downloading gopkg.in/mail.v2 v2.3.1
+go: found gopkg.in/mail.v2 in gopkg.in/mail.v2 v2.3.1
+go mod verify
+all modules verified
+Formatting code...
+go fmt ./...
+Vetting code...
+go vet ./...
+staticcheck ./...
+Running tests...
+go test -race -vet=off ./...
+?       greenlight.alexedwards.net/cmd/api      [no test files]
+?       greenlight.alexedwards.net/cmd/examples/cors/preflight  [no test files]
+?       greenlight.alexedwards.net/cmd/examples/cors/simple     [no test files]
+?       greenlight.alexedwards.net/internal/data        [no test files]
+?       greenlight.alexedwards.net/internal/jsonlog     [no test files]
+?       greenlight.alexedwards.net/internal/mailer      [no test files]
+?       greenlight.alexedwards.net/internal/validator   [no test files]
+That’s looking good. The go mod tidy command resulted in some additional packages
+needing to be downloaded, but apart from that, all the checks completed successfully
+without any problems.
+Additional Information
+Testing
+We covered the topic of testing in a lot of detail in the first Let’s Go book, and the same
+principles apply again here. If you like, feel free to revisit the testing section of Let’s Go and
+re-implement some of those same patterns in your API. For example, you might like to try:
+Creating an end-to-end test for the GET /v1/healthcheck endpoint to verify that the
+headers and response body are what you expect.
+Creating a unit-test for the rateLimit() middleware to confirm that it sends a
+429 Too Many Requests response after a certain number of requests.
+
+Creating an end-to-end integration test, using a test database instance, which confirms
+that the authenticate() and requirePermission() middleware work together correctly
+to allow or disallow access to specific endpoints.
+
+Chapter 20.4.
+Module Proxies and Vendoring
+One of the risks of using third-party packages in your Go code is that the package repository
+may cease to be available. For example, the httprouter package plays a central part in our
+application, and if the author ever decided to delete it from GitHub it would cause us quite a
+headache to scramble and replace it with an alternative.
+(I’m not suggesting this is likely to happen with httprouter — just using it as an example!)
+Fortunately, Go provides two ways in which we can mitigate this risk: module proxies and
+vendoring.
+Module proxies
+In version 1.13, Go began to support module proxies (also known as module mirrors) by
+default. These are services which mirror source code from the original, authoritative,
+repositories (such as those hosted on GitHub, GitLab or BitBucket).
+Go ahead and run the go env command on your machine to print out the settings for your
+Go operating environment. Your output should look similar to this:
+
+$ go env
+GO111MODULE=""
+GOARCH="amd64"
+GOBIN=""
+GOCACHE="/home/alex/.cache/go-build"
+GOENV="/home/alex/.config/go/env"
+GOEXE=""
+GOFLAGS=""
+GOHOSTARCH="amd64"
+GOHOSTOS="linux"
+GOINSECURE=""
+GOMODCACHE="/home/alex/go/pkg/mod"
+GONOPROXY=""
+GONOSUMDB=""
+GOOS="linux"
+GOPATH="/home/alex/go"
+GOPRIVATE=""
+GOPROXY="https://proxy.golang.org,direct"
+GOROOT="/usr/local/go"
+GOSUMDB="sum.golang.org"
+GOTMPDIR=""
+GOTOOLDIR="/usr/local/go/pkg/tool/linux_amd64"
+GCCGO="gccgo"
+AR="ar"
+CC="gcc"
+CXX="g++"
+CGO_ENABLED="1"
+GOMOD="/home/alex/Projects/greenlight/go.mod"
+CGO_CFLAGS="-g -O2"
+CGO_CPPFLAGS=""
+CGO_CXXFLAGS="-g -O2"
+CGO_FFLAGS="-g -O2"
+CGO_LDFLAGS="-g -O2"
+PKG_CONFIG="pkg-config"
+GOGCCFLAGS="..."
+The important thing to look at here is the GOPROXY setting, which contains a comma-
+separated list of module mirrors. By default it has the following value:
+GOPROXY="https://proxy.golang.org,direct"
+The URL https://proxy.golang.org that we see here points to a module mirror maintained
+by the Go team at Google, containing copies of the source code from tens of thousands of
+open-source Go packages.
+Whenever you fetch a package using the go command — either with go get or one of the
+go mod * commands — it will first attempt to retrieve the source code from this mirror.
+If the mirror already has a stored copy of the source code for the required package and
+version number, then it will return this code immediately in a zip file. Otherwise, if it’s not
+already stored, then the mirror will attempt to fetch the code from the authoritative
+repository, proxy it onwards to you, and store it for future use.
+
+If the mirror can’t fetch the code at all, then it will return an error response and the go tool
+will fall back to fetching a copy directly from the authoritative repository (thanks to the
+direct directive in the GOPROXY setting).
+Using a module mirror as the first fetch location has a few benefits:
+The https://proxy.golang.org module mirror typically stores packages long-term,
+thereby providing a degree of protection in case the original repository disappears from
+the internet.
+It’s not possible to override or delete a package once it’s stored in the
+https://proxy.golang.org module mirror. This can help prevent any bugs or problems
+which might arise if a package author (or an attacker) releases an edited version of the
+package with the same version number.
+Fetching modules from the https://proxy.golang.org mirror can be much faster than
+getting them from the authoritative repositories.
+In most cases, I would generally suggest leaving the GOPROXY setting with its default values.
+But if you don’t want to use the module mirror provided by Google, or you’re behind a
+firewall that blocks it, there are other alternatives like https://goproxy.io and the
+Microsoft-provided https://athens.azurefd.net that you can try instead. Or you can even
+host your own module mirror using the open-source Athens and goproxy projects.
+For example, if you wanted to switch to using https://goproxy.io as the primary mirror,
+then fall back to using https://proxy.golang.org as a secondary mirror, then fall back to a
+direct fetch, you could update your GOPROXY setting like so:
+$ export GOPROXY=https://goproxy.io,https://proxy.golang.org,direct
+Or if you want to disable module mirrors altogether, you can simply set the value to direct
+like so:
+$ export GOPROXY=direct
+Vendoring
+Go’s module mirror functionality is great, and I recommend using it. But it isn’t a silver
+bullet for all developers and all projects.
+For example, perhaps you don’t want to use a module mirror provided by Google or another
+
+third-party, but you also don’t want the overhead of hosting your own mirror. Or maybe you
+need to routinely work in an environment without network access. In those scenarios you
+probably still want to mitigate the risk of a disappearing dependency, but using a module
+mirror isn’t possible or appealing.
+You should also be aware that the default proxy.golang.org module mirror doesn’t
+absolutely guarantee that it will store a copy of the module forever. From the FAQS:
+proxy.golang.org does not save all modules forever. There are a number of reasons for this,
+but one reason is if proxy.golang.org is not able to detect a suitable license. In this case,
+only a temporarily cached copy of the module will be made available, and may become
+unavailable if it is removed from the original source and becomes outdated.
+Additionally, if you need to come back to a ‘cold’ codebase in 5 or 10 years’ time, will the
+proxy.golang.org module mirror still be available? Hopefully it will — but it’s hard to say
+for sure.
+So, for these reasons, it can still be sensible to vendor your project dependencies using the
+go mod vendor command. Vendoring dependencies in this way basically stores a complete
+copy of the source code for third-party packages in a vendor folder in your project.
+Let’s demonstrate how to do this. We’ll start by adapting our Makefile to include a new
+vendor rule which calls the go mod tidy, go mod verify and go mod vendor commands,
+like so:
+
+File: Makefile
+...
+# ==================================================================================== #
+# QUALITY CONTROL
+# ==================================================================================== #
+## audit: tidy and vendor dependencies and format, vet and test all code
+.PHONY: audit
+audit: vendor
+ @echo 'Formatting code...'
+ go fmt ./...
+ @echo 'Vetting code...'
+ go vet ./...
+ staticcheck ./...
+ @echo 'Running tests...'
+ go test -race -vet=off ./...
+## vendor: tidy and vendor dependencies
+.PHONY: vendor
+vendor:
+ @echo 'Tidying and verifying module dependencies...'
+ go mod tidy
+ go mod verify
+ @echo 'Vendoring dependencies...'
+ go mod vendor
+As well as adding the vendor rule, there are a couple of other changes we’ve made here:
+We’ve removed the go mod tidy and go mod verify commands from the audit rule.
+We’ve added the vendor rule as a prerequisite to audit, which means it will
+automatically be run each time we execute the audit rule.
+Just to be clear about what’s going on behind-the-scenes here, let’s quickly step through
+what will happen when we run make vendor:
+The go mod tidy command will make sure the go.mod and go.sum files list all the
+necessary dependencies for our project (and no unnecessary ones).
+The go mod verify command will verify that the dependencies stored in your module
+cache (located on your machine at $GOPATH/pkg/mod) match the cryptographic hashes in
+the go.sum file.
+The go mod vendor command will then copy the necessary source code from your
+module cache into a new vendor directory in your project root.
+Let’s try this out and run the new vendor rule like so:
+
+$ make vendor
+Tidying and verifying module dependencies...
+go mod tidy
+go mod verify
+all modules verified
+Vendoring dependencies...
+go mod vendor
+Once that’s completed, you should see that a new vendor directory has been created
+containing copies of all the source code along with a modules.txt file. The directory
+structure in your vendor folder should look similar to this:
+$ tree -L 3 ./vendor/
+./vendor/
+├── github.com
+│   ├── felixge
+│   │   └── httpsnoop
+│   ├── go-mail
+│   │   └── mail
+│   ├── julienschmidt
+│   │   └── httprouter
+│   └── lib
+│       └── pq
+├── golang.org
+│   └── x
+│       ├── crypto
+│       └── time
+├── gopkg.in
+│   └── alexcesaro
+│       └── quotedprintable.v3
+└── modules.txt
+Now, when you run a command such as go run, go test or go build, the go tool will
+recognize the presence of a vendor folder and the dependency code in the vendor folder will
+be used — rather than the code in the module cache on your local machine.
+If you like, go ahead and try running the API application. You should find that everything
+compiles and continues to work just like before.
+$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T13:18:29Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T13:18:29Z","message":"starting server","properties":{"addr":":4000","env":"development"}}</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>To confirm vendored dependencies are really being used, run <code>go clean -modcache</code> to wipe the local module cache — the API still starts without re-fetching anything.</p>
+  </div>
+  <p>Because the dependency source now lives in your repository, it&rsquo;s checked into Git alongside your code — <strong>complete ownership</strong> of everything used to build and run the application, under version control. The downside is repository size/bloat, particularly for heavily-dependent projects that CI/CD clones on every commit.</p>
+  <p>The generated <code>vendor/modules.txt</code> is a manifest of vendored packages and versions:</p>
+<pre class="file"><span class="bar">File: vendor/modules.txt</span><code># github.com/felixge/httpsnoop v1.0.1
+## explicit
+github.com/felixge/httpsnoop
+# github.com/go-mail/mail/v2 v2.3.0
+## explicit
+github.com/go-mail/mail/v2
+# github.com/julienschmidt/httprouter v1.3.0
+## explicit
+github.com/julienschmidt/httprouter
+# github.com/lib/pq v1.10.0
+## explicit
+github.com/lib/pq
+github.com/lib/pq/oid
+github.com/lib/pq/scram
+# golang.org/x/crypto v0.0.0-20210322153248-0c34fe9e7dc2
+## explicit
+golang.org/x/crypto/bcrypt
+golang.org/x/crypto/blowfish
+# golang.org/x/time v0.0.0-20210220033141-f8bda1e9f3ba
+## explicit
+golang.org/x/time/rate
+# gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc
+## explicit
+gopkg.in/alexcesaro/quotedprintable.v3
+# gopkg.in/mail.v2 v2.3.1
+## explicit</code></pre>
+  <p>The go tool checks that version numbers in <code>modules.txt</code> are consistent with <code>go.mod</code> and errors if they diverge.</p>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>There&rsquo;s <strong>no easy way to verify checksums of the vendored contents</strong> against <code>go.sum</code> (no <code>go mod verify</code> equivalent for <code>vendor/</code>). Mitigation: run both <code>go mod verify</code> and <code>go mod vendor</code> regularly — verify the cache, then copy it. That&rsquo;s exactly why the <code>vendor</code> rule runs both, and why <code>audit</code> depends on it. Also: <strong>never edit code inside <code>vendor/</code></strong> — <code>go mod vendor</code> overwrites changes; fork and import the fork instead.</p>
+  </div>
+  <h4>Vendoring new dependencies</h4>
+  <p>Next chapter deploys behind <strong>Caddy</strong>, a reverse proxy — so all requests arrive from one IP, which would break the IP-based rate limiter. Caddy adds an <code>X-Forwarded-For</code> header with the real client IP; rather than hand-rolling the logic, the book uses the <strong><code>realip</code></strong> package (it checks <code>X-Forwarded-For</code>/<code>X-Real-IP</code>, falling back to <code>r.RemoteAddr</code>):</p>
+<pre class="term"><span class="bar">$ go get github.com/tomasen/realip@latest</span><code>$ go get github.com/tomasen/realip@latest
+go: downloading github.com/tomasen/realip v0.0.0-20180522021738-f0c99a92ddce
+go get: added github.com/tomasen/realip v0.0.0-20180522021738-f0c99a92ddce</code></pre>
+  <p>Update the <code>rateLimit()</code> middleware:</p>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go</span><code>package main
+import (
+    "errors"
+    "expvar"
+    "fmt"
+    "net/http"
+    "strconv"
+    "strings"
+    "sync"
+    "time"
+    "greenlight.alexedwards.net/internal/data"
+    "greenlight.alexedwards.net/internal/validator"
+    "github.com/felixge/httpsnoop"
+    "github.com/tomasen/realip" // New import
+    "golang.org/x/time/rate"
+)
+...
+func (app *application) rateLimit(next http.Handler) http.Handler {
+ ...
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        if app.config.limiter.enabled {
+            // Use the realip.FromRequest() function to get the client's real IP address.
+            ip := realip.FromRequest(r)
+            mu.Lock()
+            if _, found := clients[ip]; !found {
+                clients[ip] = &amp;client{
+                    limiter: rate.NewLimiter(rate.Limit(app.config.limiter.rps), app.config.limiter.burst),
+                }
+            }
+            clients[ip].lastSeen = time.Now()
+            if !clients[ip].limiter.Allow() {
+                mu.Unlock()
+                app.rateLimitExceededResponse(w, r)
+                return
+            }
+            mu.Unlock()
+        }
+        next.ServeHTTP(w, r)
+    })
+}
+...</code></pre>
+  <p>With vendoring active, running the API now fails — the new dependency isn&rsquo;t in <code>vendor/</code> yet:</p>
+<pre class="term"><span class="bar">$ make run/api — inconsistent vendoring (book output)</span><code>$ make run/api 
+go: inconsistent vendoring in /home/alex/Projects/greenlight:
+        github.com/tomasen/realip@v0.0.0-20180522021738-f0c99a92ddce: is explicitly 
+            required in go.mod, but not marked as explicit in vendor/modules.txt
+        To ignore the vendor directory, use -mod=readonly or -mod=mod.
+        To sync the vendor directory, run:
+                go mod vendor
+make: *** [Makefile:24: run/api] Error 1</code></pre>
+  <p>Sync the vendor directory manually:</p>
+<pre class="term"><span class="bar">$ make vendor (book output)</span><code>$ make vendor
+Tidying and verifying module dependencies...
+go mod tidy
+go: finding module for package github.com/tomasen/realip
+go: downloading github.com/tomasen/realip v0.0.0-20180522021738-f0c99a92ddce
+go: found github.com/tomasen/realip in github.com/tomasen/realip v0.0.0-20180522021738-f0c99a92ddce
+go mod verify
+all modules verified
+Vendoring dependencies...
+go mod vendor</code></pre>
+<pre class="term"><span class="bar">$ make run/api — works again (book output)</span><code>$ make run/api 
+go run ./cmd/api -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T13:33:33Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T13:33:33Z","message":"starting server","properties":{"addr":":4000","env":"development"}}</code></pre>
+  <div class="callout note"><span class="tag">Additional information — the ./… pattern</span>
+    <p>Most go tools accept <code>./...</code>, which matches the current directory and all sub-directories, <strong>excluding <code>vendor/</code></strong> — so <code>go fmt</code>/<code>go vet</code>/<code>go test</code> never touch vendored packages, and <code>make audit</code> can&rsquo;t fail due to problems inside them.</p>
+  </div>
+
+  <h3>20.5 Building Binaries <span class="muted small">(pp. 485–489)</span></h3>
+  <p>So far the API has run via <code>go run</code>. A built executable can be distributed and run on other machines <strong>without the Go toolchain</strong>:</p>
+<pre class="term"><span class="bar">$ go build -o=./bin/api ./cmd/api</span><code>$ go build -o=./bin/api ./cmd/api
+When we run this command, go build will compile the cmd/api package (and any
+dependent packages) into files containing machine code, and then link these together to
+form executable binary. In the command above, the executable binary will be output to
+./bin/api.</code></pre>
+  <p>Add a <code>build/api</code> rule for convenience:</p>
+<pre class="file"><span class="bar">File: Makefile (build/api)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -o=./bin/api ./cmd/api</code></pre>
+<pre class="term"><span class="bar">$ make build/api + $ ls -l ./bin/ (book output)</span><code>$ make build/api 
+Building cmd/api...
+go build -o=./bin/api ./cmd/api
+$ ls -l ./bin/
+total 10228
+-rwxrwxr-x 1 alex alex 10470419 Apr 18 16:05 api
+</code></pre>
+  <p>Run the binary directly, passing flags as necessary:</p>
+<pre class="term"><span class="bar">$ ./bin/api -port=4040 -db-dsn=… (book output)</span><code>$ ./bin/api -port=4040 -db-dsn=postgres://greenlight:pa55word@localhost/greenlight
+{"level":"INFO","time":"2021-04-18T14:06:11Z","message":"database connection pool established"}
+{"level":"INFO","time":"2021-04-18T14:06:11Z","message":"starting server","properties":{"addr":":4040","env":"development"}}</code></pre>
+  <h4>Reducing binary size</h4>
+  <p>The book&rsquo;s binary weighs ~10.5 MB (yours will vary with OS, Go version and dependencies). Stripping the <strong>DWARF debugging information and symbol table</strong> with the linker flag <code>-ldflags="-s"</code> cuts size by ~25%:</p>
+<pre class="file"><span class="bar">File: Makefile (ldflags -s)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s' -o=./bin/api ./cmd/api</code></pre>
+<pre class="term"><span class="bar">$ make build/api → under 8 MB (book output)</span><code>$ make build/api 
+Building cmd/api...
+go build -ldflags='-s' -o=./bin/api ./cmd/api
+$ ls -l ./bin/api 
+-rwxrwxr-x 1 alex alex 7618560 Apr 18 16:08 ./bin/api</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>Stripping DWARF makes debugging with Delve/gdb harder — but you rarely need it; there&rsquo;s even an open proposal from Rob Pike to make omitting DWARF the linker default.</p>
+  </div>
+  <h4>Cross-compilation</h4>
+  <p><code>go build</code> targets your local OS/architecture by default, but <code>GOOS</code>/<code>GOARCH</code> produce binaries for other platforms (list all combinations with <code>go tool dist list</code>):</p>
+<pre class="term"><span class="bar">$ go tool dist list (extract)</span><code>$ go tool dist list
+aix/ppc64
+android/386
+android/amd64
+android/arm
+android/arm64
+darwin/amd64
+...</code></pre>
+<pre class="term"><span class="bar">$ GOOS=linux GOARCH=amd64 go build …</span><code>$ GOOS=linux GOARCH=amd64 go build {args}</code></pre>
+  <p>The book builds two binaries — one local, one for the Ubuntu server it will deploy to in the next chapter:</p>
+<pre class="file"><span class="bar">File: Makefile (native + linux/amd64)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s' -o=./bin/linux_amd64/api ./cmd/api</code></pre>
+<pre class="term"><span class="bar">$ make build/api → tree ./bin (book output)</span><code>$ make build/api 
+Building cmd/api...
+go build -ldflags='-s' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s' -o=./bin/linux_amd64/api ./cmd/api
+$ tree ./bin
+./bin
+├── api
+└── linux_amd64
+    └── api</code></pre>
+  <p>Don&rsquo;t commit binaries into version control — they&rsquo;ll inflate the repository:</p>
+<pre class="term"><span class="bar">$ echo &#x27;bin/&#x27; &gt;&gt; .gitignore &amp;&amp; cat .gitignore</span><code>$ echo 'bin/' &gt;&gt; .gitignore
+$ cat .gitignore
+.envrc
+bin/</code></pre>
+  <div class="callout note"><span class="tag">Additional information — build caching</span>
+    <ul class="small" style="margin-bottom:0">
+      <li><code>go build</code> caches output in the Go build cache (find it with <code>go env GOCACHE</code>) and reuses it to speed up future builds.</li>
+      <li>The cache doesn&rsquo;t detect changes to <strong>C libraries</strong> used via cgo — use <code>go build -a</code> to force a full rebuild, or <code>go clean -cache</code> to purge the cache.</li>
+      <li>Building a non-main package stores output in the cache but produces no executable.</li>
+    </ul>
+  </div>
+<pre class="term"><span class="bar">Build cache commands (book)</span><code>$ go env GOCACHE
+/home/alex/.cache/go-build
+$ go build -a -o=/bin/foo ./cmd/foo        # Force all packages to be rebuilt
+$ go clean -cache                          # Remove everything from the build cache</code></pre>
+
+  <h3>20.6 Managing and Automating Version Numbers <span class="muted small">(pp. 490–499)</span></h3>
+  <p>The application has hard-coded <code>version = "1.0.0"</code> since chapter 1. First step: a <code>-version</code> command-line flag that prints the version and exits:</p>
+<pre class="term"><span class="bar">$ ./bin/api -version (book output)</span><code>$ ./bin/api -version
+Version:        1.0.0</code></pre>
+  <p>Define a boolean flag, check it after <code>flag.Parse()</code>, print and exit:</p>
+<pre class="file"><span class="bar">File: cmd/api/main.go (-version flag)</span><code>package main
+import (
+    "context"
+    "database/sql"
+    "expvar"
+    "flag"
+    "fmt" // New import
+    "os"
+    "runtime"
+    "strings"
+    "sync"
+    "time"
+    "greenlight.alexedwards.net/internal/data"
+    "greenlight.alexedwards.net/internal/jsonlog"
+"greenlight.alexedwards.net/internal/mailer"
+
+    greenlight.alexedwards.net/internal/mailer
+    _ "github.com/lib/pq"
+)
+const version = "1.0.0"
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    // Create a new version boolean flag with the default value of false.
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    // If the version flag value is true, then print out the version number and
+    // immediately exit.
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        os.Exit(0)
+    }
+    ...
+}
+...</code></pre>
+<pre class="term"><span class="bar">$ make build/api &amp;&amp; $ ./bin/api -version (book output)</span><code>$ make build/api 
+Building cmd/api...
+go build -ldflags="-s" -o="./bin/api" ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags="-s" -o="./bin/linux_amd64/api" ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>Boolean flags without a value are <code>true</code> — <code>-version</code> means <code>-version=true</code>.</p>
+  </div>
+  <h4>Including the build time</h4>
+  <p>Build time is a <strong>dynamic value</strong> unknown before <code>go build</code> runs — it can&rsquo;t be a normal source-code constant. The trick: the <strong><code>-X</code> linker flag</strong> burns a value into a <em>string variable</em> at build time. Declare <code>buildTime</code> (must be a string — <code>-X</code> only works on strings) and print it:</p>
+<pre class="file"><span class="bar">File: cmd/api/main.go (buildTime)</span><code>package main
+import (
+    "context"
+    "database/sql"
+    "expvar"
+    "flag"
+    "fmt" // New import
+    "os"
+    "runtime"
+    "strings"
+    "sync"
+    "time"
+    "greenlight.alexedwards.net/internal/data"
+    "greenlight.alexedwards.net/internal/jsonlog"
+"greenlight.alexedwards.net/internal/mailer"
+
+    greenlight.alexedwards.net/internal/mailer
+    _ "github.com/lib/pq"
+)
+const version = "1.0.0"
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    // Create a new version boolean flag with the default value of false.
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    // If the version flag value is true, then print out the version number and
+    // immediately exit.
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        os.Exit(0)
+    }
+    ...
+}
+...
+OK, let’s try this out. Go ahead and re-build the executable binaries using make build/api,
+then run the ./bin/api binary with the -version flag.
+You should find that it prints out the version number and then exits, similar to this:
+
+$ make build/api 
+Building cmd/api...
+go build -ldflags="-s" -o="./bin/api" ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags="-s" -o="./bin/linux_amd64/api" ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Remember: Boolean command-line flags without a value are interpreted as having
+the value true. So running our application with -version is the same as running it
+with -version=true.
+Including the build time
+Let’s extend this further, so that the -version flag forces our application to print out the
+version number and the exact time that the executable binary was built. Similar to this:
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-02-15T13:54:14+01:00
+This is a really interesting change, because the build time is a completely dynamic value and
+outside the control of our application code. We don’t know the build time in advance of
+calling go build, and therefore it’s not something that we can define in our source code in
+the normal way.
+To make this work, we’ll need to use a special feature of go build — the -X linker flag which
+allows you to assign or ‘burn-in’ a value to a variable when running go build. Specifically,
+we’ll generate a string containing the current date and time in our makefile, and then ‘burn
+this in’ to the binary as part of our make build/api rule.
+I’ll demonstrate.
+Open up the cmd/api/main.go file and update it to include and print out a new buildTime
+variable, like so:
+
+File: cmd/api/main.go
+package main
+...
+const version = "1.0.0"
+// Create a buildTime variable to hold the executable binary build time. Note that this
+// must be a string type, as the -X linker flag will only work with string variables.
+var buildTime string
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        // Print out the contents of the buildTime variable.
+        fmt.Printf("Build time:\t%s\n", buildTime)
+        os.Exit(0)
+    }
+    ...
+}
+...</code></pre>
+  <p>The Makefile generates the current time with the unix <code>date</code> command and burns it in:</p>
+<pre class="file"><span class="bar">File: Makefile (current_time + -X main.buildTime)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/linux_amd64/api ./cmd/api</code></pre>
+<pre class="term"><span class="bar">$ make build/api &amp;&amp; $ ./bin/api -version (book output)</span><code>$ make build/api 
+Building cmd/api...
+go build -ldflags="-s" -o="./bin/api" ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags="-s" -o="./bin/linux_amd64/api" ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Remember: Boolean command-line flags without a value are interpreted as having
+the value true. So running our application with -version is the same as running it
+with -version=true.
+Including the build time
+Let’s extend this further, so that the -version flag forces our application to print out the
+version number and the exact time that the executable binary was built. Similar to this:
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-02-15T13:54:14+01:00
+This is a really interesting change, because the build time is a completely dynamic value and
+outside the control of our application code. We don’t know the build time in advance of
+calling go build, and therefore it’s not something that we can define in our source code in
+the normal way.
+To make this work, we’ll need to use a special feature of go build — the -X linker flag which
+allows you to assign or ‘burn-in’ a value to a variable when running go build. Specifically,
+we’ll generate a string containing the current date and time in our makefile, and then ‘burn
+this in’ to the binary as part of our make build/api rule.
+I’ll demonstrate.
+Open up the cmd/api/main.go file and update it to include and print out a new buildTime
+variable, like so:
+
+File: cmd/api/main.go
+package main
+...
+const version = "1.0.0"
+// Create a buildTime variable to hold the executable binary build time. Note that this
+// must be a string type, as the -X linker flag will only work with string variables.
+var buildTime string
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        // Print out the contents of the buildTime variable.
+        fmt.Printf("Build time:\t%s\n", buildTime)
+        os.Exit(0)
+    }
+    ...
+}
+...
+And then we need to make a couple of changes to our Makefile. Specifically, we need to:
+1. Use the unix date command to generate the current time and store it in a current_time
+variable.
+
+2. Update the build/api rule to ‘burn in’ the current time to our main.buildTime variable
+using the -X linker flag.
+Like this:
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/linux_amd64/api ./cmd/api
+If you re-build the binaries and run them with the -version flag, they should now print the
+exact time that they were built alongside the version number. Similar to this:
+$ make build/api 
+Building cmd/api...
+go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/linux_amd64/api ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-04-18T18:21:40+02:00</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>Without burning (e.g. plain <code>go run</code>), <code>buildTime</code> keeps its default — the empty string:</p>
+  </div>
+<pre class="term"><span class="bar">$ go run ./cmd/api -version (empty build time)</span><code>$ go run ./cmd/api -version
+Version:        1.0.0
+Build time:     </code></pre>
+  <p>Break the long linker flags into a reusable variable:</p>
+<pre class="file"><span class="bar">File: Makefile (linker_flags variable)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/linux_amd64/api ./cmd/api
+If you re-build the binaries and run them with the -version flag, they should now print the
+exact time that they were built alongside the version number. Similar to this:
+$ make build/api 
+Building cmd/api...
+go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/linux_amd64/api ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-04-18T18:21:40+02:00
+Note that if you execute the application without burning in a buildTime value, then
+buildTime will retain its default value as set in the application code (which in our case is the
+empty string ""). For example, when using go run:
+$ go run ./cmd/api -version
+Version:        1.0.0
+Build time:     
+The lines in our Makefile are getting a bit long, so let’s quickly break out the linker flags into
+a reusable variable, like so:
+
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+linker_flags = '-s -X main.buildTime=${current_time}'
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags=${linker_flags} -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags=${linker_flags} -o=./bin/linux_amd64/api ./cmd/api</code></pre>
+  <h4>Automated version numbering with Git</h4>
+  <div class="callout important"><span class="tag">Important</span>
+    <p>This part only applies if you use Git — otherwise skip ahead to the next chapter.</p>
+  </div>
+  <p>Initialize a repository and make an initial commit:</p>
+<pre class="term"><span class="bar">$ git init (book output)</span><code>$ git init
+Initialized empty Git repository in /home/alex/Projects/greenlight/.git/</code></pre>
+<pre class="term"><span class="bar">$ git add . &amp;&amp; git commit (book output)</span><code>$ git add .
+$ git commit -m "Initial commit"</code></pre>
+<pre class="term"><span class="bar">$ git log (book output)</span><code>$ git log
+commit 0f8573aab79f3cbee17d39901d5cb200121c7ed1 (HEAD -&gt; master)
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:29:48 2021 +0200
+    Initial commit</code></pre>
+  <p><code>git describe</code> produces a human-readable descriptor of the current state — with <code>--always</code> falling back to the abbreviated commit hash, and <code>--dirty</code> suffixing <code>-dirty</code> when uncommitted changes exist:</p>
+<pre class="term"><span class="bar">$ git describe --always --dirty</span><code>$ git describe --always --dirty
+0f8573a
+In this case, we can see that git describe returns an abbreviated version of the commit
+hash. We’re also using the --dirty flag, which means that the descriptor will be suffixed
+with "-dirty" if there are any uncommitted changes in the repository. For example
+0f8573a-dirty.</code></pre>
+  <p>Burn that descriptor into the binary as the version — which first requires switching <code>version</code> from a <strong>constant to a variable</strong> (you can&rsquo;t burn into a constant):</p>
+<pre class="file"><span class="bar">File: cmd/api/main.go (version becomes a var)</span><code>package main
+import (
+    "context"
+    "database/sql"
+    "expvar"
+    "flag"
+    "fmt" // New import
+    "os"
+    "runtime"
+    "strings"
+    "sync"
+    "time"
+    "greenlight.alexedwards.net/internal/data"
+    "greenlight.alexedwards.net/internal/jsonlog"
+"greenlight.alexedwards.net/internal/mailer"
+
+    greenlight.alexedwards.net/internal/mailer
+    _ "github.com/lib/pq"
+)
+const version = "1.0.0"
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    // Create a new version boolean flag with the default value of false.
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    // If the version flag value is true, then print out the version number and
+    // immediately exit.
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        os.Exit(0)
+    }
+    ...
+}
+...
+OK, let’s try this out. Go ahead and re-build the executable binaries using make build/api,
+then run the ./bin/api binary with the -version flag.
+You should find that it prints out the version number and then exits, similar to this:
+
+$ make build/api 
+Building cmd/api...
+go build -ldflags="-s" -o="./bin/api" ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags="-s" -o="./bin/linux_amd64/api" ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Remember: Boolean command-line flags without a value are interpreted as having
+the value true. So running our application with -version is the same as running it
+with -version=true.
+Including the build time
+Let’s extend this further, so that the -version flag forces our application to print out the
+version number and the exact time that the executable binary was built. Similar to this:
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-02-15T13:54:14+01:00
+This is a really interesting change, because the build time is a completely dynamic value and
+outside the control of our application code. We don’t know the build time in advance of
+calling go build, and therefore it’s not something that we can define in our source code in
+the normal way.
+To make this work, we’ll need to use a special feature of go build — the -X linker flag which
+allows you to assign or ‘burn-in’ a value to a variable when running go build. Specifically,
+we’ll generate a string containing the current date and time in our makefile, and then ‘burn
+this in’ to the binary as part of our make build/api rule.
+I’ll demonstrate.
+Open up the cmd/api/main.go file and update it to include and print out a new buildTime
+variable, like so:
+
+File: cmd/api/main.go
+package main
+...
+const version = "1.0.0"
+// Create a buildTime variable to hold the executable binary build time. Note that this
+// must be a string type, as the -X linker flag will only work with string variables.
+var buildTime string
+...
+func main() {
+    var cfg config
+    flag.IntVar(&amp;cfg.port, "port", 4000, "API server port")
+    flag.StringVar(&amp;cfg.env, "env", "development", "Environment (development|staging|production)")
+    flag.StringVar(&amp;cfg.db.dsn, "db-dsn", "", "PostgreSQL DSN")
+    flag.IntVar(&amp;cfg.db.maxOpenConns, "db-max-open-conns", 25, "PostgreSQL max open connections")
+    flag.IntVar(&amp;cfg.db.maxIdleConns, "db-max-idle-conns", 25, "PostgreSQL max idle connections")
+    flag.StringVar(&amp;cfg.db.maxIdleTime, "db-max-idle-time", "15m", "PostgreSQL max connection idle time")
+    flag.BoolVar(&amp;cfg.limiter.enabled, "limiter-enabled", true, "Enable rate limiter")
+    flag.Float64Var(&amp;cfg.limiter.rps, "limiter-rps", 2, "Rate limiter maximum requests per second")
+    flag.IntVar(&amp;cfg.limiter.burst, "limiter-burst", 4, "Rate limiter maximum burst")
+    flag.StringVar(&amp;cfg.smtp.host, "smtp-host", "smtp.mailtrap.io", "SMTP host")
+    flag.IntVar(&amp;cfg.smtp.port, "smtp-port", 25, "SMTP port")
+    flag.StringVar(&amp;cfg.smtp.username, "smtp-username", "0abf276416b183", "SMTP username")
+    flag.StringVar(&amp;cfg.smtp.password, "smtp-password", "d8672aa2264bb5", "SMTP password")
+    flag.StringVar(&amp;cfg.smtp.sender, "smtp-sender", "Greenlight &lt;no-reply@greenlight.alexedwards.net&gt;", "SMTP sender")
+    flag.Func("cors-trusted-origins", "Trusted CORS origins (space separated)", func(val string) error {
+        cfg.cors.trustedOrigins = strings.Fields(val)
+        return nil
+    })
+    displayVersion := flag.Bool("version", false, "Display version and exit")
+    flag.Parse()
+    if *displayVersion {
+        fmt.Printf("Version:\t%s\n", version)
+        // Print out the contents of the buildTime variable.
+        fmt.Printf("Build time:\t%s\n", buildTime)
+        os.Exit(0)
+    }
+    ...
+}
+...
+And then we need to make a couple of changes to our Makefile. Specifically, we need to:
+1. Use the unix date command to generate the current time and store it in a current_time
+variable.
+
+2. Update the build/api rule to ‘burn in’ the current time to our main.buildTime variable
+using the -X linker flag.
+Like this:
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/linux_amd64/api ./cmd/api
+If you re-build the binaries and run them with the -version flag, they should now print the
+exact time that they were built alongside the version number. Similar to this:
+$ make build/api 
+Building cmd/api...
+go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/linux_amd64/api ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-04-18T18:21:40+02:00
+Note that if you execute the application without burning in a buildTime value, then
+buildTime will retain its default value as set in the application code (which in our case is the
+empty string ""). For example, when using go run:
+$ go run ./cmd/api -version
+Version:        1.0.0
+Build time:     
+The lines in our Makefile are getting a bit long, so let’s quickly break out the linker flags into
+a reusable variable, like so:
+
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+linker_flags = '-s -X main.buildTime=${current_time}'
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags=${linker_flags} -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags=${linker_flags} -o=./bin/linux_amd64/api ./cmd/api
+Automated version numbering with Git
+If you’re using Git to version control your source code, then it’s possible to extend the ideas
+we’ve talked about in this chapter to create automated version numbers for your
+application based on your Git commits.
+Important: This part of the book is only really relevant if you use Git. If you don’t, then
+that’s absolutely fine and you can skip ahead to the next chapter with no issues.
+Otherwise, if you’re following along (and haven’t done it already), please go ahead and
+initialize a new Git repository in the root of your project directory:
+$ git init
+Initialized empty Git repository in /home/alex/Projects/greenlight/.git/
+Then make a new commit containing all the files in your project directory, like so:
+$ git add .
+$ git commit -m "Initial commit"
+If you look at your commit history using the git log command, you’ll see the hash for this
+commit.
+
+$ git log
+commit 0f8573aab79f3cbee17d39901d5cb200121c7ed1 (HEAD -&gt; master)
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:29:48 2021 +0200
+    Initial commit
+In my case the commit hash is 0f8573aab79f3cbee17d39901d5cb200121c7ed1 — but yours
+will be a different value.
+It’s also possible to use the git describe command to get a ‘human-readable’ descriptor
+for the current state of the repository. Like so:
+$ git describe --always --dirty
+0f8573a
+In this case, we can see that git describe returns an abbreviated version of the commit
+hash. We’re also using the --dirty flag, which means that the descriptor will be suffixed
+with "-dirty" if there are any uncommitted changes in the repository. For example
+0f8573a-dirty.
+Let’s update our project so that the output from git describe is burnt-in to our binaries as
+the application ‘version number’ when building the executable.
+To do this, the first thing that we need to do is switch the version constant in our
+cmd/api/main.go file to be a variable, because it’s not possible to ‘burn-in’ a value to a
+constant.
+File: cmd/api/main.go
+package main
+...
+// Remove the hardcoded version number and make version a variable instead of a constant.
+var (
+ buildTime string
+ version   string
+)
+...</code></pre>
+<pre class="file"><span class="bar">File: Makefile (git_description burned in)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=${current_time}' -o=./bin/linux_amd64/api ./cmd/api
+If you re-build the binaries and run them with the -version flag, they should now print the
+exact time that they were built alongside the version number. Similar to this:
+$ make build/api 
+Building cmd/api...
+go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=2021-04-18T18:21:40+02:00' -o=./bin/linux_amd64/api ./cmd/api
+$ ./bin/api -version
+Version:        1.0.0
+Build time:     2021-04-18T18:21:40+02:00
+Note that if you execute the application without burning in a buildTime value, then
+buildTime will retain its default value as set in the application code (which in our case is the
+empty string ""). For example, when using go run:
+$ go run ./cmd/api -version
+Version:        1.0.0
+Build time:     
+The lines in our Makefile are getting a bit long, so let’s quickly break out the linker flags into
+a reusable variable, like so:
+
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+linker_flags = '-s -X main.buildTime=${current_time}'
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags=${linker_flags} -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags=${linker_flags} -o=./bin/linux_amd64/api ./cmd/api
+Automated version numbering with Git
+If you’re using Git to version control your source code, then it’s possible to extend the ideas
+we’ve talked about in this chapter to create automated version numbers for your
+application based on your Git commits.
+Important: This part of the book is only really relevant if you use Git. If you don’t, then
+that’s absolutely fine and you can skip ahead to the next chapter with no issues.
+Otherwise, if you’re following along (and haven’t done it already), please go ahead and
+initialize a new Git repository in the root of your project directory:
+$ git init
+Initialized empty Git repository in /home/alex/Projects/greenlight/.git/
+Then make a new commit containing all the files in your project directory, like so:
+$ git add .
+$ git commit -m "Initial commit"
+If you look at your commit history using the git log command, you’ll see the hash for this
+commit.
+
+$ git log
+commit 0f8573aab79f3cbee17d39901d5cb200121c7ed1 (HEAD -&gt; master)
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:29:48 2021 +0200
+    Initial commit
+In my case the commit hash is 0f8573aab79f3cbee17d39901d5cb200121c7ed1 — but yours
+will be a different value.
+It’s also possible to use the git describe command to get a ‘human-readable’ descriptor
+for the current state of the repository. Like so:
+$ git describe --always --dirty
+0f8573a
+In this case, we can see that git describe returns an abbreviated version of the commit
+hash. We’re also using the --dirty flag, which means that the descriptor will be suffixed
+with "-dirty" if there are any uncommitted changes in the repository. For example
+0f8573a-dirty.
+Let’s update our project so that the output from git describe is burnt-in to our binaries as
+the application ‘version number’ when building the executable.
+To do this, the first thing that we need to do is switch the version constant in our
+cmd/api/main.go file to be a variable, because it’s not possible to ‘burn-in’ a value to a
+constant.
+File: cmd/api/main.go
+package main
+...
+// Remove the hardcoded version number and make version a variable instead of a constant.
+var (
+ buildTime string
+ version   string
+)
+...
+And then let’s update our Makefile to burn-in the git describe output to the version
+variable in our application, using the same pattern that we did for the build time. Like so:
+
+File: Makefile
+...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+git_description = $(shell git describe --always --dirty)
+linker_flags = '-s -X main.buildTime=${current_time} -X main.version=${git_description}'
+## build/api: build the cmd/api application
+.PHONY: build/api
+build/api:
+ @echo 'Building cmd/api...'
+ go build -ldflags=${linker_flags} -o=./bin/api ./cmd/api
+ GOOS=linux GOARCH=amd64 go build -ldflags=${linker_flags} -o=./bin/linux_amd64/api ./cmd/api</code></pre>
+<pre class="term"><span class="bar">$ git describe --always --dirty (dirty working tree)</span><code>$ git describe --always --dirty
+0f8573a-dirty</code></pre>
+<pre class="term"><span class="bar">$ git commit + make build/api + $ ./bin/api -version (book output)</span><code>$ git add .
+$ git commit -m "Generate version number automatically"
+[master 76c976a] Generate version number automatically
+ 2 files changed, 6 insertions(+), 7 deletions(-)
+$ make build/api 
+Building cmd/api...
+go build -ldflags='-s -X main.buildTime=2021-04-18T18:43:32+02:00 -X main.version=76c976a' -o=./bin/api ./cmd/api
+GOOS=linux GOARCH=amd64 go build -ldflags='-s -X main.buildTime=2021-04-18T18:43:32+02:00 -X main.version=76c976a' -o=./bin/li
+$ ./bin/api -version
+Version:        76c976a
+Build time:     2021-04-18T18:43:32+02:00</code></pre>
+  <p>The binary now reports exactly which commit it was built from — cross-check against <code>git log</code>:</p>
+<pre class="term"><span class="bar">$ git log (book output)</span><code>$ git log
+commit 76c976a07d0fce3d813f3a4748574f81b1e24226 (HEAD -&gt; master)
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:39:17 2021 +0200
+    Generate version number automatically
+commit 0f8573aab79f3cbee17d39901d5cb200121c7ed1
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:29:48 2021 +0200
+    Initial commit</code></pre>
+  <h4>Using Git tags</h4>
+  <p>Tag commits to denote formal releases, then use <code>--tags --long</code> with <code>git describe</code> for the format <code>&#123;tag&#125;-&#123;commits-since&#125;-g&#123;hash&#125;</code>:</p>
+<pre class="term"><span class="bar">$ git tag v1.0.0 + $ git log (book output)</span><code>$ git tag v1.0.0
+$ git log
+commit 76c976a07d0fce3d813f3a4748574f81b1e24226 (HEAD -&gt; master, tag: v1.0.0)
+Author: Alex Edwards &lt;alex@alexedwards.net&gt;
+Date:   Sun Apr 18 18:39:17 2021 +0200
+    Generate version number automatically
+...</code></pre>
+<pre class="term"><span class="bar">$ git describe --always --dirty --tags --long</span><code>$ git describe --always --dirty --tags --long
+v1.0.0-0-g76c976a
+</code></pre>
+  <p>Update the Makefile to use those flags:</p>
+<pre class="file"><span class="bar">File: Makefile (final — --tags --long)</span><code>...
+# ==================================================================================== #
+# BUILD
+# ==================================================================================== #
+current_time = $(shell date --iso-8601=seconds)
+git_description = $(shell git describe --always --dirty --tags --long)
+linker_flags = '-s -X main.buildTime=${current_time} -X main.version=${git_description}'
+...</code></pre>
+<pre class="term"><span class="bar">$ git commit + make build/api + $ ./bin/api -version (book output)</span><code>$ git add .
+$ git commit -m "Use --tags and --long flags when generating version number"
+$ make build/api 
+$ ./bin/api -version
+Version:        v1.0.0-1-gf27fd0f
+Build time:     2021-04-18T18:54:05+02:00</code></pre>
+  <p><code>v1.0.0-1-gf27fd0f</code> reads as: built from commit <code>f27fd0f</code>, one commit ahead of tag <code>v1.0.0</code> (the <code>g</code> means &ldquo;git&rdquo;, distinguishing the hash from other VCSes). Version numbers now come entirely from Git history — run any binary with <code>-version</code> and cross-reference the repository to know exactly what code it contains.</p>
+
+  <h4>Live on this server</h4>
+  <p>The <code>/ch20</code> stage adds no route changes (chapter 20&rsquo;s work is all build tooling), so it reuses the chapter-19 chain — including <code>GET /ch20/debug/vars</code>, whose <code>version</code> item now shows the <strong>burned-in Git descriptor</strong> instead of the old hard-coded <code>1.0.0</code>:</p>
+<pre class="term"><span class="bar">LIVE — GET /ch20/v1/healthcheck (version burned in at build time)</span><code>status: available
+environment: development
+version: b44319f-dirty
+</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch20/debug/vars (excerpt: version + request counters)</span><code>{
+  "total_requests_received": 20,
+  "total_responses_sent_by_status": {
+    "200": 11,
+    "401": 1,
+    "404": 1,
+    "422": 1,
+    "429": 5
+  },
+  "version": "b44319f-dirty"
+}</code></pre>
+  <p>The Makefile&rsquo;s build variables and the <code>build/api</code> rule run live — <code>POST /ch20/demo/build</code> executes both builds (native + <code>GOOS=linux GOARCH=amd64</code>) with the same <code>-ldflags</code> burn-in, then asks the binary for its <code>-version</code> output:</p>
+<pre class="term"><span class="bar">LIVE — GET /ch20/demo/build-info (git describe + linker flags)</span><code>{
+  "bin/api": "11325703 bytes",
+  "bin/linux_amd64/api": "11325703 bytes",
+  "bin_api_version_flag": "Version:\tb44319f-dirty\nBuild time:\t2026-12-03T14:29:06Z",
+  "current_time": "2026-12-03T14:29:53Z",
+  "git_description": "b44319f-dirty",
+  "last_commit": "b44319f558f729c2b14cbc0e18687669319a21a6 Add chapter 19 (Metrics) summary with expvar figures and metrics demo stage",
+  "linker_flags": "-s -X main.buildTime=2026-12-03T14:29:53Z -X main.version=b44319f-dirty",
+  "note": "demo-only: the same values the Makefile burns into the binary"
+}</code></pre>
+<pre class="term"><span class="bar">LIVE — POST /ch20/demo/build (native + cross-compile + -version)</span><code>{
+  "build_time": "2026-12-03T14:29:53Z",
+  "elapsed_ms": 1150,
+  "git_description": "b44319f-dirty",
+  "ldflags": "-s -X main.buildTime=2026-12-03T14:29:53Z -X main.version=b44319f-dirty",
+  "note": "demo-only: executes the Makefile's build/api rule",
+  "ok": true,
+  "sizes_bytes": {
+    "bin/api": 11325703,
+    "bin/linux_amd64/api": 11325703
+  },
+  "steps": [
+    {
+      "ok": true,
+      "output": "",
+      "step": "native build \u2192 ./bin/api"
+    },
+    {
+      "ok": true,
+      "output": "",
+      "step": "cross-compile \u2192 ./bin/linux_amd64/api (GOOS=linux GOARCH=amd64)"
+    }
+  ],
+  "version_flag": "Version:\tb44319f-dirty\nBuild time:\t2026-12-03T14:29:53Z"
+}</code></pre>
+  <p>And the chapter&rsquo;s <code>audit</code> rule runs for real (minus the two steps this sandbox can&rsquo;t faithfully run):</p>
+<pre class="term"><span class="bar">LIVE — GET /ch20/demo/audit (verify + fmt + vet + test -race)</span><code>{
+  "elapsed_ms": 296,
+  "note": "demo-only: the book's make audit, adapted for this sandbox",
+  "ok": true,
+  "skipped": [
+    "go mod tidy (would rewrite go.mod/go.sum; not safe offline)",
+    "staticcheck ./... (not installed in this sandbox)"
+  ],
+  "steps": [
+    {
+      "ok": true,
+      "output": "all modules verified",
+      "step": "go mod verify"
+    },
+    {
+      "ok": true,
+      "output": "",
+      "step": "go fmt ./..."
+    },
+    {
+      "ok": true,
+      "output": "",
+      "step": "go vet ./..."
+    },
+    {
+      "ok": true,
+      "output": "?   \tgreenlight.alexedwards.net/cmd/api\t[no test files]\n?   \tgreenlight.alexedwards.net/cmd/examples/cors/preflight\t[no test files]\n?   \tgreenlight.alexedwards.net/cmd/examples/cors/simple\t[no test files]\n?   \tgreenlight.alexedwards.net/internal/data\t[no test files]\n?   \tgreenlight.alexedwards.net/internal/jsonlog\t[no test files]\n?   \tgreenlight.alexedwards.net/internal/mailer\t[no test files]\n?   \tgreenlight.alexedwards.net/internal/validator\t[no test files]",
+      "step": "go test -race -vet=off ./..."
+    }
+  ]
+}</code></pre>
+
+  <div class="callout note"><span class="tag">Demo-only additions (not in the book)</span>
+    <ul class="small" style="margin-bottom:0">
+      <li>The <strong><code>/ch20</code> stage prefix</strong> — the book has no per-chapter routing; here it mirrors the book&rsquo;s progression while frozen plain paths stay untouched. It shares the chapter-19 chain instance (building it twice would panic on duplicate expvar registration).</li>
+      <li><strong><code>GET /ch20/demo/build-info</code></strong> — the values the Makefile burns in: <code>git describe --always --dirty --tags --long</code>, the current timestamp, the resulting <code>-ldflags</code> string, plus on-disk binary sizes.</li>
+      <li><strong><code>POST /ch20/demo/build</code></strong> — executes the <code>build/api</code> rule for real (native + linux/amd64) and returns sizes and the binary&rsquo;s <code>-version</code> output.</li>
+      <li><strong><code>GET /ch20/demo/audit</code></strong> — runs <code>go mod verify</code>, <code>go fmt ./...</code>, <code>go vet ./...</code> and <code>go test -race -vet=off ./...</code>; skips <code>go mod tidy</code> (would rewrite <code>go.mod</code> offline) and <code>staticcheck</code> (not installed in this sandbox).</li>
+      <li>The repository ships the book&rsquo;s final <strong><code>demo/Makefile</code></strong> (help/confirm/run/db/audit/vendor/build with <code>current_time</code>, <code>git_description</code>, <code>linker_flags</code>), <code>demo/.envrc</code> (git-ignored, as the book insists) and a <strong><code>vendor/</code></strong> directory produced by <code>go mod vendor</code> (572 KB, modules.txt consistent with go.mod). <code>make help</code> needs the <code>column</code> utility, which this sandbox lacks.</li>
+      <li><code>github.com/tomasen/realip</code> is vendored in <code>demo/third_party/realip</code> (the sandbox can&rsquo;t reach proxy.golang.org) — the <code>rateLimit()</code> middleware now uses <code>realip.FromRequest()</code>, exactly as the book does ahead of the Caddy chapter.</li>
+      <li>The running server binary is built with the book&rsquo;s linker flags, so <code>-version</code> reports the burned-in Git descriptor — e.g. <code>Version: b44319f-dirty</code>.</li>
+    </ul>
+  </div>
+
+  <p class="small muted">Chapter 20 done: Makefiles (rules, env vars, arguments, namespacing, prerequisites/confirm, help, <code>.PHONY</code>), <code>.envrc</code>-driven configuration with no defaults in source, the <code>audit</code> quality-control rule, module proxies + <code>go mod vendor</code> with the <code>realip</code> dependency added for reverse proxies, <code>go build</code> with <code>-ldflags=-s</code> and <code>GOOS</code>/<code>GOARCH</code> cross-compilation, and version/build-time burn-in via <code>-X main.version=$(git describe --always --dirty --tags --long)</code>. Next: <strong>Chapter 21 · HTTPS and SSL Certificates</strong> (p. 500) — TLS, Caddy as a reverse proxy, and deploying to the internet.</p>
 </section>
 
 <!-- ==================== TAKEAWAYS ==================== -->
@@ -9770,12 +12274,22 @@ deltas: +12 requests, +12 responses, +270038 μs, avg 22503 μs/req</code></pre>
     <li><strong>Status-code tallying:</strong> Go can&rsquo;t read the status off an <code>http.ResponseWriter</code>, and hand-rolled wrappers are brittle (Flusher/Hijacker edge cases) — use <strong><code>github.com/felixge/httpsnoop</code></strong>: <code>CaptureMetrics(next, w, r)</code> returns <code>{Code, Duration, Written}</code>. The final <code>metrics()</code> adds <code>expvar.NewMap("total_responses_sent_by_status")</code> keyed by <code>strconv.Itoa(code)</code>, and takes timing from httpsnoop instead of manual <code>time.Now()</code>. Under load with the limiter on you get exactly the book&rsquo;s screenshot: a few 201s and a mountain of 429s.</li>
     <li><strong>Operational side:</strong> metrics are collected but not interpreted — spot-check manually, script periodic fetches with anomaly alerts, or feed Prometheus for real-time graphs; expvar is the integration platform either way. Load-test with <code>hey</code> (<code>-limiter-enabled=false</code> unless you <em>want</em> 429s) and watch goroutines/pool/counters respond.</li>
   </ul>
+
+  <h3>Chapter 20</h3>
+  <ul class="small">
+    <li><strong>Makefiles:</strong> rules = <code>target:</code> + commands that <em>must</em> start with a real TAB. Make converts every environment variable into a make variable (<code>$&#123;VAR&#125;</code>), accepts named arguments (<code>make migration name=…</code> → <code>$&#123;name&#125;</code>), and namespaces targets with <code>/</code> (tab-completable; never <code>:</code> in a target name). Prerequisites run first — the re-usable <code>confirm</code> pattern (<code>[ $&#123;&#123;ans:-N&#125; = y ]</code>) gates destructive rules behind <code>Are you sure? [y/N]</code>. A <code>help</code> rule parses <code>##</code> comments out of <code>MAKEFILE_LIST</code> with <code>sed</code>; putting it first makes bare <code>make</code> print help (first rule wins). Declare action-rules <code>.PHONY</code> — otherwise a stray file named like the target makes make skip it (the book&rsquo;s <code>run/api</code> &ldquo;up to date&rdquo; demo, and the scary case where a file named <code>confirm</code> would bypass confirmation).</li>
+    <li><strong>Environment variables:</strong> drop <code>os.Getenv</code> defaults from source — <code>db-dsn</code> defaults to <code>""</code> and <code>make run/api</code> passes <code>-db-dsn=$&#123;GREENLIGHT_DB_DSN&#125;</code>, so runtime flags are the <em>sole</em> configuration mechanism and no environment-dependent defaults (or secrets) live in code. Load the DSN from a git-ignored <code>.envrc</code> via <code>include .envrc</code> (or direnv) — edit variables without restarting anything.</li>
+    <li><strong>Quality control:</strong> one <code>make audit</code> rule chains <code>go mod tidy</code> → <code>go mod verify</code> → <code>go fmt ./...</code> → <code>go vet ./...</code> → <code>staticcheck ./...</code> → <code>go test -race -vet=off ./...</code> (each catches a different class of problem; <code>-vet=off</code> avoids duplicating vet inside <code>go test</code>). Banner comments (<code># ===… HELPERS/DEVELOPMENT/QUALITY CONTROL …</code>) organize the growing file. The <code>./...</code> pattern excludes <code>vendor/</code>, so vendored code never fails your audit.</li>
+    <li><strong>Proxies &amp; vendoring:</strong> third-party repos can vanish — <code>GOPROXY=https://proxy.golang.org,direct</code> gives persistence, immutability and speed (alternatives: goproxy.io, Athens, self-host; <code>=direct</code> disables mirrors). <code>go mod vendor</code> (<code>tidy</code> → <code>verify</code> → copy into <code>vendor/</code>, listed in <code>modules.txt</code> and checked against <code>go.mod</code>) buys full ownership offline — but there is <em>no</em> checksum verification of <code>vendor/</code> itself, so run <code>verify</code>+<code>vendor</code> regularly and never hand-edit vendored code. New dependency chapter 20: <code>github.com/tomasen/realip</code> — <code>rateLimit()</code> now keys on <code>realip.FromRequest()</code> (X-Forwarded-For/X-Real-IP, falling back to RemoteAddr) because Caddy will soon sit in front and collapse all client IPs to one; forgetting <code>make vendor</code> after <code>go get</code> triggers Go&rsquo;s &ldquo;inconsistent vendoring&rdquo; error until you sync.</li>
+    <li><strong>Binaries:</strong> <code>go build -o=./bin/api ./cmd/api</code> (Makefile <code>build/api</code> rule); <code>-ldflags="-s"</code> strips DWARF/symbols for ~25% smaller binaries (harder to debug with Delve/gdb); <code>GOOS=linux GOARCH=amd64</code> cross-compiles for the deploy server — build both, and <code>gitignore bin/</code>. The build cache (<code>go env GOCACHE</code>) speeds rebuilds but doesn&rsquo;t watch cgo C libraries (<code>-a</code> or <code>go clean -cache</code>).</li>
+    <li><strong>Versioning:</strong> a <code>-version</code> bool flag prints and exits. Build time is dynamic — burn it in with <code>-ldflags="-X main.buildTime=$(date --iso-8601=seconds)"</code> into a <em>string</em> var (constants can&rsquo;t be burned; <code>go run</code> shows the empty default). For Git-driven versions, switch <code>version</code> from const to var and burn <code>git describe --always --dirty</code> — later <code>--tags --long</code> for the <code>v1.0.0-1-gf27fd0f</code> format (tag + commits-since + g-hash). Any binary self-describes: <code>./bin/api -version</code> → exactly which commit it contains.</li>
+  </ul>
 </section>
 
 <!-- ==================== LIVE DEMO ==================== -->
 <section class="card" id="demo">
   <h2>▶ Live demo <span class="pill live">LIVE</span></h2>
-  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>eighteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch19</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. And from chapter 18 the API can <strong>relax the same-origin policy</strong>: the <code>/ch18</code> stage runs <code>enableCORS()</code> early in its chain (so even rate-limited responses carry CORS headers) against a <code>-cors-trusted-origins</code> safelist, and its <em>cors-flow</em> button replays trusted, untrusted and preflight cross-origin requests exactly the way a browser would send them. And from chapter 19 the server exposes <strong>runtime metrics</strong>: the <code>/ch19</code> stage adds <code>GET /debug/vars</code> (the <code>expvar</code> handler) plus the <code>metrics()</code> middleware counting requests, responses, processing time and every status code — its <em>metrics-flow</em> button drives a scripted mix (200/404/401/422 plus a rate-limit burst of 429s) and shows the counters move. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
+  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>nineteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch20</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. And from chapter 18 the API can <strong>relax the same-origin policy</strong>: the <code>/ch18</code> stage runs <code>enableCORS()</code> early in its chain (so even rate-limited responses carry CORS headers) against a <code>-cors-trusted-origins</code> safelist, and its <em>cors-flow</em> button replays trusted, untrusted and preflight cross-origin requests exactly the way a browser would send them. And from chapter 19 the server exposes <strong>runtime metrics</strong>: the <code>/ch19</code> stage adds <code>GET /debug/vars</code> (the <code>expvar</code> handler) plus the <code>metrics()</code> middleware counting requests, responses, processing time and every status code — its <em>metrics-flow</em> button drives a scripted mix (200/404/401/422 plus a rate-limit burst of 429s) and shows the counters move. And from chapter 20 the server proves the <strong>build pipeline</strong>: the <code>/ch20</code> stage (no route changes — it reuses the chapter-19 chain) adds a <em>build-info</em> button showing the <code>git describe</code> + linker flags the Makefile burns in, a <em>build</em> button that really compiles native and linux/amd64 binaries with <code>-X</code> burn-in and prints the binary&rsquo;s <code>-version</code> output, and an <em>audit</em> button running <code>go mod verify</code> + <code>go fmt</code> + <code>go vet</code> + <code>go test -race</code> live. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
 
   <h3>Chapter 2 stage — plain text</h3>
   <div class="btnrow">
@@ -9978,6 +12492,16 @@ deltas: +12 requests, +12 responses, +270038 μs, avg 22503 μs/req</code></pre>
     <button class="btn" data-m="GET" data-p="/ch19/no-such-route">GET /ch19/no-such-route → 404 (counted)</button>
     <button class="btn" data-m="POST" data-p="/ch19/v1/users" data-b="{}">POST /v1/users {} → 422 (counted)</button>
   </div>
+  <h3>Chapter 20 stage — build, versioning &amp; audit</h3>
+  <p class="small muted">Chapter 20 changes no routes, so <code>/ch20</code> runs the chapter-19 chain and swaps in three build-tooling endpoints. <em>build-info</em> prints what <code>make build/api</code> would burn in (<code>git describe --always --dirty --tags --long</code>, the current timestamp, the resulting <code>-ldflags</code> string, on-disk binary sizes). <em>build</em> executes the rule for real — native + <code>GOOS=linux GOARCH=amd64</code> — then runs <code>./bin/api -version</code> and returns its <code>Version</code>/<code>Build time</code> output. <em>audit</em> runs the quality-control rule (verify, fmt, vet, <code>test -race</code>; <code>tidy</code> and <code>staticcheck</code> are skipped in this sandbox). The healthcheck on this stage shows the <em>burned-in Git descriptor</em> instead of the old hard-coded <code>1.0.0</code>.</p>
+  <div class="btnrow">
+    <button class="btn primary" data-m="GET" data-p="/ch20/demo/build-info">GET /ch20/demo/build-info → git describe + linker flags</button>
+    <button class="btn primary" data-m="POST" data-p="/ch20/demo/build">POST /ch20/demo/build → build native + linux/amd64, print -version</button>
+    <button class="btn primary" data-m="GET" data-p="/ch20/demo/audit">GET /ch20/demo/audit → verify + fmt + vet + test -race</button>
+    <button class="btn" data-m="GET" data-p="/ch20/v1/healthcheck">GET /v1/healthcheck → 200 (burned-in version)</button>
+    <button class="btn" data-m="GET" data-p="/ch20/debug/vars">GET /ch20/debug/vars → expvar (version = git describe)</button>
+    <button class="btn" data-m="GET" data-p="/ch20/no-such-route">GET /ch20/no-such-route → 404 (counted)</button>
+  </div>
   <pre class="resp" id="resp">Response will appear here — pick an endpoint above. ↑</pre>
 
   <h3>Server log <span class="pill ok">/demo/logs</span></h3>
@@ -10137,15 +12661,18 @@ $ curl localhost:4000/ch18/demo/cors-flow                   # demo-only: scripte
 $ curl localhost:4000/ch19/debug/vars                        # the book's expvar endpoint (cmdline, memstats, version, goroutines, database, timestamp, counters, status map)
 $ curl localhost:4000/ch19/demo/summary                      # demo-only: counters + derived in-flight / avg μs per request
 $ curl localhost:4000/ch19/demo/metrics-flow                 # demo-only: scripted 200/404/401/422 + rate-limit burst → ok: true
-$ curl -X POST localhost:4000/ch19/demo/reset                # demo-only: zero the counters and the status map</code></pre>
+$ curl -X POST localhost:4000/ch19/demo/reset                # demo-only: zero the counters and the status map
+$ curl localhost:4000/ch20/demo/build-info                     # demo-only: git describe + the -ldflags the Makefile burns in
+$ curl -X POST localhost:4000/ch20/demo/build                  # demo-only: build native + linux/amd64 with -X burn-in, print -version
+$ curl localhost:4000/ch20/demo/audit                          # demo-only: go mod verify + fmt + vet + test -race (tidy/staticcheck skipped)</code></pre>
 </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) and Chapter 17 <em>Permission-based Authorization</em> (pp. 370–393) and Chapter 18 <em>Cross Origin Requests</em> (pp. 394–423) and Chapter 19 <em>Metrics</em> (pp. 424–451) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13, 16 and 17 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails; chapter 18 includes ten figures — browser and developer-tools screenshots; chapter 19 includes eight figures — expvar JSON views captured in the browser.)</p>
-    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch19</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-17 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code> + the <code>movies:read</code> grant on registration), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code> + the <code>requirePermission</code> → <code>requireActivatedUser</code> → <code>requireAuthenticatedUser</code> chain), the new <code>internal/data/permissions.go</code>, <code>cmd/api/tokens.go</code>, <code>cmd/api/context.go</code> and <code>cmd/api/ch17.go</code> (migration <code>000006</code> applied) and <code>cmd/api/ch18.go</code> (the final <code>enableCORS()</code> chain + the scripted CORS matrix, plus the book&rsquo;s <code>-cors-trusted-origins</code> <code>flag.Func</code> in <code>main.go</code> and the two <code>cmd/examples/cors/</code> example webpages) and <code>cmd/api/ch19.go</code> (the <code>metrics()</code> stage chain, <code>GET /debug/vars</code> and the expvar demo endpoints) — used by the <code>/ch15</code>–<code>/ch19</code> stages, with demo-only <code>/ch16/demo/whoami</code>, <code>/ch16/demo/auth-flow</code>, <code>/ch17/demo/seed</code>, <code>/ch17/demo/permissions</code> and <code>/ch17/demo/authz-flow</code> and <code>/ch18/demo/cors-flow</code> + <code>/ch18/demo/origins</code> and <code>/ch19/demo/summary</code> + <code>/ch19/demo/reset</code> + <code>/ch19/demo/metrics-flow</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all five third-party dependencies (now including <code>github.com/felixge/httpsnoop</code> for chapter 19) live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
+    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) and Chapter 17 <em>Permission-based Authorization</em> (pp. 370–393) and Chapter 18 <em>Cross Origin Requests</em> (pp. 394–423) and Chapter 19 <em>Metrics</em> (pp. 424–451) and Chapter 20 <em>Building, Versioning and Quality Control</em> (pp. 452–499) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13, 16 and 17 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails; chapter 18 includes ten figures — browser and developer-tools screenshots; chapter 19 includes eight figures — expvar JSON views captured in the browser; chapter 20 includes no figures — it is text-only.)</p>
+    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch20</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-17 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code> + the <code>movies:read</code> grant on registration), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code> + the <code>requirePermission</code> → <code>requireActivatedUser</code> → <code>requireAuthenticatedUser</code> chain), the new <code>internal/data/permissions.go</code>, <code>cmd/api/tokens.go</code>, <code>cmd/api/context.go</code> and <code>cmd/api/ch17.go</code> (migration <code>000006</code> applied) and <code>cmd/api/ch18.go</code> (the final <code>enableCORS()</code> chain + the scripted CORS matrix, plus the book&rsquo;s <code>-cors-trusted-origins</code> <code>flag.Func</code> in <code>main.go</code> and the two <code>cmd/examples/cors/</code> example webpages) and <code>cmd/api/ch19.go</code> (the <code>metrics()</code> stage chain, <code>GET /debug/vars</code> and the expvar demo endpoints) and <code>cmd/api/ch20.go</code> (the build/audit demo endpoints that shell out to git and <code>go build</code> exactly as the Makefile does), plus the book&rsquo;s <code>demo/Makefile</code>, the git-ignored <code>demo/.envrc</code> and the <code>vendor/</code> tree produced by <code>go mod vendor</code> — used by the <code>/ch15</code>–<code>/ch20</code> stages, with demo-only <code>/ch16/demo/whoami</code>, <code>/ch16/demo/auth-flow</code>, <code>/ch17/demo/seed</code>, <code>/ch17/demo/permissions</code> and <code>/ch17/demo/authz-flow</code> and <code>/ch18/demo/cors-flow</code> + <code>/ch18/demo/origins</code> and <code>/ch19/demo/summary</code> + <code>/ch19/demo/reset</code> + <code>/ch19/demo/metrics-flow</code> and <code>/ch20/demo/build-info</code> + <code>/ch20/demo/build</code> + <code>/ch20/demo/audit</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all six third-party dependencies (now including <code>github.com/tomasen/realip</code> for chapter 20) live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
   </div>
 </footer>
 

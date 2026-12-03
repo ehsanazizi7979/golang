@@ -1,0 +1,33 @@
+# github.com/felixge/httpsnoop v1.0.1 => ./third_party/httpsnoop
+## explicit
+github.com/felixge/httpsnoop
+# github.com/go-mail/mail/v2 v2.3.0 => ./third_party/x-mail
+## explicit
+github.com/go-mail/mail/v2
+# github.com/julienschmidt/httprouter v1.3.0
+## explicit
+github.com/julienschmidt/httprouter
+# github.com/lib/pq v1.10.0
+## explicit
+github.com/lib/pq
+github.com/lib/pq/oid
+github.com/lib/pq/scram
+# github.com/tomasen/realip v0.0.0-20180522021738-f0c99a92ddce => ./third_party/realip
+## explicit
+github.com/tomasen/realip
+# golang.org/x/crypto v0.0.0-20210314154223-e6e6c4f2bb5b => ./third_party/x-crypto
+## explicit
+golang.org/x/crypto/bcrypt
+golang.org/x/crypto/blowfish
+# golang.org/x/time v0.0.0-20210220033141-f8bda1e9f3ba => ./third_party/x-time
+## explicit
+golang.org/x/time/rate
+# gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc => ./third_party/quotedprintable
+## explicit
+gopkg.in/alexcesaro/quotedprintable.v3
+# golang.org/x/time => ./third_party/x-time
+# golang.org/x/crypto => ./third_party/x-crypto
+# github.com/go-mail/mail/v2 => ./third_party/x-mail
+# gopkg.in/alexcesaro/quotedprintable.v3 => ./third_party/quotedprintable
+# github.com/felixge/httpsnoop => ./third_party/httpsnoop
+# github.com/tomasen/realip => ./third_party/realip

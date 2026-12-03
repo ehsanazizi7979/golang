@@ -68,6 +68,10 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 	// Build the chapter-3, chapter-4 and chapter-5 routers once at startup. (Chapter 5
 	// changes no handlers, so its stage behaves exactly like chapter 4's — but the
 	// prefix is available so the demo can mirror the book's progression.)
+	// Chapter 19's chain must be built exactly once and shared with /ch20: the
+	// metrics() middleware registers its expvar variables at chain-build time,
+	// and registering the same name twice panics.
+	ch19 := app.routesV19()
 	stages := map[string]http.Handler{
 		"/ch3": app.routesV3(),
 		"/ch4": app.routesV4(),
@@ -120,7 +124,11 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// Chapter 19: same endpoints plus GET /debug/vars (expvar.Handler()), with
 		// the new metrics() middleware outermost — it tallies requests, responses,
 		// processing time and per-status counts for everything on this stage.
-		"/ch19": app.routesV19(),
+		"/ch19": ch19,
+		// Chapter 20 adds no route changes — its work is the Makefile, the
+		// -version flag, burn-in build values, vendoring and the audit rule —
+		// so the stage reuses the chapter-19 chain (same instance, see above).
+		"/ch20": ch19,
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -233,6 +241,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch19/demo/metrics-flow":
 			app.demoMetricsFlowHandler(w, r)
+			return
+		case "/ch20/demo/build-info":
+			app.demoBuildInfoHandler(w, r)
+			return
+		case "/ch20/demo/build":
+			app.demoBuildHandler(w, r)
+			return
+		case "/ch20/demo/audit":
+			app.demoAuditHandler(w, r)
 			return
 		}
 
