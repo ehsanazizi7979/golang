@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let's Go Further — Chapters 1–15 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation)</title>
+<title>Let's Go Further — Chapters 1–16 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication)</title>
 <style>
   :root{
     --bg:#f7f8fa; --fg:#1f2430; --muted:#5b6472; --card:#ffffff; --line:#e3e6ec;
@@ -96,11 +96,11 @@
 <header class="hero">
   <div class="wrap">
     <h1>Let&rsquo;s Go Further — Chapter Summary</h1>
-    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> — the first fifteen chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
+    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> — the first sixteen chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
     <p class="small">A summary of what the book builds, how the project is set up, how the first HTTP server works, how RESTful routing with <code style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)">httprouter</code> is introduced, how the API learns to speak JSON, how it <em>reads</em> JSON, how it gets a real <strong>PostgreSQL</strong> database (setup, pooling, versioned <strong>SQL migrations</strong>), how it performs <strong>CRUD</strong>, the advanced patterns — <strong>partial updates</strong> with pointer fields and PATCH, <strong>optimistic concurrency control</strong> (version-checked updates → 409), and <strong>context timeouts</strong> on every query — and now how <code>GET /v1/movies</code> grows into a real list endpoint: <strong>query-string parsing &amp; validation</strong>, <strong>PostgreSQL full-text search</strong>, safe <strong>ORDER BY</strong> sorting, <strong>pagination</strong> with <code>LIMIT</code>/<code>OFFSET</code> and window-function <strong>metadata</strong> — plus a <strong>custom JSON logger</strong> (structured levelled entries with properties and stack traces, wired into handlers and <code>http.Server</code>) and <strong>panic-recovery middleware</strong> that answers crashes with a proper JSON 500 — and now a <strong>per-IP token-bucket rate limiter</strong> (<code>x/time/rate</code>, 429s, stale-entry cleanup, flag-driven config) sitting in front of every endpoint — and now <strong>graceful shutdown</strong>: catchable signals (SIGINT/SIGTERM) intercepted in a background goroutine, <code>srv.Shutdown()</code> with a 5-second grace period so in-flight requests still get their responses — and now the turn to <strong>users</strong>: a <code>citext</code> <code>users</code> table, a bcrypt-hashing <code>UserModel</code>, and a validating <code>POST /v1/users</code> registration endpoint — and now <strong>emails</strong>: a reusable <code>internal/mailer</code> package with <code>//go:embed</code>-ed templates and the <code>go-mail</code> dialer, a welcome email dispatched from a panic-safe <code>background()</code> helper (<strong>202 Accepted</strong>) that a <code>sync.WaitGroup</code> lets the graceful shutdown <em>wait for</em> — and now <strong>activation</strong>: a <code>tokens</code> table with a cascading foreign key, <strong><code>crypto/rand</code></strong> base32 tokens stored only as <strong>SHA-256 hashes</strong>, and an idempotent <strong><code>PUT /v1/users/activated</code></strong> that looks the user up via an <strong><code>INNER JOIN</code></strong> — with every code listing and picture from these chapters embedded below.</p>
     <div class="badges">
       <span class="badge">📖 Alex Edwards · © 2021 · v1.0.0</span>
-      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–346</span>
+      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–369</span>
       <span class="badge">🟢 Go 1.16 · PostgreSQL · DigitalOcean</span>
       <span class="badge">🎬 Includes a live demo of the chapters&rsquo; code</span>
     </div>
@@ -126,6 +126,7 @@
     <a href="#ch13">13 · Registration</a>
     <a href="#ch14">14 · Sending Emails</a>
     <a href="#ch15">15 · Activation</a>
+    <a href="#ch16">16 · Authentication</a>
     <a href="#takeaways">Takeaways</a>
     <a href="#demo">▶ Live demo</a>
   </div>
@@ -7217,6 +7218,521 @@ $ curl -X PUT -d '{"token": "P4B3URJZJ2NW5UPZC2OHN4H2NM"}' localhost:4000/v1/use
 </section>
 
 
+<!-- ==================== CHAPTER 16 ==================== -->
+<section class="card" id="ch16">
+  <h2>Chapter 16 — Authentication <span class="muted small">(pp. 347–369)</span></h2>
+  <p>Up to this point anyone can hit our API, but nothing proves <em>who</em> is making a request. The chapter opens by drawing the line the book keeps throughout: <strong>authentication</strong> is the process of verifying who a user is, while <strong>authorization</strong> (Chapter 17) decides what they&rsquo;re allowed to do. This chapter adds the authentication layer — issuing time-limited <strong>authentication tokens</strong> when users prove their identity, and consuming them on every request that follows. Two goals, in order: give clients a way to <em>get</em> an auth token, then use that token to <em>identify</em> the user behind a request.</p>
+
+  <h3>16.1 Authentication Options <span class="muted small">(pp. 348–355)</span></h3>
+  <p>Before writing code, the book surveys the five approaches used in practice:</p>
+  <ul class="small">
+    <li><strong>HTTP basic authentication</strong> — email + password sent with every request.</li>
+    <li><strong>Token-based authentication</strong> — a high-entropy random token generated once, then sent with every request.</li>
+    <li><strong>Stateless token-based authentication</strong> — like the above, but the token is self-contained and <em>all</em> the user&rsquo;s information lives inside it.</li>
+    <li><strong>API-key based authentication</strong> — the client is issued a permanent key which they send with every request.</li>
+    <li><strong>OAuth2 / OpenID Connect</strong> — for delegating authentication to a third party.</li>
+  </ul>
+
+  <div class="callout important"><span class="tag">Important</span>
+    <p>For all of the approaches in this chapter, we&rsquo;ll assume that the client connects to our API over an <strong>encrypted HTTPS connection</strong>. If they don&rsquo;t, then any sensitive information sent in the request &mdash; like login credentials or authentication tokens &mdash; can potentially be read by any attacker intercepting the connection.</p>
+  </div>
+
+  <h4>HTTP basic authentication</h4>
+  <p>The simplest option: the client combines the credentials into a string, base64-encodes it, and sends it in an <code>Authorization</code> header with every request:</p>
+  <pre class="term"><span class="bar">Authorization header (basic)</span><code>Authorization: Basic YWxpY2VAZXhhbXBsZS5jb206cGE1NXdvcmQ=</code></pre>
+  <p>In Go, <code>request.BasicAuth()</code> parses that header back into an email and password in one call. The catch: credentials are sent on <em>every</em> request, and if we verify them against a slow bcrypt hash each time, the cost is multiplied across the whole API &mdash; a client retrying a request pays the hash cost again and again. It also couples you to your own user database; you can never delegate auth to a third party.</p>
+
+  <h4>Token-based authentication</h4>
+  <p>Instead of resending credentials, exchange them <strong>once</strong> for a token and send that token with subsequent requests:</p>
+  <ol class="small">
+    <li>The client authenticates with their credentials, and in return receives a token.</li>
+    <li>The client stores the token (e.g. in browser local storage) and sends it with every subsequent API request in the <code>Authorization</code> header.</li>
+    <li>Our API checks that the token is valid and belongs to a real user.</li>
+    <li>When the token expires, the client authenticates again to get a fresh one.</li>
+  </ol>
+  <p>Two flavors:</p>
+  <ul class="small">
+    <li><strong>Stateful tokens</strong> &mdash; a random, high-entropy token generated with a CSPRNG. Its details are stored server-side in a database, so every request needs a DB lookup &mdash; but that also means the token can be <strong>revoked</strong> (e.g. on logout or password change). <em>This is the approach we&rsquo;ll use.</em></li>
+    <li><strong>Stateless tokens</strong> (JWT / PASETO / Branca / nacl) &mdash; self-contained tokens that encode the user&rsquo;s information <em>inside the token itself</em>, signed or encrypted with a secret key. No server-side state and no per-request DB hit &mdash; but <strong>you can&rsquo;t revoke them</strong>: they stay valid until they expire. The book warns about the stale-data problem (a token minted at login still claims old email/role data an hour later) and about the well-known <strong>security pitfalls of JWT</strong> (weak secrets, confusing &ldquo;alg&rdquo; handling, leakage through logs/URLs). Their natural use case is <em>delegating authentication to a third party</em>.</li>
+    <li><strong>API keys</strong> &mdash; <code>Authorization: Key &lt;key&gt;</code>; the key is stored as a SHA-256/512 hash (high entropy justifies a fast hash) and is <strong>permanent</strong> &mdash; fine for machine-to-machine clients, wrong for human sessions.</li>
+    <li><strong>OAuth2 / OpenID Connect</strong> &mdash; OAuth2 is an <em>authorization</em> framework, <strong>not an authentication protocol</strong>; OpenID Connect layers identity on top of it (the browser-based Authorization Code flow: redirect → third-party login → auth code → exchange for tokens). Out of scope for the book.</li>
+  </ul>
+
+  <div class="callout note"><span class="tag">Rules of thumb</span>
+    <ul class="small" style="margin-bottom:0">
+      <li>For a <strong>public API</strong>, <strong>API keys</strong> or <strong>OAuth2</strong> are the usual choice.</li>
+      <li>For a <strong>human user</strong> authenticating with your own credentials, use <strong>token-based authentication</strong>.</li>
+      <li>Prefer <strong>stateful</strong> tokens unless you have a specific reason for stateless ones (e.g. delegated auth or extreme scale where the DB lookup hurts).</li>
+      <li>Whatever you choose: <strong>HTTPS is mandatory</strong>.</li>
+    </ul>
+  </div>
+  <p>The chapter&rsquo;s decision: <strong>stateful authentication tokens</strong> &mdash; a 128-bit random token, stored hashed in the existing <code>tokens</code> table under a new <code>authentication</code> scope, valid for 24 hours. (The book notes its <em>JWT</em> appendix as a follow-on for the stateless route; for anyone actually building stateless tokens it recommends established libraries such as <code>golang-jwt</code> over hand-rolling.)</p>
+
+  <h3>16.2 Generating Authentication Tokens <span class="muted small">(pp. 355–361)</span></h3>
+  <p>The new <code>POST /v1/tokens/authentication</code> endpoint exchanges credentials for a token:</p>
+  <ol class="small">
+    <li>Read the email address and password from the request body.</li>
+    <li>Validate the email address and password.</li>
+    <li>If the password is correct, use <code>app.models.Tokens.New()</code> to generate a token with an expiry time of <strong>24 hours</strong> and the scope <code>&quot;authentication&quot;</code>.</li>
+    <li>Send the authentication token back to the client in a JSON response body.</li>
+  </ol>
+  <p>First, <code>internal/data/tokens.go</code>: the new scope, plus struct tags that control how a <code>Token</code> encodes to JSON (only <code>Plaintext</code> → <code>&quot;token&quot;</code> and <code>Expiry</code> are exposed; hash, user ID and scope stay hidden):</p>
+<pre class="file"><span class="bar">File: internal/data/tokens.go</span><code>package data
+...
+const (
+    ScopeActivation     = "activation"
+    ScopeAuthentication = "authentication" // Include a new authentication scope.
+)
+// Add struct tags to control how the struct appears when encoded to JSON.
+type Token struct {
+    Plaintext string    `json:"token"`
+    Hash      []byte    `json:"-"`
+    UserID    int64     `json:"-"`
+    Expiry    time.Time `json:"expiry"`
+    Scope     string    `json:"-"`
+}
+...</code></pre>
+  <p>Encoded, a token now looks like this:</p>
+  <pre class="term"><span class="bar">JSON encoding of a Token</span><code>{
+    "token": "X3ASTT2CDAN66BACKSCI4SU7SI",
+    "expiry": "2021-01-18T13:00:25.648511827+01:00"
+}</code></pre>
+  <p>By the time we&rsquo;re finished, the API routes look like this (new row last):</p>
+  <table>
+    <tr><th>Method</th><th>URL Pattern</th><th>Handler</th><th>Action</th></tr>
+      <tr><td>GET</td><td><code>/v1/healthcheck</code></td><td><code>healthcheckHandler</code></td><td>Show application information</td></tr>
+      <tr><td>GET</td><td><code>/v1/movies</code></td><td><code>listMoviesHandler</code></td><td>Show the details of all movies</td></tr>
+      <tr><td>POST</td><td><code>/v1/movies</code></td><td><code>createMovieHandler</code></td><td>Create a new movie</td></tr>
+      <tr><td>GET</td><td><code>/v1/movies/:id</code></td><td><code>showMovieHandler</code></td><td>Show the details of a specific movie</td></tr>
+      <tr><td>PATCH</td><td><code>/v1/movies/:id</code></td><td><code>updateMovieHandler</code></td><td>Update the details of a specific movie</td></tr>
+      <tr><td>DELETE</td><td><code>/v1/movies/:id</code></td><td><code>deleteMovieHandler</code></td><td>Delete a specific movie</td></tr>
+      <tr><td>POST</td><td><code>/v1/users</code></td><td><code>registerUserHandler</code></td><td>Register a new user</td></tr>
+      <tr><td>PUT</td><td><code>/v1/users/activated</code></td><td><code>activateUserHandler</code></td><td>Activate a specific user</td></tr>
+      <tr><td>POST</td><td><code>/v1/tokens/authentication</code></td><td><code>createAuthenticationTokenHandler</code></td><td>Generate a new authentication token</td></tr>
+  </table>
+  <p>New file <code>cmd/api/tokens.go</code> — the handler that validates credentials and mints the token:</p>
+<pre class="file"><span class="bar">File: cmd/api/tokens.go</span><code>func (app *application) createAuthenticationTokenHandler(w http.ResponseWriter, r *http.Request) {
+    // Parse the email and password from the request body.
+    var input struct {
+        Email    string `json:"email"`
+        Password string `json:"password"`
+    }
+    err := app.readJSON(w, r, &amp;input)
+    if err != nil {
+        app.badRequestResponse(w, r, err)
+        return
+    }
+    // Validate the email and password provided by the client.
+    v := validator.New()
+    data.ValidateEmail(v, input.Email)
+    data.ValidatePasswordPlaintext(v, input.Password)
+    if !v.Valid() {
+        app.failedValidationResponse(w, r, v.Errors)
+        return
+    }
+    // Lookup the user record based on the email address. If no matching user was
+    // found, then we call the app.invalidCredentialsResponse() helper to send a 401
+    // Unauthorized response to the client (we will create this helper in a moment).
+    user, err := app.models.Users.GetByEmail(input.Email)
+    if err != nil {
+        switch {
+        case errors.Is(err, data.ErrRecordNotFound):
+            app.invalidCredentialsResponse(w, r)
+        default:
+            app.serverErrorResponse(w, r, err)
+        }
+        return
+    }
+    // Check if the provided password matches the actual password for the user.
+    match, err := user.Password.Matches(input.Password)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    // If the passwords don't match, then we call the app.invalidCredentialsResponse()
+    // helper again and return.
+    if !match {
+        app.invalidCredentialsResponse(w, r)
+        return
+    }
+    // Otherwise, if the password is correct, we generate a new token with a 24-hour 
+    // expiry time and the scope 'authentication'.
+    token, err := app.models.Tokens.New(user.ID, 24*time.Hour, data.ScopeAuthentication)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    // Encode the token to JSON and send it in the response along with a 201 Created
+    // status code.
+    err = app.writeJSON(w, http.StatusCreated, envelope{"authentication_token": token}, nil)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+    }
+}
+</code></pre>
+  <p>And the 401 helper in <code>cmd/api/errors.go</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/errors.go</span><code>func (app *application) invalidCredentialsResponse(w http.ResponseWriter, r *http.Request) {
+    message := "invalid authentication credentials"
+    app.errorResponse(w, r, http.StatusUnauthorized, message)
+}</code></pre>
+  <p>Register the endpoint in <code>cmd/api/routes.go</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/routes.go</span><code>func (app *application) routes() http.Handler {
+    router := httprouter.New()
+    router.NotFound = http.HandlerFunc(app.notFoundResponse)
+    router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
+    router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+    router.HandlerFunc(http.MethodGet, "/v1/movies", app.listMoviesHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/movies", app.createMovieHandler)
+    router.HandlerFunc(http.MethodGet, "/v1/movies/:id", app.showMovieHandler)
+    router.HandlerFunc(http.MethodPatch, "/v1/movies/:id", app.updateMovieHandler)
+    router.HandlerFunc(http.MethodDelete, "/v1/movies/:id", app.deleteMovieHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/users", app.registerUserHandler)
+    router.HandlerFunc(http.MethodPut, "/v1/users/activated", app.activateUserHandler)
+    // Add the route for the POST /v1/tokens/authentication endpoint.
+    router.HandlerFunc(http.MethodPost, "/v1/tokens/authentication", app.createAuthenticationTokenHandler)
+    return app.recoverPanic(app.rateLimit(router))
+}</code></pre>
+  <p>A valid email + password now returns <strong>201 Created</strong> with the token:</p>
+<pre class="term"><span class="bar">$ curl -i -d &quot;$BODY&quot; localhost:4000/v1/tokens/authentication   (book output)</span><code>$ BODY='{"email": "alice@example.com", "password": "pa55word"}'
+$ curl -i -d "$BODY" localhost:4000/v1/tokens/authentication
+HTTP/1.1 201 Created
+Content-Type: application/json
+Date: Fri, 16 Apr 2021 09:03:36 GMT
+Content-Length: 125
+{
+    "authentication_token": {
+        "token": "IEYZQUBEMPPAKPOAWTPV6YJ6RM",
+        "expiry": "2021-04-17T11:03:36.767078518+02:00"
+    }
+}</code></pre>
+  <p>A well-formed but wrong password (or unknown email) gets a <strong>401</strong>:</p>
+<pre class="term"><span class="bar">$ curl -i -d &quot;$BODY&quot; localhost:4000/v1/tokens/authentication   (book output)</span><code>$ BODY='{"email": "alice@example.com", "password": "wrong pa55word"}'
+$ curl -i -d "$BODY" localhost:4000/v1/tokens/authentication
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Date: Fri, 16 Apr 2021 09:54:01 GMT
+Content-Length: 51
+{
+    "error": "invalid authentication credentials"
+}</code></pre>
+  <p>A peek in the database confirms the row &mdash; hash, user ID, expiry and scope:</p>
+<pre class="term"><span class="bar">psql (book output)</span><code>$ psql $GREENLIGHT_DB_DSN
+Password for user greenlight: 
+psql (13.1 (Ubuntu 13.1-1.pgdg20.04+1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, bits: 256, compression: off)
+Type "help" for help.
+greenlight=&gt; SELECT * FROM tokens WHERE scope = 'authentication';
+\x4390d2ff4af7346dd4238ffccb8a5b18e8c3af9aa8cf57852895ad0f8ee2c50d |       1 | 2021-04-17 11:03:37+02 | authentication</code></pre>
+
+  <p>The same exchange against <strong>this live server</strong> (chapter-16 stage):</p>
+<pre class="term"><span class="bar">LIVE — POST /ch16/v1/tokens/authentication → 201 Created</span><code>$ BODY='{"email": "alice@example.com", "password": "pa55word"}'
+$ curl -i -d "$BODY" localhost:4000/ch16/v1/tokens/authentication
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+	"authentication_token": {
+		"token": "IJ4GHEFI2C4E5I3V5OYGZW7ZHE",
+		"expiry": "2026-12-04T10:42:34.446074446Z"
+	}
+}</code></pre>
+<pre class="term"><span class="bar">LIVE — wrong password → 401 Unauthorized</span><code>$ BODY='{"email": "alice@example.com", "password": "wrongpass"}'
+$ curl -i -d "$BODY" localhost:4000/ch16/v1/tokens/authentication
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+	"error": "invalid authentication credentials"
+}</code></pre>
+
+  <div class="callout note"><span class="tag">Additional information — the Authorization header</span>
+    <p>Occasionally you&rsquo;ll see APIs or tutorials sending authentication tokens back to the client in an <code>Authorization</code> <em>response</em> header. It usually works fine, but be conscious that it&rsquo;s a <strong>willful violation of the HTTP specifications: <code>Authorization</code> is a request header, not a response header.</strong> We return the token in the JSON body instead.</p>
+  </div>
+
+  <h3>16.3 Authenticating Requests <span class="muted small">(pp. 362–369)</span></h3>
+  <p>Clients now include the token with every subsequent request in the <code>Authorization</code> header:</p>
+  <pre class="term"><span class="bar">Bearer scheme</span><code>Authorization: Bearer IEYZQUBEMPPAKPOAWTPV6YJ6RM</code></pre>
+  <p>A new <code>authenticate()</code> middleware executes three branches of logic:</p>
+  <ol class="small">
+    <li>If a <strong>valid</strong> authentication token is provided, look up the user and store their details in the <strong>request context</strong>.</li>
+    <li>If <strong>no <code>Authorization</code> header</strong> was provided at all, add an <strong>anonymous user</strong> to the request context instead.</li>
+    <li>If the header is <strong>malformed or the token invalid</strong>, respond <strong>401 Unauthorized</strong>.</li>
+  </ol>
+
+  <h4>The anonymous user</h4>
+  <p>In <code>internal/data/user.go</code> we define an <code>AnonymousUser</code> singleton and an <code>IsAnonymous()</code> check, so downstream code can always assume a <code>*User</code> is present and simply test whether it&rsquo;s real:</p>
+<pre class="file"><span class="bar">File: internal/data/user.go</span><code>// Declare a new AnonymousUser variable.
+var AnonymousUser = &amp;User{}
+type User struct {
+    ID        int64     `json:"id"`
+    CreatedAt time.Time `json:"created_at"`
+    Name      string    `json:"name"`
+    Email     string    `json:"email"`
+    Password  password  `json:"-"`
+    Activated bool      `json:"activated"`
+    Version   int       `json:"-"`
+}
+// Check if a User instance is the AnonymousUser.
+func (u *User) IsAnonymous() bool {
+    return u == AnonymousUser
+}
+...</code></pre>
+  <p><code>data.AnonymousUser.IsAnonymous()</code> → <code>true</code>; <code>otherUser := &amp;data.User{}; otherUser.IsAnonymous()</code> → <code>false</code>.</p>
+
+  <h4>Reading and writing the request context</h4>
+  <p>Values in a request context are <code>interface{}</code>, so they must be asserted back to their original type — and it&rsquo;s good practice to use your <strong>own custom type</strong> for context keys to avoid collisions with third-party packages. The new <code>cmd/api/context.go</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/context.go</span><code>package main
+import (
+    "context"
+    "net/http"
+    "greenlight.alexedwards.net/internal/data"
+)
+// Define a custom contextKey type, with the underlying type string.
+type contextKey string
+// Convert the string "user" to a contextKey type and assign it to the userContextKey
+// constant. We'll use this constant as the key for getting and setting user information
+// in the request context.
+const userContextKey = contextKey("user")
+// The contextSetUser() method returns a new copy of the request with the provided
+// User struct added to the context. Note that we use our userContextKey constant as the
+// key.
+func (app *application) contextSetUser(r *http.Request, user *data.User) *http.Request {
+    ctx := context.WithValue(r.Context(), userContextKey, user)
+    return r.WithContext(ctx)
+}
+// The contextSetUser() retrieves the User struct from the request context. The only
+// time that we'll use this helper is when we logically expect there to be User struct
+// value in the context, and if it doesn't exist it will firmly be an 'unexpected' error.
+// As we discussed earlier in the book, it's OK to panic in those circumstances.
+func (app *application) contextGetUser(r *http.Request) *data.User {
+    user, ok := r.Context().Value(userContextKey).(*data.User)
+    if !ok {
+        panic("missing user value in request context")
+    }
+    return user
+}</code></pre>
+  <p><code>contextGetUser()</code> panics if the value is missing — a deliberate &ldquo;unexpected error&rdquo;, because by the time a handler runs, <code>authenticate()</code> has always set it.</p>
+
+  <h4>The authenticate() middleware</h4>
+  <p>Add to <code>cmd/api/middleware.go</code> (new imports <code>errors</code>, <code>strings</code> and the data/validator packages):</p>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go (imports)</span><code>package main
+import (
+    "errors" // New import
+    "fmt"
+    "net"
+    "net/http"
+    "strings" // New import
+    "sync"
+    "time"
+    "greenlight.alexedwards.net/internal/data"      // New import
+    "greenlight.alexedwards.net/internal/validator" // New import
+    "golang.org/x/time/rate"
+)
+...</code></pre>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go</span><code>func (app *application) authenticate(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // Add the "Vary: Authorization" header to the response. This indicates to any
+        // caches that the response may vary based on the value of the Authorization
+        // header in the request.
+        w.Header().Add("Vary", "Authorization")
+        // Retrieve the value of the Authorization header from the request. This will
+        // return the empty string "" if there is no such header found.
+        authorizationHeader := r.Header.Get("Authorization")
+        // If there is no Authorization header found, use the contextSetUser() helper
+        // that we just made to add the AnonymousUser to the request context. Then we 
+        // call the next handler in the chain and return without executing any of the
+        // code below.
+        if authorizationHeader == "" {
+            r = app.contextSetUser(r, data.AnonymousUser)
+            next.ServeHTTP(w, r)
+            return
+        }
+        // Otherwise, we expect the value of the Authorization header to be in the format
+        // "Bearer &lt;token&gt;". We try to split this into its constituent parts, and if the
+        // header isn't in the expected format we return a 401 Unauthorized response
+        // using the invalidAuthenticationTokenResponse() helper (which we will create 
+        // in a moment).
+        headerParts := strings.Split(authorizationHeader, " ")
+        if len(headerParts) != 2 || headerParts[0] != "Bearer" {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+        }
+        // Extract the actual authentication token from the header parts.
+        token := headerParts[1]
+        // Validate the token to make sure it is in a sensible format.
+        v := validator.New()
+        // If the token isn't valid, use the invalidAuthenticationTokenResponse() 
+        // helper to send a response, rather than the failedValidationResponse() helper 
+        // that we'd normally use.
+        if data.ValidateTokenPlaintext(v, token); !v.Valid() {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+        }
+        // Retrieve the details of the user associated with the authentication token,
+        // again calling the invalidAuthenticationTokenResponse() helper if no 
+        // matching record was found. IMPORTANT: Notice that we are using 
+        // ScopeAuthentication as the first parameter here.
+        user, err := app.models.Users.GetForToken(data.ScopeAuthentication, token)
+        if err != nil {
+            switch {
+            case errors.Is(err, data.ErrRecordNotFound):
+                app.invalidAuthenticationTokenResponse(w, r)
+            default:
+
+                app.serverErrorResponse(w, r, err)
+            }
+            return
+        }
+        // Call the contextSetUser() helper to add the user information to the request
+        // context.
+        r = app.contextSetUser(r, user)
+        // Call the next handler in the chain.
+        next.ServeHTTP(w, r)
+    })
+}</code></pre>
+  <p>In summary, the middleware:</p>
+  <ul class="small">
+    <li>If a valid token is provided, a <code>User</code> struct with the corresponding details is stored in the request context.</li>
+    <li>If no <code>Authorization</code> header is provided, the <code>AnonymousUser</code> is stored instead.</li>
+    <li>If the header is malformed or the token invalid/unknown, the client gets a 401 via <code>invalidAuthenticationTokenResponse()</code>.</li>
+  </ul>
+  <p>That helper, in <code>cmd/api/errors.go</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/errors.go</span><code>func (app *application) invalidAuthenticationTokenResponse(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("WWW-Authenticate", "Bearer")
+    message := "invalid or missing authentication token"
+    app.errorResponse(w, r, http.StatusUnauthorized, message)
+}</code></pre>
+  <div class="callout note"><span class="tag">Note</span>
+    <p>We include a <code>WWW-Authenticate: Bearer</code> header to help inform or remind the client that we expect them to authenticate using a bearer token.</p>
+  </div>
+  <p>Finally, the middleware joins the chain — <strong>after</strong> panic recovery and the rate limiter, <strong>before</strong> the router, on <em>all</em> requests:</p>
+<pre class="file"><span class="bar">File: cmd/api/routes.go</span><code>func (app *application) routes() http.Handler {
+    router := httprouter.New()
+    router.NotFound = http.HandlerFunc(app.notFoundResponse)
+    router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
+    router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+    router.HandlerFunc(http.MethodGet, "/v1/movies", app.listMoviesHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/movies", app.createMovieHandler)
+    router.HandlerFunc(http.MethodGet, "/v1/movies/:id", app.showMovieHandler)
+    router.HandlerFunc(http.MethodPatch, "/v1/movies/:id", app.updateMovieHandler)
+    router.HandlerFunc(http.MethodDelete, "/v1/movies/:id", app.deleteMovieHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/users", app.registerUserHandler)
+    router.HandlerFunc(http.MethodPut, "/v1/users/activated", app.activateUserHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/tokens/authentication", app.createAuthenticationTokenHandler)
+    // Use the authenticate() middleware on all requests.
+    return app.recoverPanic(app.rateLimit(app.authenticate(router)))
+}</code></pre>
+
+  <h4>Demonstration (book output)</h4>
+  <p>No <code>Authorization</code> header → the anonymous user is placed in the context and the request completes normally:</p>
+<pre class="term"><span class="bar">$ curl localhost:4000/v1/healthcheck</span><code>$ curl localhost:4000/v1/healthcheck
+{
+    "status": "available",
+    "system_info": {
+        "environment": "development",
+        "version": "1.0.0"
+    }
+}</code></pre>
+  <p>With a freshly minted token in the header → 200 again, this time with the real user in the context:</p>
+<pre class="term"><span class="bar">$ curl -d … /v1/tokens/authentication  +  curl -H &quot;Authorization: Bearer …&quot; /v1/healthcheck</span><code>$ curl -d '{"email": "alice@example.com", "password": "pa55word"}' localhost:4000/v1/tokens/authentication
+{
+    "authentication_token": {
+        "token": "FXCZM44TVLC6ML2NXTOW5OHFUE",
+        "expiry": "2021-04-17T12:20:30.02833444+02:00"
+    }
+}
+$ curl -H "Authorization: Bearer FXCZM44TVLC6ML2NXTOW5OHFUE" localhost:4000/v1/healthcheck
+HTTP/1.1 200 OK
+{
+    "status": "available",
+    "system_info": {
+        "environment": "development",
+        "version": "1.0.0"
+    }
+}</code></pre>
+  <div class="callout hint"><span class="tag">Hint</span>
+    <p>If you get an error response here, make sure that you&rsquo;re using the correct authentication token from the first request in the second request.</p>
+  </div>
+  <p>An invalid token, or a malformed <code>Authorization</code> header, is rejected with 401 and the <code>WWW-Authenticate: Bearer</code> / <code>Vary: Authorization</code> headers:</p>
+<pre class="term"><span class="bar">$ curl -i with an invalid Bearer token, then with &quot;Authorization: INVALID&quot; (book output)</span><code>$ curl -i -H "Authorization: Bearer XXXXXXXXXXXXXXXXXXXXXXXXXX" localhost:4000/v1/healthcheck
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Vary: Authorization
+Www-Authenticate: Bearer
+Date: Fri, 16 Apr 2021 10:23:06 GMT
+Content-Length: 56
+{
+    "error": "invalid or missing authentication token"
+}
+$ curl -i -H "Authorization: INVALID" localhost:4000/v1/healthcheck
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Vary: Authorization
+Www-Authenticate: Bearer
+Date: Fri, 16 Apr 2021 10:23:26 GMT
+Content-Length: 56
+{
+    "error": "invalid or missing authentication token"
+}
+</code></pre>
+
+  <p>And the same cases against <strong>this live server</strong>&rsquo;s <code>/ch16/demo/whoami</code> (which runs inside the stage&rsquo;s book-faithful chain):</p>
+<pre class="term"><span class="bar">LIVE — GET /ch16/demo/whoami (no Authorization header)</span><code>HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 10:42:35 GMT
+Content-Length: 38
+
+{
+	"anonymous": true,
+	"user": null
+}</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch16/demo/whoami -H &quot;Authorization: Bearer IJ4GHEFI2C4E5I3V5OYGZW7ZHE&quot;</span><code>HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+
+{
+	"anonymous": false,
+	"user": {
+		"id": 1,
+		"created_at": "2026-12-03T10:42:33Z",
+		"name": "Alice Smith",
+		"email": "alice@example.com",
+		"activated": false
+	}
+}</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch16/demo/whoami -H &quot;Authorization: Bearer XXXX…XXXX&quot; (invalid token)</span><code>HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Vary: Authorization
+Www-Authenticate: Bearer
+Date: Thu, 03 Dec 2026 10:42:36 GMT
+Content-Length: 56
+
+{
+	"error": "invalid or missing authentication token"
+}</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch16/demo/auth-flow (all eight steps in one call)</span><code>GET /ch16/demo/auth-flow  -&gt;  HTTP 200  (demo-only scripted flow)
+  register flow user                 -&gt; 202  { "user": { "id": 2, "created_at": "2026-12-03T10:42:40Z", "name": "Flow User", "email": "flow-104238.97630860
+  mint token                         -&gt; 201  { "authentication_token": { "token": "KHMGVC7GOXKEO2ATP4XEYBZSCA", "expiry": "2026-12-04T10:42:40.691798527Z" 
+  mint token (wrong password)        -&gt; 401  { "error": "invalid authentication credentials" } 
+  whoami (no header)                 -&gt; 200  { "anonymous": true, "user": null } 
+  whoami (valid Bearer)              -&gt; 200  { "anonymous": false, "user": { "id": 2, "created_at": "2026-12-03T10:42:40Z", "name": "Flow User", "email": "
+  whoami (invalid token)             -&gt; 401  { "error": "invalid or missing authentication token" } 
+  whoami (malformed header)          -&gt; 401  { "error": "invalid or missing authentication token" } 
+  tokens table (authentication scope) -&gt; 200  { "tokens": [ { "expiry": "2026-12-06T10:42:33Z", "hash": "\\x7821a3e8a9754bc65c549a65946be0de7fdfa97445a5998b</code></pre>
+
+  <div class="callout note"><span class="tag">Demo-only additions (not in the book)</span>
+    <ul class="small" style="margin-bottom:0">
+      <li><strong><code>GET /ch16/demo/whoami</code></strong> — runs inside the stage&rsquo;s book-faithful chain and reports which user <code>authenticate()</code> attached to the context: <code>{&quot;anonymous&quot;: true, &quot;user&quot;: null}</code> with no header, or the real user with a valid <code>Bearer</code> token. The book has no endpoint that reads the context user yet (Chapter 17 puts it to work), so this is the observable proof of the middleware.</li>
+      <li><strong><code>GET /ch16/demo/auth-flow</code></strong> — a scripted walk of the whole chapter over HTTP: register → mint token → wrong-password 401 → whoami anonymous → whoami with Bearer → invalid token 401 → malformed header 401 → tokens-table dump. Internal calls are spaced ~0.6&nbsp;s so the stage&rsquo;s own rate limiter (2&nbsp;req/s, burst&nbsp;4) never throttles the flow.</li>
+      <li>The <code>/ch16</code> stage prefix and <code>/ch16/demo/reset</code> / <code>/ch16/demo/tokens</code> — in the book these paths are plain.</li>
+      <li>Note that the book&rsquo;s <code>createAuthenticationTokenHandler</code> does <strong>not</strong> check <code>activated</code> — activation gating isn&rsquo;t part of this chapter&rsquo;s login path.</li>
+    </ul>
+  </div>
+
+  <p class="small muted">Chapter 16 done: five authentication options compared (and HTTPS declared non-negotiable), a stateful <code>authentication</code> token scope with JSON tags, <code>POST /v1/tokens/authentication</code> exchanging credentials for a hashed 24-hour token, and an <code>authenticate()</code> middleware that seeds every request context with either the real user or <code>AnonymousUser</code> — behind <code>Vary: Authorization</code> and a <code>WWW-Authenticate: Bearer</code> challenge. Next: <strong>Chapter 17 · Permission-based Authorization</strong> (p. 370) — turning <code>contextGetUser()</code> into actual permissions.</p>
+</section>
+
 <!-- ==================== TAKEAWAYS ==================== -->
 <section class="card" id="takeaways">
   <h2>Key takeaways</h2>
@@ -7373,12 +7889,21 @@ $ curl -X PUT -d '{"token": "P4B3URJZJ2NW5UPZC2OHN4H2NM"}' localhost:4000/v1/use
     <li><strong>Single-use + HTTPS:</strong> the token is deleted on use (repeat → 422); in production tokens must only travel over encrypted connections. The <code>tokens.hash = $1</code> comparison isn&rsquo;t constant-time (theoretical timing attack) — but it could only ever leak the <em>hash</em>, and brute-forcing a 26-char match of that SHA-256 is not viable.</li>
     <li><strong>Book typo spotted:</strong> <code>ValidateTokenPlaintext</code>&rsquo;s comment says &ldquo;52 bytes&rdquo; while the check (and reality) is <strong>26</strong>.</li>
   </ul>
+
+  <h3>Chapter 16</h3>
+  <ul class="small">
+    <li><strong>Five options, one decision:</strong> HTTP basic (credentials on every request + per-request slow-hash cost), stateful tokens (random + server-side lookup + <em>revocable</em>), stateless tokens (JWT/PASETO — no DB hit but <strong>no revocation</strong> and stale-claim risks), API keys (permanent, machine-to-machine) and OAuth2/OpenID Connect (OAuth2 is an <em>authorization</em> framework — OIDC is the authentication layer). <strong>HTTPS is mandatory</strong> for every one of them; the book chooses <strong>stateful authentication tokens</strong>.</li>
+    <li><strong>Token minting:</strong> a new <code>ScopeAuthentication = "authentication"</code> in <code>tokens.go</code> plus JSON tags so a token encodes as just <code>{"token": …, "expiry": …}</code> (hash, user ID and scope stay <code>json:"-"</code>). <code>POST /v1/tokens/authentication</code> validates email+password, compares with bcrypt, answers <strong>401</strong> via <code>invalidCredentialsResponse()</code> on any mismatch/unknown email, and on success stores a hashed <strong>24-hour</strong> token — returned <strong>201</strong> in the body (the book deliberately does <em>not</em> put it in an <code>Authorization</code> <em>response</em> header — that&rsquo;s a willful HTTP-spec violation).</li>
+    <li><strong>authenticate() middleware:</strong> sets <code>Vary: Authorization</code>; no header → <code>AnonymousUser</code> in the request context; exactly two header parts with <code>Bearer</code> + valid plaintext + <code>GetForToken(ScopeAuthentication, …)</code> → real <code>User</code> in the context; anything else → <strong>401</strong> with <code>WWW-Authenticate: Bearer</code>. The chain becomes <code>recoverPanic(rateLimit(authenticate(router)))</code> — auth runs after rate limiting so unauthenticated floods still get throttled.</li>
+    <li><strong>Context plumbing:</strong> <code>cmd/api/context.go</code> uses a custom <code>contextKey</code> string type (collision-proofing), <code>contextSetUser()</code> / <code>contextGetUser()</code> — the latter <em>panics</em> if the user is missing, because a handler can only be reached after <code>authenticate()</code> has set it. Downstream code tests <code>user.IsAnonymous()</code> instead of nil-checks.</li>
+    <li><strong>Demo proof:</strong> <code>/ch16/demo/whoami</code> shows <code>{"anonymous": true, "user": null}</code> with no header vs the real user behind a valid Bearer token, and 401s for invalid/malformed headers; <code>/ch16/demo/auth-flow</code> scripts the full register → mint → identify → reject sequence. The book itself has no endpoint that <em>reads</em> the context user yet — Chapter 17 does.</li>
+  </ul>
 </section>
 
 <!-- ==================== LIVE DEMO ==================== -->
 <section class="card" id="demo">
   <h2>▶ Live demo <span class="pill live">LIVE</span></h2>
-  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>fourteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch15</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
+  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>fifteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch16</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
 
   <h3>Chapter 2 stage — plain text</h3>
   <div class="btnrow">
@@ -7536,6 +8061,17 @@ $ curl -X PUT -d '{"token": "P4B3URJZJ2NW5UPZC2OHN4H2NM"}' localhost:4000/v1/use
     <button class="btn" data-m="GET" data-p="/ch15/demo/activate-flow">GET /ch15/demo/activate-flow → full workflow</button>
     <button class="btn" data-m="GET" data-p="/ch15/demo/tokens">GET /ch15/demo/tokens → tokens table</button>
   </div>
+  <h3>Chapter 16 stage — authentication tokens &amp; Bearer auth</h3>
+  <p class="small muted">The <code>/ch16</code> stage adds <code>POST /v1/tokens/authentication</code> and wraps its router with the book&rsquo;s <code>authenticate()</code> middleware. Run the first three buttons in order (reset → register Alice → mint a token); the <em>whoami</em> button has no header, so it shows the <strong>anonymous</strong> branch — for the Bearer branch and the 401 paths, hit <em>full workflow</em> (it performs all eight steps internally with the right headers) or use the curl block below. The mint button must run after registration, and the wrong-password button is the book&rsquo;s 401.</p>
+  <div class="btnrow">
+    <button class="btn primary" data-m="POST" data-p="/ch16/demo/reset">POST /ch16/demo/reset → clear users</button>
+    <button class="btn primary" data-m="POST" data-p="/ch16/v1/users" data-b='{"name": "Alice Smith", "email": "alice@example.com", "password": "pa55word"}'>POST Alice → 202</button>
+    <button class="btn primary" data-m="POST" data-p="/ch16/v1/tokens/authentication" data-b='{"email": "alice@example.com", "password": "pa55word"}'>POST credentials → 201 token</button>
+    <button class="btn" data-m="POST" data-p="/ch16/v1/tokens/authentication" data-b='{"email": "alice@example.com", "password": "wrongpass"}'>POST wrongpass → 401</button>
+    <button class="btn" data-m="GET" data-p="/ch16/demo/whoami">GET whoami → anonymous (no header)</button>
+    <button class="btn primary" data-m="GET" data-p="/ch16/demo/auth-flow">GET /ch16/demo/auth-flow → full 8-step workflow</button>
+    <button class="btn" data-m="GET" data-p="/ch16/demo/tokens">GET /ch16/demo/tokens → tokens table</button>
+  </div>
   <pre class="resp" id="resp">Response will appear here — pick an endpoint above. ↑</pre>
 
   <h3>Server log <span class="pill ok">/demo/logs</span></h3>
@@ -7656,15 +8192,31 @@ $ curl localhost:4000/demo/emails                        # the welcome email now
 $ curl localhost:4000/ch15/demo/tokens                   # demo-only: tokens table (hex hash, expiry +3 days, scope)
 $ curl -X PUT -d '{"token": "invalid"}' localhost:4000/ch15/v1/users/activated                 # 422: must be 26 bytes long
 $ curl -X PUT -d '{"token": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}' localhost:4000/ch15/v1/users/activated # 422: invalid or expired activation token
-$ curl localhost:4000/ch15/demo/activate-flow            # demo-only: full workflow + single-use proof + DB state</code></pre>
+$ curl localhost:4000/ch15/demo/activate-flow            # demo-only: full workflow + single-use proof + DB state
+
+# chapter 16: authentication tokens + authenticate() middleware (demo-only /ch16 prefix)
+$ curl -X POST localhost:4000/ch16/demo/reset            # demo-only: empty the users table
+$ BODY='{"name": "Alice Smith", "email": "alice@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/ch16/v1/users            # 202 — user created (login does not check activated yet)
+$ BODY='{"email": "alice@example.com", "password": "pa55word"}'
+$ curl -i -d "$BODY" localhost:4000/ch16/v1/tokens/authentication  # 201: authentication_token {token, expiry} — hashed row in tokens (scope authentication)
+$ curl localhost:4000/ch16/demo/whoami                   # 200: {"anonymous": true, "user": null} + Vary: Authorization
+$ TOK='<token from the response above>'
+$ curl localhost:4000/ch16/demo/whoami -H "Authorization: Bearer $TOK"    # 200: the real user in the context
+$ curl -i localhost:4000/ch16/demo/whoami -H "Authorization: Bearer XXXXXXXXXXXXXXXXXXXXXXXXXXXX"  # 401 + Www-Authenticate: Bearer + Vary
+$ curl -i localhost:4000/ch16/demo/whoami -H "Authorization: INVALID"     # 401: malformed Authorization header
+$ BODY='{"email": "alice@example.com", "password": "wrongpass"}'
+$ curl -d "$BODY" localhost:4000/ch16/v1/tokens/authentication            # 401: invalid authentication credentials
+$ curl localhost:4000/ch16/demo/auth-flow           # demo-only: scripted 8-step flow → 202/201/401/200/200/401/401/200
+$ curl localhost:4000/ch16/demo/tokens              # demo-only: tokens table (activation + authentication scopes)</code></pre>
 </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails.)</p>
-    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch15</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared <code>users.go</code> holds the chapter-15 final — activation token + background email + <code>PUT /v1/users/activated</code> — that the <code>/ch15</code> stage uses — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all four third-party dependencies live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
+    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13 and 16 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails.)</p>
+    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch16</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-16 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code>), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code>) plus the new <code>cmd/api/tokens.go</code> and <code>cmd/api/context.go</code> — used by the <code>/ch15</code> and <code>/ch16</code> stages, with demo-only <code>/ch16/demo/whoami</code> and <code>/ch16/demo/auth-flow</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all four third-party dependencies live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
   </div>
 </footer>
 

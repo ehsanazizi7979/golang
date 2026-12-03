@@ -1,13 +1,17 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/time/rate"
+	"greenlight.alexedwards.net/internal/data"
+	"greenlight.alexedwards.net/internal/validator"
 )
 
 // The recoverPanic() middleware checks for a panic in any downstream handler, and if
@@ -107,6 +111,66 @@ func (app *application) rateLimit(next http.Handler) http.Handler {
 			// middleware have also returned.
 			mu.Unlock()
 		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// The authenticate() middleware checks if a user is authenticated. We will use this
+// middleware to add a corresponding User struct to the request context.
+func (app *application) authenticate(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+		// Add the "Vary: Authorization" header to the response. This is a good practice
+		// to let caches know that the response may vary depending on the value of the
+		// authorization header.
+		w.Header().Add("Vary", "Authorization")
+
+		// Retrieve the value of the Authorization header from the request. If this is
+		// not present, then call the next middleware in the chain as normal.
+		authorizationHeader := r.Header.Get("Authorization")
+		if authorizationHeader == "" {
+			r = app.contextSetUser(r, data.AnonymousUser)
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// Otherwise, we expect the value of the Authorization header to be in the format
+		// "Bearer <token>". If the header is not in this format, then return an Invalid
+		// credentials error response.
+		headerParts := strings.Split(authorizationHeader, " ")
+		if len(headerParts) != 2 || headerParts[0] != "Bearer" {
+			app.invalidAuthenticationTokenResponse(w, r)
+			return
+		}
+
+		// Extract the actual token from the second part of the header.
+		token := headerParts[1]
+
+		// Retrieve the details for the token, including the associated user. Again, if
+		// any of this isn't valid, call the invalidAuthenticationTokenResponse() helper
+		// and return.
+		v := validator.New()
+		if data.ValidateTokenPlaintext(v, token); !v.Valid() {
+			app.invalidAuthenticationTokenResponse(w, r)
+			return
+		}
+
+		user, err := app.models.Users.GetForToken(data.ScopeAuthentication, token)
+		if err != nil {
+			switch {
+			case errors.Is(err, data.ErrRecordNotFound):
+				app.invalidAuthenticationTokenResponse(w, r)
+			default:
+				app.serverErrorResponse(w, r, err)
+			}
+			return
+		}
+
+		// Call the contextSetUser() helper to add the user information to the request
+		// context.
+		r = app.contextSetUser(r, user)
+
+		// Call the next middleware in the chain.
 		next.ServeHTTP(w, r)
 	})
 }

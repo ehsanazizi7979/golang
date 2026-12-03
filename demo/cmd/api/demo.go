@@ -105,6 +105,10 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// Chapter 15: registration now also generates an activation token (included
 		// in the welcome email), plus the new PUT /v1/users/activated endpoint.
 		"/ch15": app.routesV15(),
+		// Chapter 16: POST /v1/tokens/authentication issues stateful authentication
+		// tokens, and the chain gains the authenticate() middleware (anonymous or
+		// Bearer-authenticated context user).
+		"/ch16": app.routesV16(),
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -178,6 +182,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch15/demo/activate-flow":
 			app.demoActivateFlowHandler(w, r)
+			return
+		case "/ch16/demo/reset":
+			app.demoUsersResetHandler(w, r)
+			return
+		case "/ch16/demo/tokens":
+			app.demoTokensHandler(w, r)
+			return
+		case "/ch16/demo/auth-flow":
+			app.demoAuthFlowHandler(w, r)
 			return
 		}
 
