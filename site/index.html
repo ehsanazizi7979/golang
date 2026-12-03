@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–13 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–14 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–13 · pp. 1–626</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–14 · pp. 1–660</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -515,18 +515,38 @@ footer{
   <a class="sub" href="#ch13-putprom">Putting the metrics in Prometheus</a>
   <a class="sub" href="#ch13-grafana">Visualizing metrics in Grafana</a>
   <a href="#ch13-summary">4 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 14 · Efficiency and Performance</div>
+  <a href="#ch14-overview">Chapter at a glance</a>
+  <a href="#ch14-bench">1 · Benchmarking code</a>
+  <a class="sub" href="#ch14-simple">A simple benchmark scenario</a>
+  <a class="sub" href="#ch14-alloc">Benchmarking the number of memory allocations</a>
+  <a href="#ch14-io">2 · Buffered versus unbuffered file I/O</a>
+  <a class="sub" href="#ch14-benchstat">The benchstat utility</a>
+  <a href="#ch14-wrong">3 · Wrongly defined benchmark functions</a>
+  <a href="#ch14-mem">4 · Go memory management</a>
+  <a class="sub" href="#ch14-heap">Heap and stack</a>
+  <a class="sub" href="#ch14-model">The main elements of the Go memory model</a>
+  <a href="#ch14-leaks">5 · Memory leaks</a>
+  <a class="sub" href="#ch14-sliceleaks">Slices and memory leaks</a>
+  <a class="sub" href="#ch14-mapleaks">Maps and memory leaks</a>
+  <a class="sub" href="#ch14-prealloc">Memory pre-allocation</a>
+  <a href="#ch14-ebpf">6 · Working with eBPF</a>
+  <a class="sub" href="#ch14-whatebpf">What is eBPF?</a>
+  <a class="sub" href="#ch14-obsepf">About observability and eBPF</a>
+  <a class="sub" href="#ch14-uebpf">Creating an eBPF tool in Go</a>
+  <a href="#ch14-summary">7 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–13 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)<br>Ch. 10: Working with TCP/IP and WebSocket (pp. 427–466)<br>Ch. 11: Working with REST APIs (pp. 467–518)<br>Ch. 12: Code Testing and Profiling (pp. 519–580)<br>Ch. 13: Fuzz Testing and Observability (pp. 581–626)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–14 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)<br>Ch. 10: Working with TCP/IP and WebSocket (pp. 427–466)<br>Ch. 11: Working with REST APIs (pp. 467–518)<br>Ch. 12: Code Testing and Profiling (pp. 519–580)<br>Ch. 13: Fuzz Testing and Observability (pp. 581–626)<br>Ch. 14: Efficiency and Performance (pp. 627–660)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">249 code listings</span>
+      <span class="badge">265 code listings</span>
       <span class="badge">12 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -17561,6 +17581,1101 @@ Go memory management.</p>
   <li>Elasticsearch — <a href="https://www.elastic.co/">elastic.co</a></li>
 </ul>
 
+</section>
+
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch14-top">
+  <div class="kicker">Chapter 14</div>
+  <h2>Efficiency and Performance</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 627–660</p>
+  <div class="meta">
+    <span class="badge">benchmarking · testing.B</span>
+    <span class="badge">benchstat · escape analysis</span>
+    <span class="badge">memory leaks · pre-allocation · eBPF</span>
+    <span class="badge plain">16 code listings</span>
+  </div>
+</div>
+
+<!-- ================= 14.0 OVERVIEW ================= -->
+<section id="ch14-overview">
+<h2><span class="num">14.0</span>Chapter at a glance</h2>
+<p class="lead">Every story has a villain. For developers, that villain is usually time. They must
+write code in a given time frame and ideally, the code must run as fast as possible. Most of the
+errors and bugs are a result of fighting with time constraints, both realistic and imaginary ones!
+So, this chapter is here to help you fight with the second aspect of time: efficiency and
+performance. For the first aspect of time, you need a good manager with technical skills.</p>
+<ul>
+  <li><strong>Benchmarking Go code</strong> with benchmark functions that measure the performance
+      of a function or an entire program — thinking that the implementation of a function is faster
+      than a different implementation is not enough; we need to be able to prove it.</li>
+  <li><strong>Go memory management</strong> — how careless Go code can introduce memory leaks. A
+      memory leak in Go occurs when memory that is no longer needed is not properly released,
+      causing the program's memory usage to grow over time.</li>
+  <li><strong>eBPF with Go</strong> — Extended Berkeley Packet Filter enables programmability in
+      the Linux kernel: user-supplied programs can run within the kernel space without requiring
+      changes to the kernel itself.</li>
+  <li><strong>The chapter covers:</strong> benchmarking code · buffered versus unbuffered file
+      I/O · wrongly defined benchmark functions · Go memory management · memory leaks · working
+      with eBPF.</li>
+</ul>
+</section>
+
+<!-- ================= 14.1 BENCHMARKING CODE ================= -->
+<section id="ch14-bench">
+<h2><span class="num">14.1</span>Benchmarking code</h2>
+<p><strong>Benchmarking</strong> measures the performance of a function or a program, allowing you
+to compare different implementations and understand the performance impact of code changes. Using
+that information, you can easily reveal the part of the code that needs to be rewritten to improve
+its performance. It goes without saying that you should not benchmark Go code on a busy machine
+that is currently being used for other, more important, purposes unless you have a very good reason
+to do so! Otherwise, you might interfere with the benchmarking process and get inaccurate results,
+but most importantly, you might generate performance issues on the machine.</p>
+<div class="note">A Java utility developed for a project performs lots of computations and finishes
+in 6,242 seconds (roughly 1.7 hours) when running on its own. It took about a day for four
+instances of the same Java command line utility to run on the same Linux machine! If you think
+about it, running them one after the other would have been faster than running them at the same
+time!</div>
+<p>Go follows certain conventions regarding benchmarking (and testing). The most important
+convention is that the name of a benchmark function must begin with <code>Benchmark</code>. After
+the Benchmark word, we can put an underscore or an uppercase letter — therefore, both
+<code>BenchmarkFunctionName()</code> and <code>Benchmark_functionName()</code> are valid benchmark
+functions, whereas <code>Benchmarkfunctionname()</code> is not. By convention such functions are
+put in files that end with <code>_test.go</code>. Once the benchmarking is correct, the
+<code>go test</code> subcommand does all the dirty work for you, which includes scanning all
+<code>*_test.go</code> files for special functions, generating a proper temporary main package,
+calling these special functions, getting the results, and generating the final output.</p>
+<p>Benchmark functions use <code>testing.B</code> variables, whereas testing functions use
+<code>testing.T</code> variables. It is easy to remember. Starting from Go 1.17, we can shuffle the
+execution order of both tests and benchmarks with the help of the shuffle parameter
+(<code>go test -shuffle=on</code>). The shuffle parameter accepts a value (which is the seed for
+the random number generator) and can be useful when you want to replay an execution order; its
+default value is off.</p>
+
+<h3 id="ch14-simple">A simple benchmark scenario</h3>
+<p>We begin by presenting a scenario that tests the performance of two functions that do the same
+thing but with a different implementation. We want to be able to initialize slices with consecutive
+values that start from 0 and go up to a predefined value. The relevant code can be found inside
+<code>ch14/slices</code>, which contains two files named <code>initialize.go</code> and
+<code>initialize_test.go</code>. The Go code of <code>initialize.go</code> is presented in two
+parts. The first part uses <code>make()</code> to pre-allocate the desired memory space:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 ch14/slices/initialize.go — part 1</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;629</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">InitSliceNew() pre-allocates the slice with make() and fills it inside a for loop.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+)
+
+func InitSliceNew(n int) []int {
+    s := make([]int, n)
+    for i := 0; i &lt; n; i++ {
+        s[i] = i
+    }
+    return s
+}
+
+func InitSliceAppend(n int) []int {
+    s := make([]int, 0)
+    for i := 0; i &lt; n; i++ {
+        s = append(s, i)
+    }
+    return s
+}
+
+func main() {
+    fmt.Println(InitSliceNew(10))
+    fmt.Println(InitSliceAppend(10))
+}</code></pre>
+  
+</div>
+<p>The second part implements the desired functionality that starts with an empty slice and uses
+multiple <code>append()</code> calls to populate it. The purpose of the <code>main()</code>
+function is to naively test the functionality of <code>InitSliceNew()</code> and
+<code>InitSliceAppend()</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 ch14/slices/initialize.go — part 2</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;629</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">InitSliceAppend() needs to allocate memory all the time: both the length and the capacity of the slice change on every append that exceeds the capacity.</div>
+  <pre class="code"><code data-lang="go">func InitSliceAppend(n int) []int {
+    s := make([]int, 0)
+    for i := 0; i &lt; n; i++ {
+        s = append(s, i)
+    }
+    return s
+}
+
+func main() {
+    fmt.Println(InitSliceNew(10))
+    fmt.Println(InitSliceAppend(10))
+}</code></pre>
+  
+</div>
+<p>The implementation of the benchmarking functions is found in
+<code>initialize_test.go</code>:</p>
+
+<div class="card" data-session="c14_benchsimple">
+  <div class="card-head">
+    <span class="fname">📄 ch14/slices/initialize_test.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;630</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The global parameter t is used to prevent Go from optimizing the for loops by preventing the return values of InitSliceNew() and InitSliceAppend() from being ignored.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;testing&quot;
+)
+
+var t []int
+
+func BenchmarkNew(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        t = InitSliceNew(i)
+    }
+}
+
+func BenchmarkAppend(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        t = InitSliceAppend(i)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>Each benchmark function is executed for at least one second by default — this duration also
+includes the execution time of the functions that are called by a benchmark function. If the
+benchmark function returns in a time that is less than one second, the value of
+<code>b.N</code> is increased, and the function runs again as many times in total as the value of
+<code>b.N</code>. The first time the value of <code>b.N</code> is 1, then it becomes 2, then 5,
+then 10, then 20, then 50, and so on. This happens because the faster the function, the more times
+Go needs to run it to get accurate results.</p>
+<p>The value of the <code>-bench</code> parameter specifies the benchmark functions that are going
+to be executed. The <code>.</code> value used is a regular expression that matches all valid
+benchmark functions. The second point is that if you omit the <code>-bench</code> parameter, no
+benchmark function is going to be executed.</p>
+<p>The generated output shows that <code>InitSliceNew()</code> is faster than
+<code>InitSliceAppend()</code> because <code>InitSliceNew()</code> was executed 255704 times, each
+time taking 79712 ns, whereas <code>InitSliceAppend()</code> was executed 86847 times, each time
+taking 143459 ns. This makes perfect sense as <code>InitSliceAppend()</code> needs to allocate
+memory all the time — this means that both the length and the capacity of the slice change, whereas
+<code>InitSliceNew()</code> allocates the prerequisite memory once and for all.</p>
+<div class="note">Keep in mind that the benchmarking process takes place inside the for loop. This
+means that, when needed, we can declare new variables, open network connections, and so on,
+outside that for loop.</div>
+
+<h3 id="ch14-alloc">Benchmarking the number of memory allocations</h3>
+<p>In this second benchmarking scenario, we are going to deal with a performance issue that has to
+do with the number of memory allocations that take place during the operation of a function. We
+present two versions of the same program to illustrate the differences between the slow version and
+the improved ones. All the relevant code can be found in two directories inside
+<code>ch14/alloc</code> named <code>base</code> and <code>improved</code>.</p>
+<h4>Initial version</h4>
+<p>The purpose of the function that is being benchmarked is to write a message to a buffer. This
+version contains no optimizations. The code of this first version is found in
+<code>ch14/alloc/base</code>, which contains two Go source code files. The first one is named
+<code>allocate.go</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 ch14/alloc/base/allocate.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;632</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">The writeMessage() function just writes the given message in a new buffer (bytes.Buffer). As we are only concerned about its performance, we do not deal with error handling.</div>
+  <pre class="code"><code data-lang="go">package allocate
+
+import (
+    &quot;bytes&quot;
+)
+
+func writeMessage(msg []byte) {
+    b := new(bytes.Buffer)
+    b.Write(msg)
+}</code></pre>
+  
+</div>
+<p>The second file, which is called <code>allocate_test.go</code>, contains benchmarks:</p>
+
+<div class="card" data-session="c14_benchmem">
+  <div class="card-head">
+    <span class="fname">📄 ch14/alloc/base/allocate_test.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;633</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Benchmarking the code using the -benchmem command line flag, which also displays memory allocations.</div>
+  <pre class="code"><code data-lang="go">package allocate
+
+import (
+    &quot;testing&quot;
+)
+
+func BenchmarkWrite(b *testing.B) {
+    msg := []byte(&quot;Mastering Go!&quot;)
+    for i := 0; i &lt; b.N; i++ {
+        for k := 0; k &lt; 50; k++ {
+            writeMessage(msg)
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>Each execution of the benchmarking function requires 50 memory allocations. This means that
+there is room for improvement regarding the number of memory allocations that are taking place.</p>
+<h4>Improving the number of memory allocations</h4>
+<p>We present three different functions that all implement the writing of a message to a buffer.
+However, this time, the buffer is given as a function parameter instead of being initialized
+internally. <code>writeMessageBuffer()</code> passes the buffer by value, whereas
+<code>writeMessageBufferPointer()</code> passes a pointer to the buffer variable. Lastly,
+<code>writeMessageBufferWriter()</code> uses an <code>io.Writer</code> interface variable, which
+also supports <code>bytes.Buffer</code> variables:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 ch14/alloc/improved/improve.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;634</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Three ways of writing a message to a buffer: by value, by pointer, and through an io.Writer interface.</div>
+  <pre class="code"><code data-lang="go">package allocate
+
+import (
+    &quot;bytes&quot;
+    &quot;io&quot;
+)
+
+func writeMessageBuffer(msg []byte, b bytes.Buffer) {
+    b.Write(msg)
+}
+
+func writeMessageBufferPointer(msg []byte, b *bytes.Buffer) {
+    b.Write(msg)
+}
+
+func writeMessageBufferWriter(msg []byte, b io.Writer) {
+    b.Write(msg)
+}</code></pre>
+  
+</div>
+<p>The second file is named <code>improve_test.go</code> and is going to be presented in three
+parts by the book — combined here into the complete file:</p>
+
+<div class="card" data-session="c14_benchimproved">
+  <div class="card-head">
+    <span class="fname">📄 ch14/alloc/improved/improve_test.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;634</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The purpose of the buffer.Reset() function is to reset the buffer so it has no content — it has the same results as buffer.Truncate(0). Truncate(n) discards all but the first n unread bytes from the buffer.</div>
+  <pre class="code"><code data-lang="go">package allocate
+
+import (
+    &quot;bytes&quot;
+    &quot;testing&quot;
+)
+
+func BenchmarkWBuf(b *testing.B) {
+    msg := []byte(&quot;Mastering Go!&quot;)
+    buffer := bytes.Buffer{}
+    for i := 0; i &lt; b.N; i++ {
+        for k := 0; k &lt; 50; k++ {
+            writeMessageBuffer(msg, buffer)
+        }
+    }
+}
+
+func BenchmarkWBufPointerNoReset(b *testing.B) {
+    msg := []byte(&quot;Mastering Go!&quot;)
+    buffer := new(bytes.Buffer)
+    for i := 0; i &lt; b.N; i++ {
+        for k := 0; k &lt; 50; k++ {
+            writeMessageBufferPointer(msg, buffer)
+        }
+    }
+}
+
+func BenchmarkWBufPointerReset(b *testing.B) {
+    msg := []byte(&quot;Mastering Go!&quot;)
+    buffer := new(bytes.Buffer)
+    for i := 0; i &lt; b.N; i++ {
+        for k := 0; k &lt; 50; k++ {
+            writeMessageBufferPointer(msg, buffer)
+            buffer.Reset()
+        }
+    }
+}
+
+func BenchmarkWBufWriterReset(b *testing.B) {
+    msg := []byte(&quot;Mastering Go!&quot;)
+    buffer := new(bytes.Buffer)
+    for i := 0; i &lt; b.N; i++ {
+        for k := 0; k &lt; 50; k++ {
+            writeMessageBufferWriter(msg, buffer)
+            buffer.Reset()
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>As presented by the results of the <code>BenchmarkWBuf()</code> benchmarking function, the use
+of a buffer as a parameter to the function does not automatically speed up the process, even if we
+share the same buffer during benchmarking. However, this is not the case with the remaining
+benchmarks. The use of a pointer to the buffer saves us from having to copy the buffer before
+passing it to the function — this explains the results of the
+<code>BenchmarkWBufPointerNoReset()</code> function where we have no additional memory allocations.
+However, we still need to use 2,120 bytes per operation. The output with the <code>-benchmem</code>
+command line parameter includes two additional columns: the fourth column shows the amount of
+memory that was allocated on average in each execution, and the fifth column shows the number of
+allocations used to allocate that memory.</p>
+<p>Lastly, it turns out that resetting the buffer using <code>buffer.Reset()</code> after calling
+<code>writeMessageBufferPointer()</code> and <code>writeMessageBufferWriter()</code> speeds up the
+process. A possible explanation for that is that an empty buffer is easier to work with. So, when
+<code>buffer.Reset()</code> is used, we have both 0 memory allocations and 0 bytes per operation.
+As a result, <code>BenchmarkWBufPointerReset()</code> and <code>BenchmarkWBufWriterReset()</code>
+need 150.7 and 151.8 nanoseconds per operation, respectively, which is a huge speed up from the
+1,056 and 337.1 nanoseconds per operation required by <code>BenchmarkWBuf()</code> and
+<code>BenchmarkWBufPointerNoReset()</code>, respectively.</p>
+<div class="note">Using buffer.Reset() can be more efficient for one or a combination of the
+following reasons: <strong>reuse of allocated memory</strong> — the underlying byte slice used by
+the bytes.Buffer is not deallocated; instead, it is reused. <strong>Reduced allocation
+overhead</strong> — creating a new buffer involves allocating a new underlying byte slice, with
+overhead including managing the memory and possibly invoking the garbage collector.
+<strong>Avoiding garbage collection</strong> — creating and discarding many small buffers can lead
+to increased pressure on the Garbage Collector; by reusing the buffer with Reset(), you reduce the
+number of short-lived objects.</div>
+</section>
+
+<!-- ================= 14.2 BUFFERED I/O ================= -->
+<section id="ch14-io">
+<h2><span class="num">14.2</span>Buffered versus unbuffered file I/O</h2>
+<p>In this section, we are going to compare buffered and unbuffered operations while reading and
+writing files. In this section, we are going to test whether the size of the buffer plays a key
+role in the performance of write operations. The relevant code can be found in
+<code>ch14/io</code>. Apart from the relevant files, the directory includes a
+<code>testdata</code> directory, which was first seen in Chapter 13, Fuzz Testing and
+Observability, and is used for storing data related to the testing process. The code of
+<code>table.go</code> is not presented here — feel free to look at it. The code of
+<code>table_test.go</code> is the following:</p>
+
+<div class="card" data-session="c14_iobench">
+  <div class="card-head">
+    <span class="fname">📄 ch14/io/table_test.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;638</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Neither the signature nor the name of benchmarkCreate() makes it a benchmark function — it is a helper function that allows you to call Create(). The trick of storing the return value of Create() in err and then in the global ERR is there to prevent the compiler from doing any optimizations that might exclude the function that we want to measure from being executed because its results are never used.</div>
+  <pre class="code"><code data-lang="go">package table
+
+import (
+    &quot;fmt&quot;
+    &quot;os&quot;
+    &quot;path&quot;
+    &quot;strconv&quot;
+    &quot;testing&quot;
+)
+
+var ERR error
+var countChars int
+
+func benchmarkCreate(b *testing.B, buffer, filesize int) {
+    filename := path.Join(os.TempDir(), strconv.Itoa(buffer))
+    filename = filename + &quot;-&quot; + strconv.Itoa(filesize)
+    var err error
+    for i := 0; i &lt; b.N; i++ {
+        err = Create(filename, buffer, filesize)
+    }
+    ERR = err
+    err = os.Remove(filename)
+    if err != nil {
+        fmt.Println(err)
+    }
+    ERR = err
+}
+
+func BenchmarkBuffer4Create(b *testing.B) {
+    benchmarkCreate(b, 4, 1000000)
+}
+
+func BenchmarkBuffer8Create(b *testing.B) {
+    benchmarkCreate(b, 8, 1000000)
+}
+
+func BenchmarkBuffer16Create(b *testing.B) {
+    benchmarkCreate(b, 16, 1000000)
+}
+
+func BenchmarkRead(b *testing.B) {
+    buffers := []int{1, 16, 96}
+    files := []string{&quot;10.txt&quot;, &quot;1000.txt&quot;, &quot;5k.txt&quot;}
+    for _, filename := range files {
+        for _, bufSize := range buffers {
+            name := fmt.Sprintf(&quot;%s-%d&quot;, filename, bufSize)
+            b.Run(name, func(b *testing.B) {
+                for i := 0; i &lt; b.N; i++ {
+                    t := CountChars(&quot;./testdata/&quot;+filename, bufSize)
+                    countChars = t
+                }
+            })
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The three <code>BenchmarkBuffer*Create()</code> functions are correctly defined benchmark
+functions that all call <code>benchmarkCreate()</code>. Benchmark functions require a single
+<code>*testing.B</code> variable and return no values. In this case, the numbers at the end of the
+function name indicate the size of the buffer.</p>
+<p><code>BenchmarkRead()</code> defines the array structures that are going to be used in the
+table tests. This saves us from having to implement (3x3=) 9 separate benchmark functions. The
+<code>b.Run()</code> method, which allows you to run one or more sub-benchmarks within a benchmark
+function, accepts two parameters: first, the name of the sub-benchmark, which is displayed on the
+screen, and second, the function that implements the sub-benchmark. This is an efficient way to run
+multiple benchmarks with the use of table tests and know their parameters. Just remember to define
+a proper name for each sub-benchmark because this is going to be displayed on the screen.</p>
+<p>So, what does this output tell us? First, the <code>-10</code> at the end of each benchmark
+function signifies the number of goroutines used for its execution, which is essentially the value
+of the <code>GOMAXPROCS</code> environment variable. Similarly, you can see the values of
+<code>GOOS</code> and <code>GOARCH</code>, which show the operating system and the architecture of
+the machine in the generated output. The second column in the output displays the number of times
+that the relevant function was executed. Faster functions are executed more times than slower
+functions. As an example, <code>BenchmarkBuffer4Create()</code> was executed 382740 times, while
+<code>BenchmarkBuffer16Create()</code> was executed 491230 times because it is faster! The third
+column in the output shows the average time of each run and is measured in nanoseconds per
+benchmark function execution (ns/op). The higher the value of the third column, the slower the
+benchmark function is. A large value in the third column is an indication that a function might
+need to be optimized.</p>
+<p>You might ask, how often do we need to create benchmark functions? The answer is simple. When
+something runs slower than needed and/or when you want to choose between two or more
+implementations.</p>
+
+<h3 id="ch14-benchstat">The benchstat utility</h3>
+<p>Now imagine that you have benchmarking data, and you want to compare it with the results that
+were produced in another computer or with a different configuration. The <code>benchstat</code>
+utility can help you here. The utility can be found in the
+<a href="https://pkg.go.dev/golang.org/x/perf/cmd/benchstat">golang.org/x/perf/cmd/benchstat</a>
+package and can be downloaded using
+<code>go install golang.org/x/perf/cmd/benchstat@latest</code>. Go puts all binary files in
+<code>~/go/bin</code>, and benchstat is no exception to that rule. Imagine that we have two
+benchmark results for <code>table_test.go</code> saved in <code>r1.txt</code> and
+<code>r2.txt</code> — you should remove all lines from the <code>go test</code> output that do not
+contain benchmarking results, which leaves all lines that begin with <code>Benchmark</code>:</p>
+
+<div class="card" data-session="c14_benchstat">
+  <div class="card-head">
+    <span class="fname">💻 terminal — benchstat r1.txt r2.txt</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;642</span>
+    <span class="spacer"></span>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">If the value of the last column is ~, as it happens to be here, it means that there was no significant change in the results. The benchstat utility replaces the benchcmp utility. You can save the results from benchmarks by simply redirecting the generated output into a file: go test -bench=. > output.txt.</div>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 14.3 WRONG BENCHMARKS ================= -->
+<section id="ch14-wrong">
+<h2><span class="num">14.3</span>Wrongly defined benchmark functions</h2>
+<p>You should be very careful when defining benchmark functions because you might define them
+incorrectly. Look at the Go code of the following benchmark function: the
+<code>BenchmarkFibo()</code> function (the book's prose name for it) has a valid name and the
+correct signature. The bad news is that this benchmark function is logically wrong and is not going
+to produce any results. The reason for this is that as the <code>b.N</code> value grows in the way
+described earlier, the runtime of the benchmark function also increases because of the for loop.
+This fact prevents <code>BenchmarkFiboI()</code> from converging to a stable number, which prevents
+the function from completing and, therefore, returning any results:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 wrongly defined benchmark functions</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;643</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">The book's prose calls the first function BenchmarkFibo() and the code defines BenchmarkFiboI(); the second function is named BenchmarkfiboII() with a lowercase f — names and implementations reproduced verbatim.</div>
+  <pre class="code"><code data-lang="go">func BenchmarkFiboI(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        _ = fibo1(i)
+    }
+}
+
+func BenchmarkfiboII(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        _ = fibo1(b.N)
+    }
+}</code></pre>
+  
+</div>
+<p>For analogous reasons, the next benchmark function is also wrongly implemented:
+<code>BenchmarkfiboII()</code> calls <code>fibo1(b.N)</code> inside the for loop. On the other
+hand, there is nothing wrong with the implementation of the following two benchmark functions —
+note that the book presents <code>BenchmarkFiboIV()</code> before
+<code>BenchmarkFiboIII()</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 correctly defined benchmark functions</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;643</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Correct benchmark functions are a tool for identifying bottlenecks in your code that you should put in your own projects, especially when working with file I/O or CPU-intensive operations.</div>
+  <pre class="code"><code data-lang="go">func BenchmarkFiboIV(b *testing.B) {
+    for i := 0; i &lt; b.N; i++ {
+        _ = fibo1(10)
+    }
+}
+
+func BenchmarkFiboIII(b *testing.B) {
+    _ = fibo1(b.N)
+}</code></pre>
+  
+</div>
+</section>
+
+<!-- ================= 14.4 GO MEMORY MANAGEMENT ================= -->
+<section id="ch14-mem">
+<h2><span class="num">14.4</span>Go memory management</h2>
+<p>The subject of this section is Go memory management. We are going to begin by stating a fact
+that you should already be familiar with: Go sacrifices visibility and total control over memory
+management for the sake of simplicity and the use of the Garbage Collector (GC). Although the GC
+operation introduces an overhead to the speed of a program, it saves us from having to manually
+deal with memory, which is a huge advantage and saves us from lots of bugs.</p>
+<p>There exist two types of allocations that take place during program execution: <strong>dynamic
+allocations</strong> and <strong>automatic allocations</strong>. Automatic allocations are the
+allocations whose lifespan can be inferred by the compiler before the program starts its execution.
+For example, all local variables, the return arguments of functions, and function arguments have a
+given lifespan, which means that they can be automatically allocated by the compiler. All other
+allocations are performed dynamically, which also includes data that must be available outside the
+scope of a function.</p>
+
+<h3 id="ch14-heap">Heap and stack</h3>
+<p>The <strong>heap</strong> is the place where programming languages store global variables — the
+heap is where garbage collection takes place. The <strong>stack</strong> is the place where
+programming languages store temporary variables used by functions — each function has its own
+stack. As goroutines are located in user space, the Go runtime is responsible for the rules that
+govern their operation. Additionally, each goroutine has its own stack, whereas the heap is
+"shared" among goroutines.</p>
+<p>In C++, when you create new variables using the <code>new</code> operator, you know that these
+variables are going to the heap. This is not the case with Go and the use of <code>new()</code> and
+<code>make()</code> functions. In Go, the compiler decides where a new variable is going to be
+placed based on its size and the result of <strong>escape analysis</strong>. This is the reason
+that we can return pointers to local variables from Go functions. Although we have not seen
+<code>new()</code> in this book frequently, keep in mind that <code>new()</code> returns pointers
+to initialized memory.</p>
+<div class="note">Dynamic allocations take place in the heap, whereas automatic allocations are
+stored in the stack. The Go compiler performs a process that is called escape analysis to find out
+whether a memory needs to be allocated at the heap or should stay within the stack.</div>
+<p>If you want to know where the variables of a program are allocated by Go, you can use the
+<code>-m</code> gc flag with <code>go run</code>. This is illustrated in
+<code>allocate.go</code> — this is a regular program that needs no modifications in order to
+display the extra output as all details are handled by Go. Running <code>allocate.go</code>
+generates the next output — the output is a result of the use of <code>-gcflags '-m'</code>, which
+modifies the generated executable. You should not create executable binaries that go to production
+with the use of <code>-gcflags</code> flags:</p>
+
+<div class="card" data-session="c14_gcflags">
+  <div class="card-head">
+    <span class="fname">📄 allocate.go — escape analysis example</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;645</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The odd *&tP.Description and *&tP.Value assignment lines, as well as the blank line before tP := &Item{}, are reproduced verbatim from the book.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import &quot;fmt&quot;
+
+const VAT = 24
+
+type Item struct {
+    Description string
+    Value       float64
+}
+
+func Value(price float64) float64 {
+    total := price + price*VAT/100
+    return total
+}
+
+func main() {
+    t := Item{Description: &quot;Keyboard&quot;, Value: 100}
+    t.Value = Value(t.Value)
+    fmt.Println(t)
+
+    tP := &amp;Item{}
+    *&amp;tP.Description = &quot;Mouse&quot;
+    *&amp;tP.Value = 100
+    fmt.Println(tP)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The <code>t escapes to heap</code> message means that <code>t</code> escapes the function. Put
+simply, it means that <code>t</code> is used outside of the function and does not have a local
+scope (because it is passed outside the function). However, this does not necessarily mean that the
+variable has moved to the heap. On other occasions, you can see the message
+<code>moved to heap</code>. This message shows that the compiler decided to move a variable to the
+heap because it might be used outside of the function. The <code>does not escape</code> message
+indicates that the relevant argument does not escape to the heap. The last two lines of the output
+consist of the output generated by the two <code>fmt.Println()</code> statements.</p>
+<p>If you want to get a more detailed output, you can use <code>-m</code> twice:</p>
+
+<div class="card" data-session="c14_gcflags2">
+  <div class="card-head">
+    <span class="fname">💻 terminal — go run -gcflags '-m -m' allocate.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;646</span>
+    <span class="spacer"></span>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Although more detailed, this output is too crowded. Usually, using -m just once reveals what is happening behind the scenes regarding the program heap and stack.</div>
+  <div class="term"></div>
+</div>
+<p>What you should remember is that the heap is where the largest amounts of memory are usually
+stored. In practice, this means that measuring the heap size is usually enough for understanding
+and counting the memory usage of a Go process. As a result, the Go GC spends most of its time
+working with the heap, which means the heap is the first element to be analyzed when we want to
+optimize the memory usage of a program.</p>
+<div class="note">Ideally, we should write our algorithms in order to use the stack instead of the
+heap, but this is impossible as stacks cannot allocate too-large objects and cannot store variables
+that live longer than a function. So, it is up to the Go compiler to decide.</div>
+
+<h3 id="ch14-model">The main elements of the Go memory model</h3>
+<p>The Go memory model works with the following main elements:</p>
+<ul>
+  <li><strong>Program code:</strong> program code is memory mapped by the OS when the process is
+      about to run, so Go has no control over that part. This kind of data is read-only.</li>
+  <li><strong>Global data:</strong> global data is also memory mapped by the OS in read-only
+      status.</li>
+  <li><strong>Uninitialized data:</strong> uninitialized data is stored in anonymous pages by the
+      OS. By uninitialized data, we mean data such as the global variables of a package. This kind
+      of memory space is allocated once and is never freed. So, the GC has no control over it.</li>
+  <li><strong>Heap:</strong> as discussed earlier in this chapter, this is the heap used for
+      dynamic allocations.</li>
+  <li><strong>Stacks:</strong> these are the stacks used for automatic allocations.</li>
+</ul>
+<p>You do not need to know all the gory details of all these components of the Go memory model.
+What you need to remember is that problems arise when we either purposely or unintentionally put
+objects into the heap without letting the GC release them and, therefore, free their respective
+memory space.</p>
+<p>There also exists an internal Go component that performs memory allocations called the
+<strong>Go allocator</strong>. It can dynamically allocate memory blocks in order for Go objects to
+work properly and it is optimized to prevent memory fragmentation and locking. The Go allocator is
+implemented and maintained by the Go team and, as such, its operation details can change.</p>
+</section>
+
+<!-- ================= 14.5 MEMORY LEAKS ================= -->
+<section id="ch14-leaks">
+<h2><span class="num">14.5</span>Memory leaks</h2>
+<p>In the subsections that follow, we are going to talk about memory leaks in slices and maps. A
+<strong>memory leak</strong> happens when a memory space is allocated without being completely
+freed afterward. We are going to begin with memory leaks caused by wrongly used slices.</p>
+
+<h3 id="ch14-sliceleaks">Slices and memory leaks</h3>
+<p>One common scenario for memory leaks with slices involves holding a reference to a larger
+underlying array even after the slice is no longer needed. This prevents the GC from reclaiming the
+memory associated with the array. The code in <code>slicesLeaks.go</code> is the following:</p>
+
+<div class="card" data-session="c14_slicesleaks">
+  <div class="card-head">
+    <span class="fname">📄 slicesLeaks.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;649</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The book's prose says that getValue() takes the first five elements of its input slice, but the code takes the first three (s[:3]) — both are reproduced verbatim.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;time&quot;
+)
+
+func createSlice() []int {
+    return make([]int, 1000000)
+}
+
+func getValue(s []int) []int {
+    val := s[:3]
+    return val
+}
+
+func main() {
+    for i := 0; i &lt; 15; i++ {
+        message := createSlice()
+        val := getValue(message)
+        fmt.Print(len(val), &quot; &quot;)
+        time.Sleep(10 * time.Millisecond)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The <code>createSlice()</code> function creates a slice with a large underlying array, which
+means that it requires lots of memory. The <code>getValue()</code> function returns those elements
+as a slice. However, it does that while referencing the original input slice, which means that that
+input slice cannot be freed by the GC. Yes, this is a problem!</p>
+<p>Running <code>slicesLeaks.go</code> with some extra command line arguments shows that there is a
+leaking parameter. A leaking parameter means that this function somehow keeps its parameter alive
+after it returns — this is where the memory leak takes place. However, this does not mean it is
+being moved to the stack, as most leaking parameters are allocated on the heap.</p>
+<p>An improved version of <code>slicesLeaks.go</code> can be found in
+<code>slicesNoLeaks.go</code>. The only difference is in the implementation of the
+<code>getValue()</code> function:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 slicesNoLeaks.go — improved getValue()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;650</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">This time we create a copy of the slice part that we want to return, which means that the function no longer references the initial slice. As a result, the GC is going to be allowed to free its memory.</div>
+  <pre class="code"><code data-lang="go">func getValue(s []int) []int {
+    returnVal := make([]int, 3)
+    copy(returnVal, s)
+    return returnVal
+}</code></pre>
+  
+</div>
+<p>Running <code>slicesNoLeaks.go</code> produces the next output — we get no message about leaking
+parameters, which means that the issue has been resolved:</p>
+
+<div class="card" data-session="c14_slicesnoleaks">
+  <div class="card-head">
+    <span class="fname">💻 terminal — go run -gcflags '-m -l' slicesNoLeaks.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;650</span>
+    <span class="spacer"></span>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The book's output for this run contains a typo: the second diagnostic line reads slicesLeaks.go:12:15 inside the slicesNoLeaks.go run — reproduced verbatim.</div>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch14-mapleaks">Maps and memory leaks</h3>
+<p>This subsection is about memory leaks introduced by maps as illustrated in
+<code>mapsLeaks.go</code>. The book presents this file in two parts; combined here:</p>
+
+<div class="card" data-session="c14_mapsmem">
+  <div class="card-head">
+    <span class="fname">📄 mapsLeaks.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;651</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">printAlloc() is a helper function for printing information about the memory, whereas runtime.KeepAlive(m) keeps a reference to m so that the map is not garbage collected.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;runtime&quot;
+)
+
+func printAlloc() {
+    var m runtime.MemStats
+    runtime.ReadMemStats(&amp;m)
+    fmt.Printf(&quot;%d KB\n&quot;, m.Alloc/1024)
+}
+
+func main() {
+    n := 2000000
+    m := make(map[int][128]byte)
+    printAlloc()
+    for i := 0; i &lt; n; i++ {
+        m[i] = [128]byte{}
+    }
+    printAlloc()
+    for i := 0; i &lt; n; i++ {
+        delete(m, i)
+    }
+    runtime.GC()
+    printAlloc()
+    runtime.KeepAlive(m)
+    m = nil
+    runtime.GC()
+    printAlloc()
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The <code>make(map[int][128]byte)</code> statement allocates 111 KB of memory only. However,
+when we populate the map, it allocates 927,931 KB of memory. After that, we delete all the elements
+of the map, and we somehow expect the used memory to shrink. However, the empty map requires
+600,767 KB of memory! The reason for that is that by design the number of buckets in a map cannot
+shrink. As a result, when we remove all maps elements, we do not reduce the number of existing
+buckets; we just zero the slots in the buckets.</p>
+<p>However, using <code>m = nil</code> allows the GC to free the memory that was previously
+occupied by <code>m</code> and now only 119 KB of memory are allocated. As a result, giving nil
+values to unused objects is a good practice.</p>
+
+<h3 id="ch14-prealloc">Memory pre-allocation</h3>
+<p><strong>Memory pre-allocation</strong> refers to the act of reserving memory space for data
+structures before they are needed. Although pre-allocating memory is not a panacea, it can be
+beneficial in certain situations to avoid frequent memory allocations and deallocations, which can
+lead to improved performance and reduced memory fragmentation. The implementation of the
+<code>main()</code> function of <code>preallocate.go</code> is presented in two parts by the book —
+combined here:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 preallocate.go — main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;652</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">In this example, the make() function is used to create a slice with a length of 0 and a capacity of 100. This pre-allocates memory for the slice, and as elements are appended, the slice can grow without the need for repeated reallocation, which slows down the process. As before, by providing an initial capacity for the map, we reduce the chances of the map being resized frequently as elements are added, leading to more efficient memory usage.</div>
+  <pre class="code"><code data-lang="go">func main() {
+    mySlice := make([]int, 0, 100)
+    for i := 0; i &lt; 100; i++ {
+        mySlice = append(mySlice, i)
+    }
+    fmt.Println(mySlice)
+    myMap := make(map[string]int, 10)
+    for i := 0; i &lt; 10; i++ {
+        key := fmt.Sprintf(&quot;k%d&quot;, i)
+        myMap[key] = i
+    }
+    fmt.Println(myMap)
+}</code></pre>
+  
+</div>
+<div class="note">It is essential to consider pre-allocation when you have a good estimate of the
+required capacity or size, you expect a significant number of insertions or appends, or when you
+want to reduce memory reallocations and improve performance. However, pre-allocation makes more
+sense when dealing with large amounts of data.</div>
+</section>
+
+<!-- ================= 14.6 eBPF ================= -->
+<section id="ch14-ebpf">
+<h2><span class="num">14.6</span>Working with eBPF</h2>
+<p><strong>BPF</strong> stands for Berkeley Packet Filter and <strong>eBPF</strong> for Extended
+BPF. BPF was introduced back in 1992 to improve the performance of packet capture tools. Back in
+2013, Alexei Starovoitov did a major rewrite of BPF that was included in the Linux kernel in 2014
+and replaced BPF. With this rewrite, BPF, which is now called eBPF, became more versatile and can
+be used for a variety of tasks other than network packet capture. eBPF software can be programmed
+in BCC, bpftrace, or using LLVM. The LLVM compiler can compile BPF programs into BPF bytecode using
+a supported programming language such as C or the LLVM intermediate representation. As both ways
+are difficult to program because of the use of low-level code, using BCC or bpftrace makes things
+simpler for the developer.</p>
+
+<h3 id="ch14-whatebpf">What is eBPF?</h3>
+<p>It is really difficult to describe precisely what eBPF can do because it has so many
+capabilities. It is much easier to describe how we can use eBPF. eBPF can be used in three main
+areas: <strong>networking, security, and observability</strong>. This section focuses on the
+observability capabilities (tracing) of eBPF. You can consider eBPF as a virtual machine located
+inside the Linux kernel that can execute eBPF commands, which is custom BPF code. So, eBPF makes
+the Linux kernel programmable to help you solve real-world problems. Keep in mind that eBPF (as
+well as all programming languages) does not solve problems on its own. eBPF just gives you the
+tools to solve your problems! eBPF programs are executed by the Linux kernel eBPF runtime.</p>
+<p>In more detail, the key features and aspects of eBPF include the following:</p>
+<ul>
+  <li><strong>Programmability:</strong> eBPF allows users to write and load small programs into the
+      kernel, which can be attached to various hooks or entry points within the kernel code. These
+      programs run in a restricted virtual machine environment, ensuring safety and security.</li>
+  <li><strong>In-kernel execution:</strong> eBPF programs are executed within the kernel in a secure
+      way, making it possible to perform efficient and low-overhead operations directly in kernel
+      space.</li>
+  <li><strong>Dynamic attach points:</strong> eBPF programs can be attached to various hooks or
+      attach points in the kernel, allowing developers to extend and customize kernel behavior
+      dynamically. Examples include networking, tracing, and security-related hooks.</li>
+  <li><strong>Observability and tracing:</strong> eBPF is widely used for observability and tracing
+      purposes as it allows developers to instrument the kernel to gather insights into system
+      behavior, performance, and interactions. Tools like bpftrace and perf use eBPF to provide
+      advanced tracing capabilities.</li>
+  <li><strong>Networking:</strong> eBPF is extensively used in networking for tasks such as packet
+      filtering, traffic monitoring, and load balancing. It enables the creation of efficient and
+      customizable networking solutions without requiring modifications to the kernel.</li>
+  <li><strong>Performance analysis:</strong> eBPF provides a powerful framework for performance
+      analysis and profiling. It allows developers and administrators to collect detailed
+      information about system performance without significant overhead.</li>
+</ul>
+<p>The main advantage of eBPF compared to traditional performance tools is that it is efficient,
+production-safe, and part of the Linux kernel. In practice, this means that we can use eBPF without
+the need to add or load any other components to the Linux kernel.</p>
+
+<h3 id="ch14-obsepf">About observability and eBPF</h3>
+<p>Most Linux applications are executed in user space, which is a layer without too many
+privileges. Although using user space is safer and more secure, it has restrictions and requires
+using system calls to ask the kernel for access to privileged resources. Even the simplest commands
+use a large amount of system calls when executed. In practice, this means that if we are able to
+observe the system calls of our applications, we can learn more information about the way they
+behave and operate.</p>
+<p>When things operate as expected and the performance of our applications is good, we usually do
+not care much about performance and the executed system calls. But when things go wrong, we
+desperately need to understand more about the operation of our applications. Putting special code in
+the Linux kernel or developing a module in order to understand the operation of our applications is
+a difficult task that might require a long period of time. This is where observability and eBPF
+come into play. eBPF, its language, and its tools allow us to dynamically see what happens behind
+the scenes without the need to change the entire Linux operating system.</p>
+<p>All you need to communicate with eBPF is a programming language that supports
+<a href="https://github.com/libbpf/libbpf">libbpf</a>. Apart from C, Go also offers support for the
+libbpf library (<a href="https://github.com/aquasecurity/libbpfgo">libbpfgo</a>).</p>
+
+<h3 id="ch14-uebpf">Creating an eBPF tool in Go</h3>
+<p>As gobpf is an external Go package and the fact that, by default, all recent Go versions use
+modules, all source code should be put somewhere under <code>~/go/src</code>. The presented utility
+records the user ID of each user by tracing the <code>getuid(2)</code> system call and keeps a count
+for each user ID. The code of the <code>uid.go</code> utility is going to be presented in four
+parts by the book — combined here into the complete file:</p>
+
+<div class="card" data-session="c14_uid">
+  <div class="card-head">
+    <span class="fname">📄 uid.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;656</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">If you are familiar with the C programming language, you should recognize that the source variable holds C code — this is the code that communicates with the Linux kernel to get the desired information. However, this code is called from a Go program. The odd 8-space indentation of two lines inside the C block, and the !=0 spacing, are reproduced verbatim.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;encoding/binary&quot;
+    &quot;flag&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+    &quot;os/signal&quot;
+
+    bpf &quot;github.com/iovisor/gobpf/bcc&quot;
+)
+
+import &quot;C&quot;
+
+const source string = `
+#include &lt;uapi/linux/ptrace.h&gt;
+
+BPF_HASH(counts);
+
+int count(struct pt_regs *ctx) {
+    if (!PT_REGS_PARM1(ctx))
+        return 0;
+
+    u64 *pointer;
+    u64 times = 0;
+    u64 uid;
+
+    uid = bpf_get_current_uid_gid() &amp; 0xFFFFFFFF;
+    pointer = counts.lookup(&amp;uid);
+        if (pointer !=0)
+            times = *pointer;
+
+    times++;
+        counts.update(&amp;uid, &amp;times);
+
+    return 0;
+}
+`
+
+func main() {
+    pid := flag.Int(&quot;pid&quot;, -1, &quot;attach to pid, default is all processes&quot;)
+    flag.Parse()
+    m := bpf.NewModule(source, []string{})
+    defer m.Close()
+    Uprobe, err := m.LoadUprobe(&quot;count&quot;)
+    if err != nil {
+        fmt.Fprintf(os.Stderr, &quot;Failed to load uprobe count: %s\n&quot;, err)
+        return
+    }
+    err = m.AttachUprobe(&quot;c&quot;, &quot;getuid&quot;, Uprobe, *pid)
+    if err != nil {
+        fmt.Fprintf(os.Stderr, &quot;Failed to attach uprobe to getuid: %s\n&quot;, err)
+        return
+    }
+    table := bpf.NewTable(m.TableId(&quot;counts&quot;), m)
+    fmt.Println(&quot;Tracing getuid()... Press Ctrl-C to end.&quot;)
+    sig := make(chan os.Signal, 1)
+    signal.Notify(sig, os.Interrupt)
+    &lt;-sig
+
+    fmt.Printf(&quot;%s\t%s\n&quot;, &quot;User ID&quot;, &quot;COUNT&quot;)
+    for it := table.Iter(); it.Next(); {
+        k := binary.LittleEndian.Uint64(it.Key())
+        v := binary.LittleEndian.Uint64(it.Leaf())
+        fmt.Printf(&quot;%d\t\t%d\n&quot;, k, v)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The previous code uses channels and UNIX signal handling to block the program. Once Ctrl + C is
+pressed, the <code>sig</code> channel unblocks the program and prints the desired information with
+the help of the <code>table</code> variable. As the data in the <code>table</code> variable is in
+the binary format, we need to decode it using two <code>binary.LittleEndian.Uint64()</code> calls.
+You can use the code in <code>uid.go</code> as a template when writing your own eBPF utilities in
+Go.</p>
+<div class="note">In order to execute the program, you need a C compiler and the BPF libraries to be
+installed, which depends on your Linux variant. Please refer to your Linux variant documentation
+for instructions on how to install eBPF. As eBPF is available on Linux only, the presented code can
+be executed on Linux machines only. If you have any issues running the program, ask in relevant
+forums.</div>
+</section>
+
+<!-- ================= 14.7 SUMMARY ================= -->
+<section id="ch14-summary">
+<h2><span class="num">14.7</span>Summary &amp; exercises</h2>
+<p>In this chapter of the book, we presented various advanced Go topics related to benchmarking,
+performance, and efficiency. Remember that benchmark results can be influenced by various factors
+such as hardware, compiler optimizations, and workload. It is important to interpret the results
+carefully and rationally while considering the specific conditions under which the benchmarks are
+run.</p>
+<p>In this chapter, we learned that Go has automatic memory management, which means that the
+language runtime takes care of memory allocation and deallocation for you. The primary components
+of Go's memory management are garbage collection, automatic memory allocation, and a runtime
+scheduler.</p>
+<p>This chapter also presented a very powerful technology, eBPF. If you are using Linux machines,
+then you should definitely learn more about eBPF and how to use it with Go. The eBPF framework has
+gained popularity due to its versatility and the ability to address a wide range of use cases
+within the Linux kernel. When working with eBPF, you should first think like a system administrator,
+not as a programmer. Put simply, start by trying the existing eBPF tools instead of writing your
+own. However, if you have an actual issue that cannot be solved by existing eBPF tools, then you
+might need to start acting like a developer. The next chapter is about Go 1.21 and Go 1.22 and the
+changes they introduced.</p>
+<h3>Exercises</h3>
+<ul>
+  <li>Create three different implementations of a function that copies binary files and benchmark
+      them to find the faster one. Can you explain why this function is faster?</li>
+  <li>Write a version of <code>BenchmarkWBufWriterReset()</code> that does not use
+      <code>buffer.Reset()</code> and see how fast it performs.</li>
+  <li>This is a really difficult task: create a machine learning library in Go. Keep in mind that,
+      behind the scenes, ML uses statistics and matrix operations.</li>
+</ul>
+<h3>Additional resources</h3>
+<ul>
+  <li>gobpf — <a href="https://github.com/iovisor/gobpf">github.com/iovisor/gobpf</a></li>
+  <li>The smallest Go binary — <a href="https://totallygamerjet.hashnode.dev/the-smallest-go-binary-5kb">totallygamerjet.hashnode.dev</a></li>
+  <li>Working with Go execution traces (gotraceui) — <a href="https://gotraceui.dev/">gotraceui.dev</a></li>
+  <li>How to troubleshoot memory leaks in Go with Grafana Pyroscope — <a href="https://grafana.com/blog/2023/04/19/how-to-troubleshoot-memory-leaks-in-go-with-grafana-pyroscope/">grafana.com/blog</a></li>
+  <li>A few bytes here, a few there, pretty soon you're talking real memory — <a href="https://dave.cheney.net/2021/01/05/a-few-bytes-here-a-few-there-pretty-soon-youre-talking-real-memory">dave.cheney.net</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
@@ -17570,14 +18685,14 @@ Go memory management.</p>
   and Functions" (pp. 201–263), Chapter 7: "Telling a UNIX System What to Do" (pp. 265–318),
   Chapter 8: "Go Concurrency" (pp. 321–386), Chapter 9: "Building Web Services" (pp. 387–426),
   Chapter 10: "Working with TCP/IP and WebSocket" (pp. 427–466), Chapter 11: "Working with
-  REST APIs" (pp. 467–518), Chapter 12: "Code Testing and Profiling" (pp. 519–580), and Chapter
-  13: "Fuzz Testing and Observability" (pp. 581–626), taken from the PDF stored in this
-  repository.</p>
+  REST APIs" (pp. 467–518), Chapter 12: "Code Testing and Profiling" (pp. 519–580), Chapter 13:
+  "Fuzz Testing and Observability" (pp. 581–626), and Chapter 14: "Efficiency and Performance"
+  (pp. 627–660), taken from the PDF stored in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" or "combined" are partial or fragmented code shown by the book
-  itself — complete files live in the book's GitHub repository (ch01–ch13). Generated as a single
+  itself — complete files live in the book's GitHub repository (ch01–ch14). Generated as a single
   self-contained HTML file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -17599,6 +18714,7 @@ Go memory management.</p>
 <script>Object.assign(window.SESSIONS, {"c11_curlserver": [{"t": "cmd", "text": "curl localhost:1234/"}, {"t": "out", "text": "Thanks for visiting!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# adding a new user — the -v flag shows the request/response details:"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/add -v"}, {"t": "out", "text": "*   Trying ::1..."}, {"t": "out", "text": "* TCP_NODELAY set"}, {"t": "out", "text": "* Connected to localhost (::1) port 1234 (#0)"}, {"t": "out", "text": "> POST /add HTTP/1.1"}, {"t": "out", "text": "> Host: localhost:1234"}, {"t": "out", "text": "> User-Agent: curl/7.64.1"}, {"t": "out", "text": "> Accept: */*"}, {"t": "out", "text": "> Content-Type: application/json"}, {"t": "out", "text": "> Content-Length: 40"}, {"t": "out", "text": ">"}, {"t": "out", "text": "< HTTP/1.1 200 OK"}, {"t": "out", "text": "< Date: Sat, 28 Oct 2023 19:56:45 GMT"}, {"t": "out", "text": "< Content-Length: 0"}, {"t": "out", "text": "<"}, {"t": "out", "text": "* Connection #0 to host localhost left intact"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# adding the same user again — the server is not going to complain"}, {"t": "note", "text": "# (not allowed on a production server, acceptable when experimenting):"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/add"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mihalis\", \"password\" : \"admin\"}' http://localhost:1234/add"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# -H is not followed by a value — the request is rejected because /add"}, {"t": "note", "text": "# does not use the default HTTP method:"}, {"t": "cmd", "text": "curl -H -d '{\"user\": \"admin\"}' http://localhost:1234/add"}, {"t": "err", "text": "curl: (3) URL using bad/illegal format or missing URL"}, {"t": "out", "text": "Error:"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the HTTP method used is not set correctly:"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"admin\", \"password\": \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "Error:"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"user\": \"admin\", \"password\" : \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "Map - Resource not found!"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "{\"user\": \"mtsouk\", \"password\" : \"admin\"}"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/delete -X DELETE"}, {"t": "out", "text": "{\"user\": \"mtsouk\", \"password\" : \"admin\"}"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the output generated by the server process for all previous interactions:"}, {"t": "cmd", "text": "go run rServer.go"}, {"t": "out", "text": "Ready to serve at :1234"}, {"t": "out", "text": "2023/10/28 22:56:36 Serving: / from localhost:1234"}, {"t": "out", "text": "2023/10/28 22:56:45 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023/10/28 22:56:45 map[mtsouk:admin]"}, {"t": "out", "text": "2023/10/28 22:57:44 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023/10/28 22:57:44 map[mtsouk:admin]"}, {"t": "out", "text": "2023-10-28 22:59:29 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023-10-28 22:59:29 map[mihalis:admin mtsouk:admin]"}, {"t": "out", "text": "2023-10-28 22:59:47 Serving: /add from localhost:1234 GET"}, {"t": "out", "text": "2023-10-28 23:00:08 Serving: /get from localhost:1234 POST"}, {"t": "out", "text": "2023-10-28 23:00:17 Serving: /get from localhost:1234 GET"}, {"t": "out", "text": "{admin admin}"}, {"t": "out", "text": "2023-10-28 23:00:17 Not found!"}, {"t": "out", "text": "2023-10-28 23:00:32 Serving: /get from localhost:1234 GET"}, {"t": "out", "text": "{mtsouk admin}"}, {"t": "out", "text": "2023-10-28 23:00:32 Found!"}, {"t": "out", "text": "2023-10-28 23:00:45 Serving: /delete from localhost:1234 DELETE"}, {"t": "out", "text": "2023-10-28 23:00:45 {mtsouk admin}"}, {"t": "out", "text": "2023-10-28 23:00:45 map[mihalis:admin]"}, {"t": "out", "text": "2023-10-28 23:00:45 After: map[mihalis:admin]"}], "c11_rcclient": [{"t": "cmd", "text": "go run rClient.go http://localhost:1234"}, {"t": "out", "text": "/add"}, {"t": "out", "text": "u1 Data added: {admin admin} 200"}, {"t": "out", "text": "u2 Data added: {tsoukalos pass} 200"}, {"t": "out", "text": "u3 Return code: 400"}, {"t": "note", "text": "# the third user (var u3 = User{\"\", \"pass\"}) was not added because it"}, {"t": "note", "text": "# does not contain all the required information"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/get"}, {"t": "out", "text": "/get returned: {\"user\":\"admin\",\"password\":\"admin\"}"}, {"t": "out", "text": "/get u1 return code: 200"}, {"t": "out", "text": "/get returned: {\"user\":\"tsoukalos\",\"password\":\"pass\"}"}, {"t": "out", "text": "/get u2 return code: 200"}, {"t": "out", "text": "/get returned: Map - Resource not found!"}, {"t": "out", "text": "/get u3 return code: 404"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/delete"}, {"t": "out", "text": "/delete returned: {\"user\":\"admin\",\"password\":\"admin\"}"}, {"t": "out", "text": "/delete u1 return code: 200"}, {"t": "out", "text": "/delete returned: Delete - Resource not found!"}, {"t": "out", "text": "/delete u1 return code: 404"}, {"t": "out", "text": "/delete returned: {\"user\":\"tsoukalos\",\"password\":\"pass\"}"}, {"t": "out", "text": "/delete u2 return code: 200"}, {"t": "out", "text": "/delete returned: Delete - Resource not found!"}, {"t": "out", "text": "/delete u3 return code: 404"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/time"}, {"t": "out", "text": "/time returned: 200 The current time is: Sat, 28 Oct 2023 23:03:39 EEST"}, {"t": "out", "text": "/time returned: 200 The current time is: Sat, 28 Oct 2023 23:03:40 EEST"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/"}, {"t": "out", "text": "/ returned: 404 with response: Thanks for visiting!"}, {"t": "out", "text": "/what"}, {"t": "out", "text": "/what returned: 404 swith response: Thanks for visiting!"}, {"t": "note", "text": "# the last line keeps the book's typo 'swith' verbatim; the /what request"}, {"t": "note", "text": "# verifies the correct operation of the default handler function"}], "c11_sqlite": [{"t": "cmd", "text": "sqlite3 REST.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .read create_db.sql"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# verifying that the users table is created and contains the entry:"}, {"t": "cmd", "text": "sqlite3 REST.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .schema"}, {"t": "out", "text": "CREATE TABLE users ("}, {"t": "out", "text": "    UserID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "    username TEXT NOT NULL,"}, {"t": "out", "text": "    password TEXT NOT NULL,"}, {"t": "out", "text": "    lastlogin INTEGER,"}, {"t": "out", "text": "    admin INTEGER,"}, {"t": "out", "text": "    active INTEGER"}, {"t": "out", "text": ");"}, {"t": "out", "text": "sqlite> select * from users;"}, {"t": "out", "text": "1|admin|admin|1620922454|1|1"}], "c11_testserver": [{"t": "note", "text": "# the server runs with:  go run main.go restdb.go handlers.go"}, {"t": "cmd", "text": "curl localhost:1234/time"}, {"t": "out", "text": "The current time is: Mon, 30 Oct 2023 19:38:21 EET"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:1234/"}, {"t": "out", "text": "/ is not supported. Thanks for visiting!"}, {"t": "cmd", "text": "curl localhost:1234/doesNotExist"}, {"t": "out", "text": "/doesNotExist is not supported. Thanks for visiting!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# an unsupported HTTP method takes precedence over the user check:"}, {"t": "cmd", "text": "curl -s -X PUT -H 'Content-Type: application/json' localhost:1234/getall"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# GET handlers (your output might vary depending on the database):"}, {"t": "cmd", "text": "curl -s -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/getall"}, {"t": "out", "text": "[{\"id\":1,\"username\":\"admin\",\"password\":\"justChanged\",\"lastlogin\":1620922454,\"admin\":1,\"active\":1},{\"id\":2,\"username\":\"\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0},{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0},{\"id\":4,\"username\":\"newUser\",\"password\":\"aPass\",\"lastlogin\":0,\"admin\":0,\"active\":0}]"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/logged"}, {"t": "out", "text": "[{\"id\":1,\"username\":\"admin\",\"password\":\"justChanged\",\"lastlogin\":1620922454,\"admin\":1,\"active\":1}]"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/username/3"}, {"t": "out", "text": "{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0}"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/getid/mihalis"}, {"t": "out", "text": "{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0}"}, {"t": "note", "text": "# user mihalis has a user ID of 3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# POST handlers — adding the packt user (an array of two JSON records;"}, {"t": "note", "text": "# the first one is the user issuing the command):"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '[{\"username\": \"admin\", \"password\" : \"justChanged\", \"admin\":1}, {\"username\": \"packt\", \"password\" : \"admin\", \"admin\":0} ]' localhost:1234/add"}, {"t": "note", "text": "# adding the same username more than once fails with HTTP/1.1 400 Bad"}, {"t": "note", "text": "# Request (revealed with -v); adding with the credentials of a non-admin"}, {"t": "note", "text": "# user generates the 'Command issued by non-admin user: packt' message"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '{\"username\": \"packt\", \"password\" : \"admin\"}' localhost:1234/login"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '{\"username\": \"packt\", \"password\" : \"admin\"}' localhost:1234/logout"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# PUT handler — changing the password of the admin user from admin to"}, {"t": "note", "text": "# justChanged:"}, {"t": "cmd", "text": "curl -X PUT -H 'Content-Type: application/json' -d '[{\"username\": \"admin\", \"password\" : \"admin\", \"admin\":1}, {\"username\": \"admin\", \"password\" : \"justChanged\", \"admin\":1} ]' localhost:1234/update"}, {"t": "note", "text": "# a non-admin user cannot even change their own password — the generated"}, {"t": "note", "text": "# log message is 'Command issued by non-admin user: packt'"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# DELETE handler — the endpoint returns no output, so -v reveals the code:"}, {"t": "cmd", "text": "curl -X DELETE -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/username/4 -v"}, {"t": "note", "text": "# HTTP/1.1 200 OK verifies that the user was deleted successfully;"}, {"t": "note", "text": "# deleting the same user again returns HTTP/1.1 404 Not Found"}], "c11_restcli": [{"t": "note", "text": "# the binary was built with:  go build -o rest-cli"}, {"t": "cmd", "text": "./rest-cli time"}, {"t": "out", "text": "The current time is: Wed, 01 Nov 2023 07:37:49 EET"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# listing all users (a small part of the output, as in the book):"}, {"t": "cmd", "text": "./rest-cli list -u admin -p admin"}, {"t": "out", "text": "["}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"id\": 3,"}, {"t": "out", "text": "        \"username\": \"mihalis\","}, {"t": "out", "text": "        \"password\": \"admin\","}, {"t": "out", "text": "        \"lastlogin\": 0,"}, {"t": "out", "text": "        \"admin\": 0,"}, {"t": "out", "text": "        \"active\": 0"}, {"t": "out", "text": "    }"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the logged command when issued with an invalid password — this output"}, {"t": "note", "text": "# is used for debugging purposes:"}, {"t": "cmd", "text": "./rest-cli logged -u admin -p notPass"}, {"t": "out", "text": "&{400 Bad Request 400 HTTP/1.1 1 1 map[Content-Length:[0] Date:[Wed, 01 Nov 2023 05:39:38 GMT]] 0x14000204020 0 [] false false map[] 0x14000132c00 <nil>}"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "./rest-cli add -u admin -p admin --data '{\"Username\":\"newUser\", \"Password\":\"aPass\"}'"}, {"t": "out", "text": "User newUser added."}, {"t": "cmd", "text": "./rest-cli add -u admin -p admin --data '{\"Username\":\"newUser\", \"Password\":\"aPass\"}'"}, {"t": "out", "text": "Status code: 400 Bad Request"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "./rest-cli getid -u admin -p admin --data '{\"Username\":\"newUser\"}'"}, {"t": "out", "text": "User newUser has ID: 4"}, {"t": "cmd", "text": "./rest-cli delete -u admin -p admin --data '{\"ID\":4}'"}, {"t": "out", "text": "User with ID 4 deleted."}, {"t": "note", "text": "# margin note: use the active password of the admin user for the previous"}, {"t": "note", "text": "# commands to be executed correctly"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c12_mainrun": [{"t": "note", "text": "# running main.go with no arguments — run() reports the error:"}, {"t": "cmd", "text": "go run main.go"}, {"t": "out", "text": "No input!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# running it with arguments — run() receives them and the program"}, {"t": "note", "text": "# continues with its real implementation:"}, {"t": "cmd", "text": "go run main.go some input"}], "c12_pprofcpu": [{"t": "note", "text": "# processing the CPU profile created by profileCla.go:"}, {"t": "cmd", "text": "go tool pprof cpuProfileCla.out"}, {"t": "out", "text": "Type: cpu"}, {"t": "out", "text": "Time: Dec 13, 2023 at 6:35pm (EET)"}, {"t": "out", "text": "Duration: 14.85s, Total samples = 650ms ( 4.38%)"}, {"t": "out", "text": "Entering interactive mode (type \"help\" for commands, \"o\" for options)"}, {"t": "out", "text": "(pprof) top"}, {"t": "out", "text": "Showing nodes accounting for 630ms, 96.92% of 650ms total"}, {"t": "out", "text": "Showing top 10 nodes out of 47"}, {"t": "out", "text": "      flat  flat%   sum%        cum   cum%"}, {"t": "out", "text": "     300ms 46.15% 46.15%    330ms 50.77%  main.N2 (inline)"}, {"t": "out", "text": "     120ms 18.46% 64.62%    120ms 18.46%  main.N1 (inline)"}, {"t": "out", "text": "      40ms  6.15% 70.77%     40ms  6.15%  runtime.kevent"}, {"t": "out", "text": "      40ms  6.15% 76.92%     40ms  6.15%  runtime.pthread_cond_signal"}, {"t": "out", "text": "      40ms  6.15% 83.08%     40ms  6.15%  runtime.pthread_cond_wait"}, {"t": "out", "text": "      30ms  4.62% 87.69%     30ms  4.62%  runtime.asyncPreempt"}, {"t": "out", "text": "      30ms  4.62% 92.31%     30ms  4.62%  runtime.madvise"}, {"t": "out", "text": "      10ms  1.54% 93.85%     10ms  1.54%  internal/poll.(*pollDesc).prepare"}, {"t": "out", "text": "      10ms  1.54% 95.38%    480ms 73.85%  main.main"}, {"t": "out", "text": "      10ms  1.54% 96.92%     10ms  1.54%  runtime.memclrNoHeapPointers"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# top10 -cum returns the cumulative time for each function:"}, {"t": "out", "text": "(pprof) top10 -cum"}, {"t": "out", "text": "Showing nodes accounting for 440ms, 67.69% of 650ms total"}, {"t": "out", "text": "Showing top 10 nodes out of 47"}, {"t": "out", "text": "      flat  flat%   sum%        cum   cum%"}, {"t": "out", "text": "      10ms  1.54%  1.54%      480ms 73.85%  main.main"}, {"t": "out", "text": "         0     0%  1.54%      480ms 73.85%  runtime.main"}, {"t": "out", "text": "     300ms 46.15% 47.69%      330ms 50.77%  main.N2 (inline)"}, {"t": "out", "text": "     120ms 18.46% 66.15%      120ms 18.46%  main.N1 (inline)"}, {"t": "out", "text": "         0     0% 66.15%      120ms 18.46%  runtime.mcall"}, {"t": "out", "text": "      10ms  1.54% 67.69%      120ms 18.46%  runtime.schedule"}, {"t": "out", "text": "         0     0% 67.69%      110ms 16.92%  runtime.park_m"}, {"t": "out", "text": "         0     0% 67.69%       80ms 12.31%  runtime.findRunnable"}, {"t": "out", "text": "         0     0% 67.69%       50ms  7.69%  runtime.notewakeup"}, {"t": "out", "text": "         0     0% 67.69%       50ms  7.69%  runtime.semawakeup"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the list command shows information about a given function —"}, {"t": "note", "text": "# the if (n % i) == 0 statement is responsible for all the time"}, {"t": "note", "text": "# it takes N1() to run:"}, {"t": "out", "text": "(pprof) list main.N1"}, {"t": "out", "text": "Total: 650ms"}, {"t": "out", "text": "ROUTINE ======================== main.N1 in /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch12/profileCla.go"}, {"t": "out", "text": "     120ms      120ms (flat, cum) 18.46% of Total"}, {"t": "out", "text": "         .          .     36:func N1(n int) bool {"}, {"t": "out", "text": "         .          .     37:    k := math.Floor(float64(n/2 + 1))"}, {"t": "out", "text": "         .          .     38:    for i := 2; i < int(k); i++ {"}, {"t": "out", "text": "     120ms      120ms     39:        if (n % i) == 0 {"}, {"t": "out", "text": "         .          .     40:            return false"}, {"t": "out", "text": "         .          .     41:        }"}, {"t": "out", "text": "         .          .     42:    }"}, {"t": "out", "text": "         .          .     43:    return true"}, {"t": "out", "text": "         .          .     44:}"}], "c12_pprofhttp": [{"t": "note", "text": "# first run the HTTP server in one terminal:"}, {"t": "cmd", "text": "go run profileHTTP.go"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# then collect profiling data while interacting with the server,"}, {"t": "note", "text": "# from a different terminal window:"}, {"t": "cmd", "text": "go tool pprof http://localhost:8001/debug/pprof/profile"}, {"t": "out", "text": "Fetching profile over HTTP from http://localhost:8001/debug/pprof/profile"}, {"t": "out", "text": "Saved profile in /Users/mtsouk/pprof/pprof.samples.cpu.001.pb.gz"}, {"t": "out", "text": "Type: cpu"}, {"t": "out", "text": "Time: Dec 13, 2023 at 6:44pm (EET)"}, {"t": "out", "text": "Duration: 30.02s, Total samples = 30ms (  0.1%)"}, {"t": "out", "text": "Entering interactive mode (type \"help\" for commands, \"o\" for options)"}, {"t": "out", "text": "(pprof) %"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the available commands are the same as when profiling a command"}, {"t": "note", "text": "# line application — exit the shell or keep giving profiler commands."}], "c12_tracecla": [{"t": "note", "text": "# processing the trace file created by traceCLA.go:"}, {"t": "cmd", "text": "go tool trace /path/ToTemporary/Directory/traceCLA.out"}, {"t": "out", "text": "2023-12-14 18:12:06 Parsing trace..."}, {"t": "out", "text": "2023-12-14 18:12:06 Splitting trace..."}, {"t": "out", "text": "2023-12-14 18:12:06 Opening browser. Trace viewer is listening on http://127.0.0.1:52829"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the command automatically starts a web server and opens the web"}, {"t": "note", "text": "# interface of the trace tool in the default web browser."}], "c12_tracehttp": [{"t": "cmd", "text": "go run traceHTTP.go https://go.dev"}, {"t": "out", "text": "Requesting data from server!"}, {"t": "out", "text": "DNS Info: {Addrs:[{IP:2001:4860:4802:32::15 Zone:} {IP:2001:4860:4802:34::15 Zone:} {IP:2001:4860:4802:36::15 Zone:} {IP:2001:4860:4802:38::15 Zone:} {IP:216.239.32.21 Zone:} {IP:216.239.34.21 Zone:} {IP:216.239.36.21 Zone:} {IP:216.239.38.21 Zone:}] Err:<nil> Coalesced:false}"}, {"t": "out", "text": "Dial start"}, {"t": "out", "text": "Dial done"}, {"t": "out", "text": "Got Conn: {Conn:0x1400018e000 Reused:false WasIdle:false IdleTime:0s}"}, {"t": "out", "text": "Wrote headers"}, {"t": "out", "text": "First response byte!"}, {"t": "out", "text": "Got Conn: {Conn:0x1400018e000 Reused:true WasIdle:false IdleTime:0s}"}, {"t": "out", "text": "Wrote headers"}, {"t": "out", "text": "First response byte!"}], "c12_walkall": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "cmd", "text": "go run walkAll.go"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "ROUTE: /time"}, {"t": "out", "text": "Path regexp: ^/time$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "ROUTE: /getall"}, {"t": "out", "text": "Path regexp: ^/getall$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "ROUTE: /getid"}, {"t": "out", "text": "Path regexp: ^/getid$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "ROUTE: /logged"}, {"t": "out", "text": "Path regexp: ^/logged$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "ROUTE: /username/{id:[0-9]+}"}, {"t": "out", "text": "Path regexp: ^/username/(?P<v0>[0-9]+)$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: GET"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: PUT"}, {"t": "out", "text": "ROUTE: /update"}, {"t": "out", "text": "Path regexp: ^/update$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: PUT"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: POST"}, {"t": "out", "text": "ROUTE: /add"}, {"t": "out", "text": "Path regexp: ^/add$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: POST"}, {"t": "out", "text": "ROUTE: /login"}, {"t": "out", "text": "Path regexp: ^/login$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: POST"}, {"t": "out", "text": "ROUTE: /logout"}, {"t": "out", "text": "Path regexp: ^/logout$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: POST"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: DELETE"}, {"t": "out", "text": "ROUTE: /username/{id:[0-9]+}"}, {"t": "out", "text": "Path regexp: ^/username/(?P<v0>[0-9]+)$"}, {"t": "out", "text": "Queries templates:"}, {"t": "out", "text": "Queries regexps:"}, {"t": "out", "text": "Methods: DELETE"}], "c12_intre": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestMatchInt"}, {"t": "out", "text": "--- PASS: TestMatchInt (0.00s)"}, {"t": "out", "text": "=== RUN   TestWithRandom"}, {"t": "out", "text": "--- PASS: TestWithRandom (0.00s)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    0.580s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# all tests passed — the -v parameter creates verbose output and"}, {"t": "note", "text": "# can be omitted."}], "c12_signals": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestAll"}, {"t": "out", "text": "Process ID: 22100"}, {"t": "out", "text": "Sending syscall.SIGUSR1"}, {"t": "out", "text": "handleSignal() Caught: user defined signal 1"}, {"t": "out", "text": "Execution time: 1.001762208s"}, {"t": "out", "text": "Sending syscall.SIGUSR2"}, {"t": "out", "text": "handleSignal() Caught: user defined signal 2"}, {"t": "out", "text": "Sending syscall.SIGHUP"}, {"t": "out", "text": "Caught: hangup"}, {"t": "out", "text": "--- PASS: TestAll (4.00s)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    4.411s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# running the test multiple times may end with the line:"}, {"t": "note", "text": "#   ok    command-line-arguments    (cached)"}, {"t": "note", "text": "# the word cached means Go reused existing testing results and did"}, {"t": "note", "text": "# not execute the testing functions."}], "c12_cleanup": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestFoo"}, {"t": "out", "text": "--- PASS: TestFoo (0.00s)"}, {"t": "out", "text": "=== RUN   TestBar"}, {"t": "out", "text": "/var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/TestBar1090994662/001"}, {"t": "out", "text": "Cleaning up!"}, {"t": "out", "text": "--- PASS: TestBar (0.00s)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments        0.493s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# running the same tests again (remember to disable caching) fails"}, {"t": "note", "text": "# because the test02 file already exists and cannot be created:"}, {"t": "cmd", "text": "go test -v *.go -count=1"}, {"t": "out", "text": "=== RUN   TestFoo"}, {"t": "out", "text": "    cleanup_test.go:34: os.Mkdir() failed: mkdir /var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/test02: file exists"}, {"t": "out", "text": "--- FAIL: TestFoo (0.00s)"}, {"t": "out", "text": "=== RUN   TestBar"}, {"t": "out", "text": "/var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/TestBar1703429008/001"}, {"t": "out", "text": "Cleaning up!"}, {"t": "out", "text": "--- PASS: TestBar (0.00s)"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "FAIL    command-line-arguments    0.310s"}, {"t": "out", "text": "FAIL"}], "c12_quick": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestWithItself"}, {"t": "out", "text": "--- PASS: TestWithItself (0.86s)"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# as expected, the first test was successful — the second one was"}, {"t": "note", "text": "# wrong on purpose and generates an error. The good thing is that"}, {"t": "note", "text": "# the input that caused the error is presented onscreen:"}, {"t": "out", "text": "=== RUN   TestThree"}, {"t": "out", "text": "    quickT_test.go:28: Error: #1: failed on input quickT.Point2D{X:-8079189616506550499, Y:-6176385978113309642}, quickT.Point2D{X:9017849222923794558, Y:-7161977443830767080}, quickT.Point2D{X:-714979330681957566, Y:-4578147860393889265}"}, {"t": "out", "text": "--- FAIL: TestThree (0.00s)"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "FAIL    command-line-arguments  0.618s"}, {"t": "out", "text": "FAIL"}], "c12_timeout": [{"t": "note", "text": "# the -timeout parameter specifies the maximum allowed time duration"}, {"t": "note", "text": "# for the tests and -count specifies how many times they are going"}, {"t": "note", "text": "# to be executed. With -count 2 the tests exceed the 1s budget:"}, {"t": "cmd", "text": "go test -v *.go -timeout 1s -count 2"}, {"t": "out", "text": "=== RUN   TestWithItself"}, {"t": "out", "text": "--- PASS: TestWithItself (0.87s)"}, {"t": "out", "text": "=== RUN   TestThree"}, {"t": "out", "text": "    quickT_test.go:28: Error: #1: failed on input quickT.Point2D{X:-312047170140227400, Y:-5441930920566042029}, quickT.Point2D{X:7855449254220087092, Y:7437813460700902767}, quickT.Point2D{X:4838605758154930957, Y:-7621852714243790655}"}, {"t": "out", "text": "--- FAIL: TestThree (0.00s)"}, {"t": "out", "text": "=== RUN   TestWithItself"}, {"t": "out", "text": "panic: test timed out after 1s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the actual output is longer than the presented one — the rest has"}, {"t": "note", "text": "# to do with goroutines being terminated before they have finished."}, {"t": "note", "text": "# the key thing: go test timed out the process due to -timeout 1s."}], "c12_fatal": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestMap"}, {"t": "out", "text": "    code_test.go:17: Key port not found!"}, {"t": "out", "text": "--- FAIL: TestMap (0.00s)"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "FAIL    command-line-arguments    0.412s"}, {"t": "out", "text": "FAIL"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# as expected, t.Log() is never executed and the test fails —"}, {"t": "note", "text": "# t.Fatalf() terminated the testing process."}], "c12_table": [{"t": "cmd", "text": "go test -v *.go"}, {"t": "out", "text": "=== RUN   TestAll"}, {"t": "out", "text": "    table_test.go:33: Expected 1.200000, got 1.250000"}, {"t": "out", "text": "--- FAIL: TestAll (0.00s)"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "FAIL    command-line-arguments    0.332s"}, {"t": "out", "text": "FAIL"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# all tests were successful apart from the last one — 5 divided by 4"}, {"t": "note", "text": "# equals 1.25 instead of 1.2, which was an intentional error."}], "c12_coverage": [{"t": "note", "text": "# the code coverage task is done by the -cover flag:"}, {"t": "cmd", "text": "go test -cover *.go"}, {"t": "out", "text": "ok    command-line-arguments    0.420s    coverage: 50.0% of statements"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# 50% code coverage is not a good thing — generate a coverage report:"}, {"t": "cmd", "text": "go test -coverprofile=coverage.out *.go"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat coverage.out"}, {"t": "out", "text": "mode: set"}, {"t": "out", "text": "~/go/src/github.com/mGo4th/ch12/coverage/coverage.go:5.11,6.10 1 1"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:6.10,8.3 1 1"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:8.8,10.3 1 0"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:13.20,14.12 1 1"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:14.12,16.3 1 1"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:16.8,16.19 1 0"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:16.19,18.3 1 0"}, {"t": "out", "text": "~/go/src/github.com/mactsouk/mGo4th/ch12/coverage/coverage.go:18.8,20.3 1 0"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# each line is name.go:line.column,line.column numberOfStatements"}, {"t": "note", "text": "# count — a 0 in the last field means the code is not covered."}, {"t": "note", "text": "# the HTML report: go tool cover -html=coverage.out"}], "c12_vet": [{"t": "cmd", "text": "go vet cannotReach.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./cannotReach.go:9:2: unreachable code"}, {"t": "out", "text": "./cannotReach.go:16:2: unreachable code"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the first message points to the fmt.Println() of S2() and the"}, {"t": "note", "text": "# second one to the second fmt.Println() of S1(). go vet is not"}, {"t": "note", "text": "# particularly sophisticated — see staticcheck for more."}], "c12_testhttp": [{"t": "note", "text": "# the database server must be up and running; httptest does the rest:"}, {"t": "cmd", "text": "go test -v server_test.go main.go handlers.go restdb.go"}, {"t": "out", "text": "=== RUN   TestTimeHandler"}, {"t": "out", "text": "2023-12-14 22:12:30 TimeHandler Serving: /time from"}, {"t": "out", "text": "--- PASS: TestTimeHandler (0.00s)"}, {"t": "out", "text": "=== RUN   TestMethodNotAllowed"}, {"t": "out", "text": "2023-12-14 22:12:30 Serving: /time from  with method DELETE"}, {"t": "out", "text": "--- PASS: TestMethodNotAllowed (0.00s)"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the result is PASS because we were expecting this request to fail"}, {"t": "note", "text": "# as it uses the wrong HTTP method. All lines beginning with the"}, {"t": "note", "text": "# date and time are generated by the REST API server:"}, {"t": "out", "text": "=== RUN   TestLogin"}, {"t": "out", "text": "2023-12-14 22:12:30 LoginHandler Serving: /login from"}, {"t": "out", "text": "2023-12-14 22:12:30 Input user: {0 admin admin 0 0 0}"}, {"t": "out", "text": "2023-12-14 22:12:30 Found user: {1 admin admin 1702577035 1 0}"}, {"t": "out", "text": "2023-12-14 22:12:30 Logging in: {1 admin admin 1702577035 1 0}"}, {"t": "out", "text": "2023-12-14 22:12:30 Updating user: {1 admin admin 1702577825 1 1}"}, {"t": "out", "text": "2023-12-14 22:12:30 Affected: 1"}, {"t": "out", "text": "2023-12-14 22:12:30 User updated: {1 admin admin 1702577728 1 1}"}, {"t": "out", "text": "--- PASS: TestLogin (0.00s)"}, {"t": "out", "text": "=== RUN   TestLogout"}, {"t": "out", "text": "2023-12-14 22:12:30 LogoutHandler Serving: /logout from"}, {"t": "out", "text": "2023-12-14 22:12:30 Found user: {1 admin admin 1702577035 1 1}"}, {"t": "out", "text": "2023-12-14 22:12:30 Logging out: admin"}, {"t": "out", "text": "2023-12-14 22:12:30 Updating user: {1 admin admin 1702577035 1 0}"}, {"t": "out", "text": "2023-12-14 22:12:30 Affected: 1"}, {"t": "out", "text": "2023-12-14 22:12:30 User updated: {1 admin admin 1702577035 1 0}"}, {"t": "out", "text": "--- PASS: TestLogout (0.00s)"}, {"t": "out", "text": "=== RUN   TestAdd"}, {"t": "out", "text": "2023-12-14 22:12:30 AddHandler Serving: /add from"}, {"t": "out", "text": "2023-12-14 22:12:30 [{0 admin admin 0 0 0} {0 test_1702577728 myPass 0 0 0}]"}, {"t": "out", "text": "--- PASS: TestAdd (0.00s)"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the name of the new user is test_1702577728 — it should be"}, {"t": "note", "text": "# different each time the test is executed:"}, {"t": "out", "text": "=== RUN   TestGetUserDataHandler"}, {"t": "out", "text": "2023-12-14 22:12:30 GetUserDataHandler Serving: /username/1 from"}, {"t": "out", "text": "2023-12-14 22:12:30 Found user: {1 admin admin 1702577035 1 0}"}, {"t": "out", "text": "--- PASS: TestGetUserDataHandler (0.00s)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    0.329s"}], "c12_govuln": [{"t": "note", "text": "# installing govulncheck — the binary lands in ~/go/bin:"}, {"t": "cmd", "text": "go install golang.org/x/vuln/cmd/govulncheck@latest"}, {"t": "cmd", "text": "cd ~/go/bin"}, {"t": "cmd", "text": "ls -lh govulncheck"}, {"t": "out", "text": "-rwxr-xr-x@ 1 mtsouk  staff    11M Dec  9 19:41 govulncheck"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# preparing the vulcheck module and running the first scan:"}, {"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package golang.org/x/text/language"}, {"t": "out", "text": "go: downloading golang.org/x/text v0.14.0"}, {"t": "out", "text": "go: found golang.org/x/text/language in golang.org/x/text v0.14.0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat go.mod"}, {"t": "out", "text": "module github.com/mactsouk/mGo4th/ch12/vulcheck"}, {"t": "out", "text": "go 1.21.5"}, {"t": "out", "text": "require golang.org/x/text v0.14.0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "~/go/bin/govulncheck ./..."}, {"t": "out", "text": "Scanning your code and 47 packages across 1 dependent module for known vulnerabilities..."}, {"t": "out", "text": "No vulnerabilities found."}, {"t": "out", "text": "Share feedback at https://go.dev/s/govulncheck-feedback"}], "c12_govuln_vuln": [{"t": "note", "text": "# downgrading to a version with known vulnerabilities on purpose:"}, {"t": "cmd", "text": "go get golang.org/x/text@v0.3.5"}, {"t": "out", "text": "go: downloading golang.org/x/text v0.3.5"}, {"t": "out", "text": "go: downgraded golang.org/x/text v0.14.0 => v0.3.5"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# go.mod now requires golang.org/x/text v0.3.5 — the scan finds 2"}, {"t": "note", "text": "# vulnerabilities (Informational: no call stacks lead to them):"}, {"t": "cmd", "text": "~/go/bin/govulncheck ./..."}, {"t": "out", "text": "Scanning your code and 47 packages across 1 dependent module for known vulnerabilities..."}, {"t": "out", "text": "=== Informational ==="}, {"t": "out", "text": "Found 2 vulnerabilities in packages that you import, but there are no call"}, {"t": "out", "text": "stacks leading to the use of these vulnerabilities. You may not need to"}, {"t": "out", "text": "take any action. See https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"}, {"t": "out", "text": "for details."}, {"t": "out", "text": "Vulnerability #1: GO-2022-1059"}, {"t": "out", "text": "    Denial of service via crafted Accept-Language header in"}, {"t": "out", "text": "    golang.org/x/text/language"}, {"t": "out", "text": "  More info: https://pkg.go.dev/vuln/GO-2022-1059"}, {"t": "out", "text": "  Module: golang.org/x/text"}, {"t": "out", "text": "    Found in: golang.org/x/text@v0.3.5"}, {"t": "out", "text": "    Fixed in: golang.org/x/text@v0.3.8"}, {"t": "out", "text": "Vulnerability #2: GO-2021-0113"}, {"t": "out", "text": "    Out-of-bounds read in golang.org/x/text/language"}, {"t": "out", "text": "  More info: https://pkg.go.dev/vuln/GO-2021-0113"}, {"t": "out", "text": "  Module: golang.org/x/text"}, {"t": "out", "text": "    Found in: golang.org/x/text@v0.3.5"}, {"t": "out", "text": "    Fixed in: golang.org/x/text@v0.3.7"}, {"t": "out", "text": "No vulnerabilities found."}, {"t": "out", "text": "Share feedback at https://go.dev/s/govulncheck-feedback"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the solution: upgrade to the latest version:"}, {"t": "cmd", "text": "go get golang.org/x/text@latest"}, {"t": "out", "text": "go: upgraded golang.org/x/text v0.3.5 => v0.14.0"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the -json flag produces machine-readable output:"}, {"t": "cmd", "text": "~/go/bin/govulncheck -json ./..."}, {"t": "out", "text": "{"}, {"t": "out", "text": "  \"config\": {"}, {"t": "out", "text": "    \"protocol_version\": \"v1.0.0\","}, {"t": "out", "text": "    \"scanner_name\": \"govulncheck\","}, {"t": "out", "text": "    \"scanner_version\": \"v1.0.1\","}, {"t": "out", "text": "    \"db\": \"https://vuln.go.dev\","}, {"t": "out", "text": "    \"db_last_modified\": \"2023-12-11T21:16:41Z\","}, {"t": "out", "text": "    \"go_version\": \"go1.21.5\","}, {"t": "out", "text": "    \"scan_level\": \"symbol\""}, {"t": "out", "text": "  }"}, {"t": "out", "text": "}"}, {"t": "out", "text": "{"}, {"t": "out", "text": "  \"progress\": {"}, {"t": "out", "text": "    \"message\": \"Scanning your code and 47 packages across 1 dependent module for known vulnerabilities...\""}, {"t": "out", "text": "  }"}, {"t": "out", "text": "}"}], "c12_cross": [{"t": "note", "text": "# running crossCompile.go on a macOS machine with Go 1.21.5:"}, {"t": "cmd", "text": "go run crossCompile.go"}, {"t": "out", "text": "You are using darwin on a(n) arm64 machine"}, {"t": "out", "text": "with Go version go1.21.5"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# compiling for Linux on an amd64 machine is as simple as setting"}, {"t": "note", "text": "# GOOS and GOARCH:"}, {"t": "cmd", "text": "env GOOS=linux GOARCH=amd64 go build crossCompile.go"}, {"t": "cmd", "text": "file crossCompile"}, {"t": "out", "text": "crossCompile: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=28hWIc2cet8-kmHxC-W6/Y7DEXRrm3CrFgqVvflBA/KWqCcnUNgUozkElJHidj/Geqp0vSmfLgkLrZ_-7cX, with debug_info, not stripped"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# transferring that file to an Arch Linux machine and running it:"}, {"t": "cmd", "text": "./crossCompile"}, {"t": "out", "text": "You are using linux on a(n) amd64 machine"}, {"t": "out", "text": "with Go version go1.21.5"}], "c12_generate": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# go generate runs the directives of goGenerate.go — echo.sh prints"}, {"t": "note", "text": "# \"Hello world!\", the special variables are translated at execution"}, {"t": "note", "text": "# time, ls -l lists the directory, and hello.py runs last:"}, {"t": "cmd", "text": "go generate"}, {"t": "out", "text": "Hello world!"}, {"t": "out", "text": "GOFILE: goGenerate.go"}, {"t": "out", "text": "GOARCH: arm64"}, {"t": "out", "text": "GOOS: darwin"}, {"t": "out", "text": "GOLINE: 10"}, {"t": "out", "text": "GOPACKAGE: main"}, {"t": "out", "text": "DOLLAR: $"}, {"t": "out", "text": "Hello!"}, {"t": "out", "text": "total 32"}, {"t": "out", "text": "-rwxr-xr-x@ 1 mtsouk  staff   32 Nov 10 22:22 echo.sh"}, {"t": "out", "text": "-rw-r--r--  1 mtsouk  staff   59 Dec 14 20:25 go.mod"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  staff  383 Nov 10 22:22 goGenerate.go"}, {"t": "out", "text": "-rwxr-xr-x@ 1 mtsouk  staff   52 Nov 10 22:22 hello.py"}, {"t": "out", "text": "Hello from Python!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# go generate -n shows the commands that are going to be executed:"}, {"t": "cmd", "text": "go generate -n"}, {"t": "out", "text": "./echo.sh"}, {"t": "out", "text": "echo GOFILE: goGenerate.go"}, {"t": "out", "text": "echo GOARCH: arm64"}, {"t": "out", "text": "echo GOOS: darwin"}, {"t": "out", "text": "echo GOLINE: 10"}, {"t": "out", "text": "echo GOPACKAGE: main"}, {"t": "out", "text": "echo DOLLAR: $"}, {"t": "out", "text": "echo Hello!"}, {"t": "out", "text": "ls -l"}, {"t": "out", "text": "./hello.py"}], "c12_examples": [{"t": "note", "text": "# the example function expects 7 and 7 — the second value is 26,"}, {"t": "note", "text": "# so the test fails:"}, {"t": "cmd", "text": "go test -v exampleFunctions*"}, {"t": "out", "text": "=== RUN   ExampleLengthRange"}, {"t": "out", "text": "--- FAIL: ExampleLengthRange (0.00s)"}, {"t": "out", "text": "got:"}, {"t": "out", "text": "7"}, {"t": "out", "text": "26"}, {"t": "out", "text": "want:"}, {"t": "out", "text": "7"}, {"t": "out", "text": "7"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "FAIL    command-line-arguments  0.410s"}, {"t": "out", "text": "FAIL"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# after making the necessary corrections:"}, {"t": "cmd", "text": "go test -v exampleFunctions*"}, {"t": "out", "text": "=== RUN   ExampleLengthRange"}, {"t": "out", "text": "--- PASS: ExampleLengthRange (0.00s)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok      command-line-arguments  0.572s"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c13_fuzzadd": [{"t": "note", "text": "# running the regular tests — they use only positive integers,"}, {"t": "note", "text": "# so the testing function revealed no issues with AddInt():"}, {"t": "cmd", "text": "go test *.go"}, {"t": "out", "text": "ok    command-line-arguments    0.427s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# running the fuzz test requires the -fuzz parameter followed by"}, {"t": "note", "text": "# the name of the fuzz function:"}, {"t": "cmd", "text": "go test -fuzz=FuzzAddInt *.go"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 10 workers"}, {"t": "out", "text": "fuzz: elapsed: 0s, execs: 6 (410/sec), new interesting: 2 (total: 4)"}, {"t": "out", "text": "--- FAIL: FuzzAddInt (0.02s)"}, {"t": "out", "text": "    --- FAIL: FuzzAddInt (0.00s)"}, {"t": "out", "text": "        code_test.go:40: X: -63, Y: 32, Result 32, want -31"}, {"t": "out", "text": "    Failing input written to testdata/fuzz/FuzzAddInt/b403d5353f8afe03"}, {"t": "out", "text": "    To re-run:"}, {"t": "out", "text": "    go test -run=FuzzAddInt/b403d5353f8afe03"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "exit status 1"}, {"t": "out", "text": "FAIL    command-line-arguments    0.222s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the fuzz test caught the error with AddInt() — negative integers"}, {"t": "note", "text": "# exposed the logical error generated by the for loop. The contents"}, {"t": "note", "text": "# of the failing input file:"}, {"t": "cmd", "text": "cat testdata/fuzz/FuzzAddInt/b403d5353f8afe03"}, {"t": "out", "text": "go test fuzz v1"}, {"t": "out", "text": "int(-63)"}, {"t": "out", "text": "int(32)"}], "c13_reverse": [{"t": "cmd", "text": "go run reverse.go"}, {"t": "out", "text": "0987654321"}, {"t": "out", "text": "0987654321"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# so, at first, the code looks correct and produces the expected"}, {"t": "note", "text": "# output — a naive way of testing the implemented functionality."}], "c13_fuzzr1": [{"t": "note", "text": "# running tests without fuzzing:"}, {"t": "cmd", "text": "go test *.go"}, {"t": "out", "text": "ok    command-line-arguments    0.103s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# it looks like everything is working as expected. But is this the"}, {"t": "note", "text": "# case? Running FuzzR1() with fuzzing:"}, {"t": "cmd", "text": "go test -fuzz=FuzzR1 *.go"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 0/7 completed"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 7/7 completed, now fuzzing with 10 workers"}, {"t": "out", "text": "fuzz: minimizing 30-byte failing input file"}, {"t": "out", "text": "fuzz: elapsed: 0s, minimizing"}, {"t": "out", "text": "--- FAIL: FuzzR1 (0.03s)"}, {"t": "out", "text": "    --- FAIL: FuzzR1 (0.00s)"}, {"t": "out", "text": "        reverse_test.go:55: Reverse: invalid UTF-8 string \"\\x94\\xd4\""}, {"t": "out", "text": "    Failing input written to testdata/fuzz/FuzzR1/a256ceb5e3bf582f"}, {"t": "out", "text": "    To re-run:"}, {"t": "out", "text": "    go test -run=FuzzR1/a256ceb5e3bf582f"}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "exit status 1"}, {"t": "out", "text": "FAIL    command-line-arguments    0.493s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the fuzz test found an issue with the code. (The book's prose"}, {"t": "note", "text": "# mentions testdata/fuzz/FuzzR1/42f418307d5ef745 — a different hash"}, {"t": "note", "text": "# than the one in the output above; reproduced verbatim.) The"}, {"t": "note", "text": "# contents of the failing input file:"}, {"t": "cmd", "text": "cat testdata/fuzz/FuzzR1/a256ceb5e3bf582f"}, {"t": "out", "text": "go test fuzz v1"}, {"t": "out", "text": "string(\"Ԕ\")"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the string stored in the testdata file is not being reversed"}, {"t": "note", "text": "# successfully. Next, running FuzzR2() with fuzzing — it fails"}, {"t": "note", "text": "# because of the data found in the testdata directory:"}, {"t": "cmd", "text": "go test -fuzz=FuzzR2 *.go"}, {"t": "out", "text": "--- FAIL: FuzzR1 (0.00s)"}, {"t": "out", "text": "    --- FAIL: FuzzR1/a256ceb5e3bf582f (0.00s)"}, {"t": "out", "text": "        reverse_test.go:55: Reverse: invalid UTF-8 string \"\\x94\\xd4\""}, {"t": "out", "text": "FAIL"}, {"t": "out", "text": "exit status 1"}, {"t": "out", "text": "FAIL    command-line-arguments    0.253s"}], "c13_correct": [{"t": "note", "text": "# the improved version (correct.go) still works:"}, {"t": "cmd", "text": "go run correct.go"}, {"t": "out", "text": "0987654321"}, {"t": "out", "text": "0987654321"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go test *.go"}, {"t": "out", "text": "ok    command-line-arguments    0.609s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# performing the fuzzing test for R1() — the use of -fuzztime 10s"}, {"t": "note", "text": "# makes sure that the tests are going to stop after they exceed the"}, {"t": "note", "text": "# given time limit or when there is an error:"}, {"t": "cmd", "text": "go test -fuzz=FuzzR1 *.go -fuzztime 10s"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 0/15 completed"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 15/15 completed, now fuzzing with 10 workers"}, {"t": "out", "text": "fuzz: elapsed: 3s, execs: 1129701 (376437/sec), new interesting: 31 (total: 46)"}, {"t": "out", "text": "fuzz: elapsed: 6s, execs: 2527522 (466068/sec), new interesting: 34 (total: 49)"}, {"t": "out", "text": "fuzz: elapsed: 9s, execs: 3808349 (426919/sec), new interesting: 37 (total: 52)"}, {"t": "out", "text": "fuzz: elapsed: 11s, execs: 4208389 (199790/sec), new interesting: 37 (total: 52)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    11.508s"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go test -fuzz=FuzzR2 *.go -fuzztime 10s"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed"}, {"t": "out", "text": "fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed, now fuzzing with 10 workers"}, {"t": "out", "text": "fuzz: elapsed: 3s, execs: 1271973 (423844/sec), new interesting: 38 (total: 41)"}, {"t": "out", "text": "fuzz: elapsed: 6s, execs: 2638924 (455741/sec), new interesting: 39 (total: 42)"}, {"t": "out", "text": "fuzz: elapsed: 9s, execs: 4044955 (468745/sec), new interesting: 39 (total: 42)"}, {"t": "out", "text": "fuzz: elapsed: 10s, execs: 4495553 (413586/sec), new interesting: 39 (total: 42)"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    10.396s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# so, everything works as expected and the bug was corrected!"}], "c13_metrics": [{"t": "cmd", "text": "go run metrics.go"}, {"t": "out", "text": "Number of goroutines: 2"}, {"t": "out", "text": "Number of goroutines: 3"}, {"t": "out", "text": "Number of goroutines: 4"}, {"t": "out", "text": "Before exiting: 1"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# we have created three goroutines and we already have a goroutine"}, {"t": "note", "text": "# for running the main() function — the maximum number of goroutines"}, {"t": "note", "text": "# is indeed four, and after all goroutines have finished the value"}, {"t": "note", "text": "# of the metric is going to be 1."}], "c13_functime": [{"t": "cmd", "text": "go run functionTime.go"}, {"t": "out", "text": "time=2023-12-30T11:33:36.471+02:00 level=INFO msg=Observability time_taken=51243083"}, {"t": "out", "text": "time=2023-12-30T11:33:36.505+02:00 level=INFO msg=Observability time_taken=34088708"}, {"t": "out", "text": "time=2023-12-30T11:33:36.536+02:00 level=INFO msg=Observability time_taken=31203083"}, {"t": "out", "text": "time=2023-12-30T11:33:36.568+02:00 level=INFO msg=Observability time_taken=31224625"}, {"t": "out", "text": "time=2023-12-30T11:33:36.599+02:00 level=INFO msg=Observability time_taken=31206208"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# keep in mind that on a busy system, the time_taken values are not"}, {"t": "note", "text": "# going to be so similar because of the OS scheduler as well as the"}, {"t": "note", "text": "# Go scheduler operations."}], "c13_expvar": [{"t": "note", "text": "# running expvarUse.go is not going to produce any output but it is"}, {"t": "note", "text": "# going to start the HTTP server:"}, {"t": "cmd", "text": "go run expvarUse.go"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# we access the exposed variable and function with curl(1) — the"}, {"t": "note", "text": "# book omits part of the output for brevity:"}, {"t": "cmd", "text": "curl -X GET http://localhost:8080/debug/expvars"}, {"t": "out", "text": "{"}, {"t": "out", "text": "\"cmdline\": [\"/var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/go-build4228023601/b001/exe/expvarUse\"],"}, {"t": "out", "text": "\"customFunction\": \"Hi from Mastering Go!\","}, {"t": "out", "text": "\"intVar\": 1244,"}], "c13_cpuid": [{"t": "note", "text": "# running cpuid.go on a macOS machine with a M1 Max CPU:"}, {"t": "cmd", "text": "go run cpuid.go"}, {"t": "out", "text": "Name: Apple M1 Max"}, {"t": "out", "text": "PhysicalCores: 10"}, {"t": "out", "text": "LogicalCores: 10"}, {"t": "out", "text": "ThreadsPerCore: 1"}, {"t": "out", "text": "Family 458787763 Model: 0 Vendor ID: VendorUnknown"}, {"t": "out", "text": "Features: AESARM,ASIMD,ASIMDDP,ASIMDHP,ASIMDRDM,ATOMICS,CRC32,DCPOP,FCMA,FP,FPHP,GPA,JSCVT,LRCPC,PMULL,SHA1,SHA2,SHA3,SHA512"}, {"t": "out", "text": "Cacheline bytes: 128"}, {"t": "out", "text": "L1 Data Cache: 65536 bytes"}, {"t": "out", "text": "L1 Instruction Cache: 131072 bytes"}, {"t": "out", "text": "L2 Cache: 4194304 bytes"}, {"t": "out", "text": "L3 Cache: -1 bytes"}, {"t": "out", "text": "Frequency 0 hz"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# running cpuid.go on a Linux machine with an Intel i7 processor:"}, {"t": "cmd", "text": "go run cpuid.go"}, {"t": "out", "text": "Name: Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz"}, {"t": "out", "text": "PhysicalCores: 4"}, {"t": "out", "text": "LogicalCores: 8"}, {"t": "out", "text": "ThreadsPerCore: 2"}, {"t": "out", "text": "Family 6 Model: 142 Vendor ID: Intel"}, {"t": "out", "text": "Features: ADX,AESNI,AVX,AVX2,BMI1,BMI2,CLMUL,CMOV,CMPXCHG8,CX16,ERMS,F16C,FLUSH_L1D,FMA3,FXSR,FXSROPT,HTT,IA32_ARCH_CAP,IBPB,LAHF,LZCNT,MD_CLEAR,MMX,MOVBE,MPX,NX,OSXSAVE,POPCNT,RDRAND,RDSEED,RDTSCP,SGX,SPEC_CTRL_SSBD,SSE,SSE2,SSE3,SSE4,SSE42,SSSE3,STIBP,SYSCALL,SYSEE,VMX,X87,XGETBV1,XSAVE,XSAVEC,XSAVEOPT,XSAVES"}, {"t": "out", "text": "Cacheline bytes: 64"}, {"t": "out", "text": "L1 Data Cache: 32768 bytes"}, {"t": "out", "text": "L1 Instruction Cache: 32768 bytes"}, {"t": "out", "text": "L2 Cache: 262144 bytes"}, {"t": "out", "text": "L3 Cache: 8388608 bytes"}, {"t": "out", "text": "Frequency 2300000000 hz"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# by comparing the outputs, cpuid works better on the Linux machine"}, {"t": "note", "text": "# with the Intel CPU as it displays the frequency of the CPU, which"}, {"t": "note", "text": "# is not the case for the MacBook Pro machine."}], "c13_samplepro": [{"t": "note", "text": "# with samplePro.go running, getting the list of metrics that belong"}, {"t": "note", "text": "# to the mtsouk namespace — the output from a counter variable:"}, {"t": "cmd", "text": "curl localhost:1234/metrics --silent | grep mtsouk"}, {"t": "out", "text": "# HELP mtsouk_my_counter This is my counter"}, {"t": "out", "text": "# TYPE mtsouk_my_counter counter"}, {"t": "out", "text": "mtsouk_my_counter 19.948239343027772"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the output from a gauge variable:"}, {"t": "out", "text": "# HELP mtsouk_my_gauge This is my gauge"}, {"t": "out", "text": "# TYPE mtsouk_my_gauge gauge"}, {"t": "out", "text": "mtsouk_my_gauge 29.335329668135287"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the output from a histogram variable — histograms contain buckets,"}, {"t": "note", "text": "# hence the large number of output lines:"}, {"t": "out", "text": "# HELP mtsouk_my_histogram This is my histogram"}, {"t": "out", "text": "# TYPE mtsouk_my_histogram histogram"}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"0.005\"} 0"}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"0.01\"} 0"}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"0.025\"} 0"}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"5\"} 4"}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"10\"} 9"}, {"t": "out", "text": "mtsouk_my_histogram_bucket{le=\"+Inf\"} 9"}, {"t": "out", "text": "mtsouk_my_histogram_sum 44.52262035556937"}, {"t": "out", "text": "mtsouk_my_histogram_count 9"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the last lines of the output are for the summary data type:"}, {"t": "out", "text": "# HELP mtsouk_my_summary This is my summary"}, {"t": "out", "text": "# TYPE mtsouk_my_summary summary"}, {"t": "out", "text": "mtsouk_my_summary_sum 19.407554729772105"}, {"t": "out", "text": "mtsouk_my_summary_count 9"}], "c13_dockerbuild": [{"t": "note", "text": "# building a Docker image using dFilev2:"}, {"t": "cmd", "text": "docker build -f dFilev2 -t go-app122 ."}, {"t": "blank", "text": ""}, {"t": "note", "text": "# if you want to go the docker buildx way, you should execute the"}, {"t": "note", "text": "# following command instead — the results from both docker build and"}, {"t": "note", "text": "# docker buildx are exactly the same:"}, {"t": "cmd", "text": "docker buildx build -f dFilev2 -t go-app122 ."}], "c13_promrun": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "cmd", "text": "go mod download"}, {"t": "cmd", "text": "go run prometheus.go"}, {"t": "out", "text": "2024/01/01 19:18:11 Listening to port :1234"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# prometheus.go generates no output apart from the previous line."}], "c13_promcurl": [{"t": "note", "text": "# you can get a list of the available metrics from prometheus.go"}, {"t": "note", "text": "# using curl(1) in order to make sure that the application works"}, {"t": "note", "text": "# as expected — curl(1) is executed on the same machine as the"}, {"t": "note", "text": "# HTTP server, which listens to TCP port number 1234:"}, {"t": "cmd", "text": "curl localhost:1234/metrics --silent | grep packt"}, {"t": "out", "text": "# HELP packt_n_goroutines Number of goroutines"}, {"t": "out", "text": "# TYPE packt_n_goroutines gauge"}, {"t": "out", "text": "packt_n_goroutines 6"}, {"t": "out", "text": "# HELP packt_n_memory Memory usage"}, {"t": "out", "text": "# TYPE packt_n_memory gauge"}, {"t": "out", "text": "packt_n_memory 4.8799744e+07"}], "c13_dockerprom": [{"t": "note", "text": "# building the desired Docker image, which is going to be named"}, {"t": "note", "text": "# goapp:"}, {"t": "cmd", "text": "docker build -f Dockerfile -t goapp ."}, {"t": "blank", "text": ""}, {"t": "note", "text": "# or, if you prefer docker buildx:"}, {"t": "cmd", "text": "docker buildx build -f Dockerfile -t goapp ."}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the output of docker images verifies the successful creation of"}, {"t": "note", "text": "# the goapp Docker image:"}, {"t": "out", "text": "goapp             latest           6f63d9a27185   2 minutes ago   17.8MB"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c14_benchsimple": [{"t": "note", "text": "# benchmarking the slice-initialization functions in ch14/slices —"}, {"t": "note", "text": "# the book's output was produced on a macOS M1 Max laptop:"}, {"t": "cmd", "text": "go test -bench=. *.go"}, {"t": "out", "text": "goos: darwin"}, {"t": "out", "text": "goarch: arm64"}, {"t": "out", "text": "BenchmarkNew-10             255704         79712 ns/op"}, {"t": "out", "text": "BenchmarkAppend-10           86847        143459 ns/op"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    33.539s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# InitSliceNew() is faster than InitSliceAppend(): append() needs to"}, {"t": "note", "text": "# allocate memory all the time, while make() allocates the required"}, {"t": "note", "text": "# memory once and for all."}], "c14_benchmem": [{"t": "note", "text": "# the initial version, in ch14/alloc/base — the -benchmem flag also"}, {"t": "note", "text": "# displays the memory-allocation columns:"}, {"t": "cmd", "text": "go test -bench=. -benchmem *.go"}, {"t": "out", "text": "goos: darwin"}, {"t": "out", "text": "goarch: arm64"}, {"t": "out", "text": "BenchmarkWrite-10     1148637    1024 ns/op    3200 B/op    50 allocs/op"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok    command-line-arguments    2.256s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# each execution of the benchmarking function requires 50 memory"}, {"t": "note", "text": "# allocations — there is room for improvement."}], "c14_benchimproved": [{"t": "note", "text": "# the improved version, in ch14/alloc/improved:"}, {"t": "cmd", "text": "go test -bench=. -benchmem *.go"}, {"t": "out", "text": "goos: darwin"}, {"t": "out", "text": "goarch: arm64"}, {"t": "out", "text": "BenchmarkWBuf-10            1128193   1056 ns/op   3200 B/op 50 allocs/op"}, {"t": "out", "text": "BenchmarkWBufPointerNoReset-10 4050562   337.1 ns/op  2120 B/op 0 allocs/op"}, {"t": "out", "text": "BenchmarkWBufPointerReset-10   7993546   150.7 ns/op   0 B/op      0 allocs/op"}, {"t": "out", "text": "BenchmarkWBufWriterReset-10    7851434   151.8 ns/op   0 B/op   0 allocs/op"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok      command-line-arguments    7.667s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# passing a pointer to the buffer avoids copying it; resetting the"}, {"t": "note", "text": "# buffer with buffer.Reset() brings the cost down to 0 B/op and"}, {"t": "note", "text": "# 0 allocs/op (the two long lines wrap in the book's layout)."}], "c14_iobench": [{"t": "note", "text": "# the buffered-versus-unbuffered benchmarks in ch14/io:"}, {"t": "cmd", "text": "go test -bench=. -benchmem *.go"}, {"t": "out", "text": "goos: darwin"}, {"t": "out", "text": "goarch: arm64"}, {"t": "out", "text": "BenchmarkBuffer4Create-10     382740   2915 ns/op   384 B/op    5 allocs/op"}, {"t": "out", "text": "BenchmarkBuffer8Create-10     444297   2400 ns/op   384 B/op    5 allocs/op"}, {"t": "out", "text": "BenchmarkBuffer16Create-10    491230   2165 ns/op   384 B/op  5 allocs/op"}, {"t": "out", "text": "BenchmarkRead/10.txt-1-10     146298    8180 ns/op   168 B/op   6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/10.txt-16-10    197534    6024 ns/op   200 B/op   6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/10.txt-96-10    197245    6148 ns/op   440 B/op   6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/1000.txt-1-10   4382        268204 ns/op  168 B/op   6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/1000.txt-16-10  32732    36684 ns/op   200 B/op   6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/1000.txt-96-10  105078   11337 ns/op   440 B/op      6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/5k.txt-1-10     912       1308924 ns/op  168 B/op\t  6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/5k.txt-16-10    7413        159638 ns/op  200 B/op\t  6 allocs/op"}, {"t": "out", "text": "BenchmarkRead/5k.txt-96-10    36471    32841 ns/op   440 B/op      6 allocs/op"}, {"t": "out", "text": "PASS"}, {"t": "out", "text": "ok      command-line-arguments    24.518s"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the previous results are from the table tests with the 9 sub-"}, {"t": "note", "text": "# benchmarks; the -10 suffix is the value of GOMAXPROCS."}], "c14_benchstat": [{"t": "note", "text": "# comparing the two saved benchmark results — only the lines that"}, {"t": "note", "text": "# begin with Benchmark are kept in r1.txt and r2.txt:"}, {"t": "cmd", "text": "~/go/bin/benchstat r1.txt r2.txt"}, {"t": "out", "text": "                   │     r1.txt     │                 r2.txt            │"}, {"t": "out", "text": "                   │     sec/op     │    sec/op     vs base             │"}, {"t": "out", "text": "Buffer4Create-8      10472.0n ± ∞ ¹   830.8n ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Buffer8Create-8       6884.0n ± ∞ ¹   798.9n ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Buffer16Create-8      5010.0n ± ∞ ¹   770.5n ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/10.txt-1-8       14.955µ ± ∞ ¹   3.987µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/10.txt-16-8      12.172µ ± ∞ ¹   2.583µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/10.txt-96-8      11.925µ ± ∞ ¹   2.612µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/1000.txt-1-8      381.3µ ± ∞ ¹   175.8µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/1000.txt-16-8     54.05µ ± ∞ ¹   22.68µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/1000.txt-96-8    19.115µ ± ∞ ¹   6.225µ ± ∞ ¹     ~ (p=1.333 n=1+2) ²"}, {"t": "out", "text": "Read/5k.txt-1-8       1812.5µ ± ∞ ¹   895.7µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/5k.txt-16-8       221.8µ ± ∞ ¹   107.7µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "Read/5k.txt-96-8       51.53µ ± ∞ ¹   21.52µ ± ∞ ¹     ~ (p=0.667 n=1+2) ²"}, {"t": "out", "text": "geomean                36.91µ         9.717µ        -73.68%"}, {"t": "out", "text": "¹ need >= 6 samples for confidence interval at level 0.95"}, {"t": "out", "text": "² need >= 4 samples to detect a difference at alpha level 0.05"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the ~ in the last column means no significant change was detected;"}, {"t": "note", "text": "# the geomean improvement is -73.68%."}], "c14_gcflags": [{"t": "note", "text": "# escape analysis with the -m gc flag:"}, {"t": "cmd", "text": "go run -gcflags '-m' allocate.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./allocate.go:12:6: can inline Value"}, {"t": "out", "text": "./allocate.go:19:17: inlining call to Value"}, {"t": "out", "text": "./allocate.go:20:13: inlining call to fmt.Println"}, {"t": "out", "text": "./allocate.go:25:13: inlining call to fmt.Println"}, {"t": "out", "text": "./allocate.go:20:13: ... argument does not escape"}, {"t": "out", "text": "./allocate.go:20:14: t escapes to heap"}, {"t": "out", "text": "./allocate.go:22:8: &Item{} escapes to heap"}, {"t": "out", "text": "./allocate.go:25:13: ... argument does not escape"}, {"t": "out", "text": "{Keyboard 124}"}, {"t": "out", "text": "&{Mouse 100}"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# 't escapes to heap' means that t is used outside of the function —"}, {"t": "note", "text": "# it does not necessarily mean that the variable moved to the heap."}], "c14_gcflags2": [{"t": "note", "text": "# the verbose form (-m twice) — the book prints the full log:"}, {"t": "cmd", "text": "go run -gcflags '-m -m' allocate.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./allocate.go:12:6: can inline Value with cost 13 as: func(float64) float64 { total := price + price * VAT / 100; return total }"}, {"t": "out", "text": "./allocate.go:17:6: cannot inline main: function too complex: cost 199 exceeds budget 80"}, {"t": "out", "text": "./allocate.go:19:17: inlining call to Value"}, {"t": "out", "text": "./allocate.go:20:13: inlining call to fmt.Println"}, {"t": "out", "text": "./allocate.go:25:13: inlining call to fmt.Println"}, {"t": "out", "text": "./allocate.go:22:8: &Item{} escapes to heap:"}, {"t": "out", "text": "./allocate.go:22:8:   flow: tP = &{storage for &Item{}}:"}, {"t": "out", "text": "./allocate.go:22:8:     from &Item{} (spill) at ./allocate.go:22:8"}, {"t": "out", "text": "./allocate.go:22:8:     from tP := &Item{} (assign) at ./allocate.go:22:5"}, {"t": "out", "text": "./allocate.go:22:8:   flow: {storage for ... argument} = tP:"}, {"t": "out", "text": "./allocate.go:22:8:     from tP (interface-converted) at ./allocate.go:25:14"}, {"t": "out", "text": "./allocate.go:22:8:     from ... argument (slice-literal-element) at ./allocate.go:25:13"}, {"t": "out", "text": "./allocate.go:22:8:   flow: fmt.a = &{storage for ... argument}:"}, {"t": "out", "text": "./allocate.go:22:8:     from ... argument (spill) at ./allocate.go:25:13"}, {"t": "out", "text": "./allocate.go:22:8:     from fmt.a := ... argument (assign-pair) at ./allocate.go:25:13"}, {"t": "out", "text": "./allocate.go:22:8:   flow: {heap} = *fmt.a:"}, {"t": "out", "text": "./allocate.go:22:8:     from fmt.Fprintln(os.Stdout, fmt.a...) (call parameter) at ./allocate.go:25:13"}, {"t": "out", "text": "./allocate.go:20:14: t escapes to heap:"}, {"t": "out", "text": "./allocate.go:20:14:   flow: {storage for ... argument} = &{storage for t}:"}, {"t": "out", "text": "./allocate.go:20:14:     from t (spill) at ./allocate.go:20:14"}, {"t": "out", "text": "./allocate.go:20:14:     from ... argument (slice-literal-element) at ./allocate.go:20:13"}, {"t": "out", "text": "./allocate.go:20:14:   flow: fmt.a = &{storage for ... argument}:"}, {"t": "out", "text": "./allocate.go:20:14:     from ... argument (spill) at ./allocate.go:20:13"}, {"t": "out", "text": "./allocate.go:20:14:     from fmt.a := ... argument (assign-pair) at ./allocate.go:20:13"}, {"t": "out", "text": "./allocate.go:20:14:   flow: {heap} = *fmt.a:"}, {"t": "out", "text": "./allocate.go:20:14:     from fmt.Fprintln(os.Stdout, fmt.a...) (call parameter) at ./allocate.go:20:13"}, {"t": "out", "text": "./allocate.go:20:13: ... argument does not escape"}, {"t": "out", "text": "./allocate.go:20:14: t escapes to heap"}, {"t": "out", "text": "./allocate.go:22:8: &Item{} escapes to heap"}, {"t": "out", "text": "./allocate.go:25:13: ... argument does not escape"}, {"t": "out", "text": "{Keyboard 124}"}, {"t": "out", "text": "&{Mouse 100}"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# although more detailed, this output is too crowded — usually, using"}, {"t": "note", "text": "# -m just once reveals what is happening behind the scenes."}], "c14_slicesleaks": [{"t": "cmd", "text": "go run -gcflags '-m -l' slicesLeaks.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./slicesLeaks.go:9:13: make([]int, 1000000) escapes to heap"}, {"t": "out", "text": "./slicesLeaks.go:12:15: leaking param: s to result ~r0 level=0"}, {"t": "out", "text": "./slicesLeaks.go:21:12: ... argument does not escape"}, {"t": "out", "text": "./slicesLeaks.go:21:16: len(val) escapes to heap"}, {"t": "out", "text": "./slicesLeaks.go:21:23: \" \" escapes to heap"}, {"t": "out", "text": "3 3 3 3 3 3 3 3 3 3 3 3 3 3 3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# 'leaking param' means that the function keeps its parameter alive"}, {"t": "note", "text": "# after it returns — this is where the memory leak takes place."}], "c14_slicesnoleaks": [{"t": "cmd", "text": "go run -gcflags '-m -l' slicesNoLeaks.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./slicesNoLeaks.go:9:13: make([]int, 1000000) escapes to heap"}, {"t": "out", "text": "./slicesLeaks.go:12:15: s does not escape"}, {"t": "out", "text": "./slicesNoLeaks.go:13:19: make([]int, 3) escapes to heap"}, {"t": "out", "text": "./slicesNoLeaks.go:22:12: ... argument does not escape"}, {"t": "out", "text": "./slicesNoLeaks.go:22:16: len(val) escapes to heap"}, {"t": "out", "text": "./slicesNoLeaks.go:22:23: \" \" escapes to heap"}, {"t": "out", "text": "3 3 3 3 3 3 3 3 3 3 3 3 3 3 3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# no message about leaking parameters — the issue is resolved. (The"}, {"t": "note", "text": "# book's output contains a typo: the second line says slicesLeaks.go"}, {"t": "note", "text": "# inside the slicesNoLeaks.go run — reproduced verbatim.)"}], "c14_mapsmem": [{"t": "cmd", "text": "go run -gcflags '-m -l' mapsLeaks.go"}, {"t": "out", "text": "# command-line-arguments"}, {"t": "out", "text": "./mapsLeaks.go:11:12: ... argument does not escape"}, {"t": "out", "text": "./mapsLeaks.go:11:31: m.Alloc / 1024 escapes to heap"}, {"t": "out", "text": "./mapsLeaks.go:16:11: make(map[int][128]byte) does not escape"}, {"t": "out", "text": "111 KB"}, {"t": "out", "text": "927931 KB"}, {"t": "out", "text": "600767 KB"}, {"t": "out", "text": "119 KB"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the empty map still requires 600,767 KB — by design the number of"}, {"t": "note", "text": "# buckets in a map cannot shrink; only m = nil allows the GC to free"}, {"t": "note", "text": "# the memory (119 KB at the end)."}], "c14_uid": [{"t": "note", "text": "# the eBPF tool traces the getuid() calls and counts them per user"}, {"t": "note", "text": "# id — Linux only, and it requires a C compiler and the BPF libraries:"}, {"t": "cmd", "text": "go run uid.go"}, {"t": "out", "text": "Tracing getuid()... Press Ctrl-C to end."}, {"t": "out", "text": "User ID    COUNT"}, {"t": "out", "text": "979        4"}, {"t": "out", "text": "0          3"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
