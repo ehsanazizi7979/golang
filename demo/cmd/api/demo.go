@@ -113,6 +113,10 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// requirePermission("movies:read"/"movies:write"), which chains through
 		// requireActivatedUser() → requireAuthenticatedUser().
 		"/ch17": app.routesV17(),
+		// Chapter 18: same endpoints, but the chain gains the enableCORS() middleware
+		// (early in the chain so even rate-limited responses carry CORS headers), and
+		// the server is started with -cors-trusted-origins for the /ch18 CORS matrix.
+		"/ch18": app.routesV18(),
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -207,6 +211,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch17/demo/authz-flow":
 			app.demoAuthzFlowHandler(w, r)
+			return
+		case "/ch18/demo/reset":
+			app.demoResetV17Handler(w, r)
+			return
+		case "/ch18/demo/cors-flow":
+			app.demoCORSFlowHandler(w, r)
+			return
+		case "/ch18/demo/origins":
+			app.demoOriginsHandler(w, r)
 			return
 		}
 
