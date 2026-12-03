@@ -266,14 +266,36 @@ func (app *application) enableCORS(next http.Handler) http.Handler {
 // total requests received, total responses sent, cumulative processing time in
 // microseconds, and a per-status-code tally (via httpsnoop, which captures the
 // status code, byte count and duration for us).
+// expvarRegisterInt/expvarRegisterMap return the named expvar, registering it only if it does
+// not exist yet. The demo builds several stage chains and each build runs
+// metrics() — registering the same name twice panics, so look up first. (The
+// book only ever builds one chain, where expvar.NewInt would be fine.)
+func expvarRegisterInt(name string) *expvar.Int {
+	if v := expvar.Get(name); v != nil {
+		if i, ok := v.(*expvar.Int); ok {
+			return i
+		}
+	}
+	return expvar.NewInt(name)
+}
+
+func expvarRegisterMap(name string) *expvar.Map {
+	if v := expvar.Get(name); v != nil {
+		if m, ok := v.(*expvar.Map); ok {
+			return m
+		}
+	}
+	return expvar.NewMap(name)
+}
+
 func (app *application) metrics(next http.Handler) http.Handler {
-	// Initialize the new expvar variables when the middleware chain is first built.
-	totalRequestsReceived := expvar.NewInt("total_requests_received")
-	totalResponsesSent := expvar.NewInt("total_responses_sent")
-	totalProcessingTimeMicroseconds := expvar.NewInt("total_processing_time_μs")
-	// Declare a new expvar map to hold the count of responses for each HTTP status
-	// code.
-	totalResponsesSentByStatus := expvar.NewMap("total_responses_sent_by_status")
+	// Initialize (or reuse) the expvar variables when the middleware chain is
+	// built — see expvarRegisterInt/expvarRegisterMap above.
+	totalRequestsReceived := expvarRegisterInt("total_requests_received")
+	totalResponsesSent := expvarRegisterInt("total_responses_sent")
+	totalProcessingTimeMicroseconds := expvarRegisterInt("total_processing_time_μs")
+	// The map holds the count of responses for each HTTP status code.
+	totalResponsesSentByStatus := expvarRegisterMap("total_responses_sent_by_status")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Increment the requests received count, like before.
 		totalRequestsReceived.Add(1)

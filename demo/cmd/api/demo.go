@@ -68,10 +68,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 	// Build the chapter-3, chapter-4 and chapter-5 routers once at startup. (Chapter 5
 	// changes no handlers, so its stage behaves exactly like chapter 4's — but the
 	// prefix is available so the demo can mirror the book's progression.)
-	// Chapter 19's chain must be built exactly once and shared with /ch20: the
-	// metrics() middleware registers its expvar variables at chain-build time,
-	// and registering the same name twice panics.
+	// Chapter 19's chain is shared with /ch20. (It used to be critical that
+	// this happened only once — metrics() registers its expvar variables at
+	// chain-build time and a duplicate registration panics — but metrics() now
+	// reuses existing registrations via expvarRegisterInt/expvarRegisterMap, so each stage may
+	// build its own chain; see /ch21 below.)
 	ch19 := app.routesV19()
+	// Chapter 21's chain: identical routes, but GET /v1/healthcheck answers
+	// with the book's JSON envelope (the form every deployment terminal shows).
+	ch21 := app.routesV21()
 	stages := map[string]http.Handler{
 		"/ch3": app.routesV3(),
 		"/ch4": app.routesV4(),
@@ -129,9 +134,19 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// -version flag, burn-in build values, vendoring and the audit rule —
 		// so the stage reuses the chapter-19 chain (same instance, see above).
 		"/ch20": ch19,
+		// Chapter 21 is the deployment chapter: same routes as ch19, but the
+		// healthcheck responds with the book's JSON system_info envelope.
+		"/ch21": ch21,
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Chapter 21's mini reverse proxy (the in-process Caddyfile): every
+		// /ch21/proxy/<path> request is handled here — before the stage
+		// dispatch — by the respond/reverse_proxy rules in ch21.go.
+		if strings.HasPrefix(r.URL.Path, "/ch21/proxy/") {
+			app.demoCaddyProxyHandler(w, r)
+			return
+		}
 		// Demo-only routes handled before the book's router:
 		switch r.URL.Path {
 		case "/":
@@ -250,6 +265,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch20/demo/audit":
 			app.demoAuditHandler(w, r)
+			return
+		case "/ch21/demo/caddyfile":
+			app.demoCaddyfileHandler(w, r)
+			return
+		case "/ch21/demo/proxy-flow":
+			app.demoProxyFlowHandler(w, r)
+			return
+		case "/ch21/demo/headers":
+			app.demoHeadersHandler(w, r)
 			return
 		}
 
