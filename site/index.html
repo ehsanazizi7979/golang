@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–10 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–11 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–10 · pp. 1–466</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–11 · pp. 1–518</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -448,18 +448,38 @@ footer{
   <a class="sub" href="#ch10-mqread">Reading from RabbitMQ</a>
   <a class="sub" href="#ch10-mqremove">Removing a module</a>
   <a href="#ch10-summary">10 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 11 · Working with REST APIs</div>
+  <a href="#ch11-overview">Chapter at a glance</a>
+  <a href="#ch11-intro">1 · An introduction to REST</a>
+  <a href="#ch11-dev">2 · Developing RESTful servers and clients</a>
+  <a class="sub" href="#ch11-rserver">A RESTful server</a>
+  <a class="sub" href="#ch11-rclient">A RESTful client</a>
+  <a href="#ch11-functional">3 · Creating a functional RESTful server</a>
+  <a class="sub" href="#ch11-api">The REST API</a>
+  <a class="sub" href="#ch11-mux">Using gorilla/mux</a>
+  <a class="sub" href="#ch11-subrouters">The use of subrouters</a>
+  <a class="sub" href="#ch11-gin">The Gin HTTP framework</a>
+  <a class="sub" href="#ch11-db">Working with the database</a>
+  <a class="sub" href="#ch11-impl">Implementing the RESTful server</a>
+  <a class="sub" href="#ch11-test">Testing the RESTful server</a>
+  <a href="#ch11-client">4 · Creating a RESTful client</a>
+  <a class="sub" href="#ch11-clientstruct">Client structure</a>
+  <a class="sub" href="#ch11-clientcmds">Client commands</a>
+  <a class="sub" href="#ch11-clientuse">Using the RESTful client</a>
+  <a class="sub" href="#ch11-versions">Multiple REST API versions</a>
+  <a href="#ch11-summary">5 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–10 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)<br>Ch. 10: Working with TCP/IP and WebSocket (pp. 427–466)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–11 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)<br>Ch. 10: Working with TCP/IP and WebSocket (pp. 427–466)<br>Ch. 11: Working with REST APIs (pp. 467–518)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">195 code listings</span>
+      <span class="badge">205 code listings</span>
       <span class="badge">12 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -13527,6 +13547,1167 @@ for that.</p>
   <li>Learn more about AMQP — <a href="https://www.amqp.org/">amqp.org</a></li>
 </ul>
 
+</section>
+
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch11-top">
+  <div class="kicker">Chapter 11</div>
+  <h2>Working with REST APIs</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 467–518</p>
+  <div class="meta">
+    <span class="badge">REST · JSON over HTTP</span>
+    <span class="badge">gorilla/mux · Gin</span>
+    <span class="badge">SQLite · cobra client</span>
+    <span class="badge plain">10 code listings</span>
+  </div>
+</div>
+
+<!-- ================= 11.0 OVERVIEW ================= -->
+<section id="ch11-overview">
+<h2><span class="num">11.0</span>Chapter at a glance</h2>
+<p class="lead">REST — <strong>REpresentational State Transfer</strong> — is primarily an
+architecture for designing web services that offers a standardized efficient way for clients to
+access data and use the provided server functionality. RESTful services usually use the JSON
+format to exchange information, which is well supported by Go. REST is not tied to any operating
+system or system architecture and is not a protocol; to implement a RESTful service we need a
+protocol such as HTTP or HTTPS, because REST is an API convention built on the HTTP(S)
+protocol. The epicenter of RESTful server development is the definition of the appropriate Go
+structures and the execution of the necessary marshaling and unmarshaling operations.</p>
+<ul>
+  <li><strong>The chapter covers:</strong> an introduction to REST · developing RESTful servers
+      and clients · creating a functional RESTful server · creating a RESTful client.</li>
+  <li><strong>This chapter has no figures</strong> — all the material is code and terminal
+      sessions.</li>
+</ul>
+</section>
+
+<!-- ================= 11.1 AN INTRODUCTION TO REST ================= -->
+<section id="ch11-intro">
+<h2><span class="num">11.1</span>An introduction to REST</h2>
+<p class="lead">Most modern web applications work by exposing their APIs and allowing clients
+to use these APIs to interact and communicate with them. Although REST is not tied to HTTP,
+most web services use HTTP as their underlying protocol; although REST can work with any data
+format, usually REST means <strong>JSON over HTTP</strong>. Due to the way a RESTful service
+works, it should have an architecture that follows these principles:</p>
+<ul>
+  <li>Client-server design</li>
+  <li>Stateless implementation (each interaction does not depend on previous ones)</li>
+  <li>Cacheable</li>
+  <li>Uniform interface</li>
+  <li>Layered system</li>
+</ul>
+<p>According to the HTTP protocol we can perform the following operations on an HTTP server:
+<strong>POST</strong> (creating new resources), <strong>GET</strong> (reading existing
+resources), <strong>PUT</strong> (updating existing resources — a PUT request should contain
+the full and updated version of an existing resource), <strong>DELETE</strong> (deleting
+existing resources), and <strong>PATCH</strong> (updating existing resources, containing only
+the modifications). Everything you do, especially when it is out of the ordinary, must be well
+documented. As a reference, the HTTP methods supported by Go are defined as constants in the
+net/http package:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 net/http — the HTTP method constants</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;468–469</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">const (
+    MethodGet     = &quot;GET&quot;
+    MethodHead    = &quot;HEAD&quot;
+    MethodPost    = &quot;POST&quot;
+    MethodPut     = &quot;PUT&quot;
+    MethodPatch   = &quot;PATCH&quot; // RFC 5789
+    MethodDelete  = &quot;DELETE&quot;
+    MethodConnect = &quot;CONNECT&quot;
+    MethodOptions = &quot;OPTIONS&quot;
+    MethodTrace   = &quot;TRACE&quot;
+)</code></pre>
+  
+</div>
+<p>There also exist conventions regarding the returned HTTP status code of each client
+request:</p>
+<ul>
+  <li><strong>200</strong> — everything went well and the specified action was executed
+      successfully.</li>
+  <li><strong>201</strong> — the wanted resource was created.</li>
+  <li><strong>202</strong> — the request was accepted and is currently being processed; used
+      when an action takes too much time to complete.</li>
+  <li><strong>301</strong> — the requested resource has been moved permanently (the new URI
+      should be part of the response); rarely used in RESTful services because API versioning
+      is used instead.</li>
+  <li><strong>400</strong> — bad request; change your initial request before sending it
+      again.</li>
+  <li><strong>401</strong> — the client tried to access a protected request without
+      authorization.</li>
+  <li><strong>403</strong> — the client does not have the required permissions even though it
+      is properly authorized (in UNIX terminology: the current user lacks the required
+      privileges).</li>
+  <li><strong>404</strong> — the resource was not found.</li>
+  <li><strong>405</strong> — the client used a method that is not allowed by the type of
+      resource.</li>
+  <li><strong>500</strong> — internal server error; probably a server failure.</li>
+</ul>
+<p class="note">The author's personal story: most of the Go code of a RESTful client he wrote
+was not about interacting with the server but about taking care of the data, transforming it to
+the desired format, and storing it in a database — expect that most of the code you write is
+about confronting the logic of the service, which is true for all services in general. To learn
+more about HTTP, visit RFC 7231 at datatracker.ietf.org/doc/html/rfc7231.</p>
+</section>
+
+<!-- ================= 11.2 DEVELOPING RESTFUL SERVERS AND CLIENTS ================= -->
+<section id="ch11-dev">
+<h2><span class="num">11.2</span>Developing RESTful servers and clients</h2>
+<p class="lead">This section develops a RESTful server and a client for it using the
+functionality of the Go standard library, to understand how things really work behind the
+scenes. The endpoints of the server:</p>
+<ul>
+  <li><code class="inl">/add</code> — adding new entries to the server.</li>
+  <li><code class="inl">/delete</code> — deleting an existing entry.</li>
+  <li><code class="inl">/get</code> — getting information about an entry that already
+      exists.</li>
+  <li><code class="inl">/time</code> — returns the current date and time; used mainly for
+      testing.</li>
+  <li><code class="inl">/</code> — serves any request that does not match another
+      endpoint.</li>
+</ul>
+<p>An alternative and more professional way of defining the endpoints — left as an exercise —
+would be <code class="inl">/users/</code> with GET (list all users),
+<code class="inl">/users/:id</code> with GET (information about the user with the given ID),
+<code class="inl">/users/:id</code> with DELETE, <code class="inl">/users/</code> with POST
+(create a new user), and <code class="inl">/users/:id</code> with PATCH or PUT (update the
+user).</p>
+<h3 id="ch11-rserver">A RESTful server</h3>
+<p>The purpose of the implementation is to understand how things work behind the scenes. Each
+handler reads user input and decides whether the given input and HTTP method are the desired
+ones before processing any data; the server should send appropriate error messages and HTTP
+codes back to the client so that everyone knows what really happened. The
+<code class="inl">http.Error()</code> function sends a reply that includes the specified error
+message (plain text) and the desired HTTP code — it must be called <em>last</em>, because no
+more writes to <code class="inl">w</code> should follow it. The global
+<code class="inl">user</code> variable and the <code class="inl">DATA</code> map are shared by
+the entire program, so the code is not concurrently safe — fine for a proof of concept; data
+persistence is not implemented, so each restart initializes the map from scratch.</p>
+
+<div class="card" data-session="c11_curlserver">
+  <div class="card-head">
+    <span class="fname">📄 rServer.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;471–477</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">When working with a RESTful server, add -H 'Content-Type: application/json' to curl(1); the -d option passes data to a server (equivalent to --data) and -v generates verbose output. curl(1) can send and receive JSON data.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;log&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;time&quot;
+)
+
+type User struct {
+    Username string `json:&quot;user&quot;`
+    Password string `json:&quot;password&quot;`
+}
+
+var user User
+var PORT = &quot;:1234&quot;
+var DATA = make(map[string]string)
+
+func defaultHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    w.WriteHeader(http.StatusNotFound)
+    body := &quot;Thanks for visiting!\n&quot;
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}
+
+func timeHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    t := time.Now().Format(time.RFC1123)
+    body := &quot;The current time is: &quot; + t + &quot;\n&quot;
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}
+
+func addHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host, r.Method)
+    if r.Method != http.MethodPost {
+        fmt.Fprintf(w, &quot;%s\n&quot;, &quot;Method not allowed!&quot;)
+        http.Error(w, &quot;Error:&quot;, http.StatusMethodNotAllowed)
+        return
+    }
+    d, err := io.ReadAll(r.Body)
+    if err != nil {
+        http.Error(w, &quot;Error:&quot;, http.StatusBadRequest)
+        return
+    }
+    err = json.Unmarshal(d, &amp;user)
+    if err != nil {
+        log.Println(err)
+        http.Error(w, &quot;Error:&quot;, http.StatusBadRequest)
+        return
+    }
+    if user.Username == &quot;&quot; {
+        http.Error(w, &quot;Error:&quot;, http.StatusBadRequest)
+        return
+    }
+    DATA[user.Username] = user.Password
+    log.Println(DATA)
+    w.WriteHeader(http.StatusCreated)
+}
+
+func getHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host, r.Method)
+    if r.Method != http.MethodGet {
+        http.Error(w, &quot;Error:&quot;, http.StatusMethodNotAllowed)
+        fmt.Fprintf(w, &quot;%s\n&quot;, &quot;Method not allowed!&quot;)
+        return
+    }
+    d, err := io.ReadAll(r.Body)
+    if err != nil {
+        http.Error(w, &quot;ReadAll - Error&quot;, http.StatusBadRequest)
+        return
+    }
+    err = json.Unmarshal(d, &amp;user)
+    if err != nil {
+        log.Println(err)
+        http.Error(w, &quot;Unmarshal - Error&quot;, http.StatusBadRequest)
+        return
+    }
+    fmt.Println(user)
+    _, ok := DATA[user.Username]
+    if ok &amp;&amp; user.Username != &quot;&quot; {
+        log.Println(&quot;Found!&quot;)
+        w.WriteHeader(http.StatusOK)
+        fmt.Fprintf(w, &quot;%s\n&quot;, d)
+    } else {
+        log.Println(&quot;Not found!&quot;)
+        w.WriteHeader(http.StatusNotFound)
+        http.Error(w, &quot;Map - Resource not found!&quot;, http.StatusNotFound)
+    }
+    return
+}
+
+func deleteHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host, r.Method)
+    if r.Method != http.MethodDelete {
+        fmt.Fprintf(w, &quot;%s\n&quot;, &quot;Method not allowed!&quot;)
+        http.Error(w, &quot;Error:&quot;, http.StatusMethodNotAllowed)
+        return
+    }
+    d, err := io.ReadAll(r.Body)
+    if err != nil {
+        http.Error(w, &quot;ReadAll - Error&quot;, http.StatusBadRequest)
+        return
+    }
+    err = json.Unmarshal(d, &amp;user)
+    if err != nil {
+        log.Println(err)
+        http.Error(w, &quot;Unmarshal - Error&quot;, http.StatusBadRequest)
+        return
+    }
+    log.Println(user)
+    _, ok := DATA[user.Username]
+    if ok &amp;&amp; user.Username != &quot;&quot; {
+        if user.Password == DATA[user.Username] {
+            delete(DATA, user.Username)
+            w.WriteHeader(http.StatusOK)
+            fmt.Fprintf(w, &quot;%s\n&quot;, d)
+            log.Println(DATA)
+        }
+    } else {
+        log.Println(&quot;User&quot;, user.Username, &quot;Not found!&quot;)
+        w.WriteHeader(http.StatusNotFound)
+        http.Error(w, &quot;Resource not found!&quot;, http.StatusNotFound)
+    }
+    return
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) != 1 {
+        PORT = &quot;:&quot; + arguments[1]
+    }
+    mux := http.NewServeMux()
+    s := &amp;http.Server{
+        Addr:         PORT,
+        Handler:      mux,
+        IdleTimeout:  10 * time.Second,
+        ReadTimeout:  time.Second,
+        WriteTimeout: time.Second,
+    }
+    mux.Handle(&quot;/time&quot;, http.HandlerFunc(timeHandler))
+    mux.Handle(&quot;/add&quot;, http.HandlerFunc(addHandler))
+    mux.Handle(&quot;/get&quot;, http.HandlerFunc(getHandler))
+    mux.Handle(&quot;/delete&quot;, http.HandlerFunc(deleteHandler))
+    mux.Handle(&quot;/&quot;, http.HandlerFunc(defaultHandler))
+    fmt.Println(&quot;Ready to serve at&quot;, PORT)
+    err := s.ListenAndServe()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch11-rclient">A RESTful client</h3>
+<p>This client acts as a testing program that tries the capabilities of the RESTful server —
+proper clients with the cobra library come later in the chapter. Each endpoint function
+marshals a User record into JSON, builds the request with the desired HTTP method, sets the
+Content-Type header, and sends it with a 15-second-timeout client; the returned
+<code class="inl">resp.StatusCode</code> specifies the response HTTP code.</p>
+
+<div class="card" data-session="c11_rcclient">
+  <div class="card-head">
+    <span class="fname">📄 rClient.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;480–488</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Reproduced verbatim, including the book's quirks: the capitalized HTTPcode in main(), the bare MethodPost in slashEndpoint(), and the odd indentation of the nil-check in addEndpoint(). rClient.go can interact with every RESTful server that supports the same endpoints, without knowing the implementation details.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bytes&quot;
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;time&quot;
+)
+
+type User struct {
+    Username string `json:&quot;user&quot;`
+    Password string `json:&quot;password&quot;`
+}
+
+var u1 = User{&quot;admin&quot;, &quot;admin&quot;}
+var u2 = User{&quot;tsoukalos&quot;, &quot;pass&quot;}
+var u3 = User{&quot;&quot;, &quot;pass&quot;}
+
+const addEndPoint = &quot;/add&quot;
+const getEndPoint = &quot;/get&quot;
+const deleteEndPoint = &quot;/delete&quot;
+const timeEndPoint = &quot;/time&quot;
+
+func deleteEndpoint(server string, user User) int {
+    userMarshall, err := json.Marshal(user)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusInternalServerError
+    }
+    u := bytes.NewReader(userMarshall)
+    req, err := http.NewRequest(http.MethodDelete, server+deleteEndPoint, u)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusBadRequest
+    }
+    req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    resp, err := c.Do(req)
+    if err != nil {
+        fmt.Println(&quot;Error:&quot;, err)
+    }
+    defer resp.Body.Close()
+    if resp == nil {
+        return http.StatusBadRequest
+    }
+    data, err := io.ReadAll(resp.Body)
+    fmt.Print(&quot;/delete returned: &quot;, string(data))
+    if err != nil {
+        fmt.Println(&quot;Error:&quot;, err)
+    }
+    return resp.StatusCode
+}
+
+func getEndpoint(server string, user User) int {
+    userMarshall, err := json.Marshal(user)
+    if err != nil {
+        fmt.Println(&quot;Error in unmarshalling: &quot;, err)
+        return http.StatusBadRequest
+    }
+    u := bytes.NewReader(userMarshall)
+    req, err := http.NewRequest(http.MethodGet, server+getEndPoint, u)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusBadRequest
+    }
+    req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    resp, err := c.Do(req)
+    if err != nil {
+        fmt.Println(&quot;Error:&quot;, err)
+    }
+    defer resp.Body.Close()
+    if resp == nil {
+        return resp.StatusCode
+    }
+    data, err := io.ReadAll(resp.Body)
+    fmt.Print(&quot;/get returned: &quot;, string(data))
+    if err != nil {
+        fmt.Println(&quot;Error:&quot;, err)
+    }
+    return resp.StatusCode
+}
+
+func addEndpoint(server string, user User) int {
+    userMarshall, err := json.Marshal(user)
+    if err != nil {
+        fmt.Println(&quot;Error in unmarshalling: &quot;, err)
+        return http.StatusBadRequest
+    }
+    u := bytes.NewReader(userMarshall)
+    req, err := http.NewRequest(&quot;POST&quot;, server+addEndPoint, u)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusBadRequest
+    }
+    req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    resp, err := c.Do(req)
+     if resp == nil || (resp.StatusCode == http.StatusNotFound) {
+        return resp.StatusCode
+    }
+    defer resp.Body.Close()
+    return resp.StatusCode
+}
+
+func timeEndpoint(server string) (int, string) {
+    req, err := http.NewRequest(http.MethodPost, server+timeEndPoint, nil)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusBadRequest, &quot;&quot;
+    }
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    resp, err := c.Do(req)
+    if resp == nil || (resp.StatusCode == http.StatusNotFound) {
+        return resp.StatusCode, &quot;&quot;
+    }
+    defer resp.Body.Close()
+    data, _ := io.ReadAll(resp.Body)
+    return resp.StatusCode, string(data)
+}
+
+func slashEndpoint(server, URL string) (int, string) {
+    req, err := http.NewRequest(MethodPost, server+URL, nil)
+    if err != nil {
+        fmt.Println(&quot;Error in req: &quot;, err)
+        return http.StatusBadRequest, &quot;&quot;
+    }
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    resp, err := c.Do(req)
+    if resp == nil {
+        return resp.StatusCode, &quot;&quot;
+    }
+    defer resp.Body.Close()
+    data, _ := io.ReadAll(resp.Body)
+    return resp.StatusCode, string(data)
+}
+
+func main() {
+    if len(os.Args) != 2 {
+        fmt.Println(&quot;Wrong number of arguments!&quot;)
+        fmt.Println(&quot;Need: Server URL&quot;)
+        return
+    }
+    server := os.Args[1]
+    fmt.Println(&quot;/add&quot;)
+    httpCode := addEndpoint(server, u1)
+    if HTTPcode != http.StatusOK {
+        fmt.Println(&quot;u1 Return code:&quot;, httpCode)
+    } else {
+        fmt.Println(&quot;u1 Data added:&quot;, u1, httpCode)
+    }
+    httpCode = addEndpoint(server, u2)
+    if httpCode != http.StatusOK {
+        fmt.Println(&quot;u2 Return code:&quot;, httpCode)
+    } else {
+        fmt.Println(&quot;u2 Data added:&quot;, u2, httpCode)
+    }
+    httpCode = addEndpoint(server, u3)
+    if httpCode != http.StatusOK {
+        fmt.Println(&quot;u3 Return code:&quot;, httpCode)
+    } else {
+        fmt.Println(&quot;u3 Data added:&quot;, u3, httpCode)
+    }
+    fmt.Println(&quot;/get&quot;)
+    httpCode = getEndpoint(server, u1)
+    fmt.Println(&quot;/get u1 return code:&quot;, httpCode)
+    httpCode = getEndpoint(server, u2)
+    fmt.Println(&quot;/get u2 return code:&quot;, httpCode)
+    httpCode = getEndpoint(server, u3)
+    fmt.Println(&quot;/get u3 return code:&quot;, httpCode)
+    fmt.Println(&quot;/delete&quot;)
+    httpCode = deleteEndpoint(server, u1)
+    fmt.Println(&quot;/delete u1 return code:&quot;, httpCode)
+    httpCode = deleteEndpoint(server, u1)
+    fmt.Println(&quot;/delete u1 return code:&quot;, httpCode)
+    httpCode = deleteEndpoint(server, u2)
+    fmt.Println(&quot;/delete u2 return code:&quot;, httpCode)
+    httpCode = deleteEndpoint(server, u3)
+    fmt.Println(&quot;/delete u3 return code:&quot;, httpCode)
+    fmt.Println(&quot;/time&quot;)
+    httpCode, myTime := timeEndpoint(server)
+    fmt.Print(&quot;/time returned: &quot;, httpCode, &quot; &quot;, myTime)
+    time.Sleep(time.Second)
+    httpCode, myTime = timeEndpoint(server)
+    fmt.Print(&quot;/time returned: &quot;, httpCode, &quot; &quot;, myTime)
+    fmt.Println(&quot;/&quot;)
+    URL := &quot;/&quot;
+    httpCode, response := slashEndpoint(server, URL)
+    fmt.Print(&quot;/ returned: &quot;, httpCode, &quot; with response: &quot;, response)
+    fmt.Println(&quot;/what&quot;)
+    URL = &quot;/what&quot;
+    httpCode, response = slashEndpoint(server, URL)
+    fmt.Print(URL, &quot; returned: &quot;, httpCode, &quot; with response: &quot;, response)
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 11.3 CREATING A FUNCTIONAL RESTFUL SERVER ================= -->
+<section id="ch11-functional">
+<h2><span class="num">11.3</span>Creating a functional RESTful server</h2>
+<p class="lead">The biggest difference from the statistics application of Chapter 9 is that
+this RESTful service uses <strong>JSON messages</strong> for interacting with its clients. The
+server implements a <strong>login/authentication system</strong> that keeps track of the users
+who are logged in and their permissions; it comes with a default administrator user named admin
+(default password also admin — change it), and stores its data in an <strong>SQLite3
+database</strong>, so the list of existing users survives restarts. If you are thinking of
+using net/http for the implementation, do not do so without first thinking about the
+requirements of your server — this implementation uses <code class="inl">gorilla/mux</code>, a
+much better choice because it supports subrouters; net/http is still powerful and useful for
+many REST requirements.</p>
+<h3 id="ch11-api">The REST API</h3>
+<p>The API of an application helps you implement the functionality that you have in mind — but
+that is a job for the client, not the server. The job of the server is to facilitate the job of
+its clients as much as possible through a properly defined and implemented REST API. Always
+begin with a prototype. The supported endpoints, HTTP methods, and parameters:</p>
+<ul>
+  <li><code class="inl">/</code> — catches and serves everything that is not a match; works
+      with all HTTP methods.</li>
+  <li><code class="inl">/getall</code> — the full contents of the database (multiple JSON
+      records); requires administrative privileges; GET.</li>
+  <li><code class="inl">/getid/username</code> — the ID of a user identified by their
+      username; administrative privileges; GET.</li>
+  <li><code class="inl">/username/ID</code> — DELETE deletes the user, GET returns the user
+      information; administrative privileges.</li>
+  <li><code class="inl">/logged</code> — a list of all logged-in users; GET.</li>
+  <li><code class="inl">/update</code> — updates username, password, or admin status (the ID
+      stays the same; search by username); PUT only.</li>
+  <li><code class="inl">/login</code> and <code class="inl">/logout</code> — logging a user in
+      or out given username and password; POST.</li>
+  <li><code class="inl">/add</code> — adding a new user to the database; POST; issued by a user
+      with administrative privileges.</li>
+  <li><code class="inl">/time</code> — for testing; the only endpoint that does not work with
+      JSON data, does not require a valid account, and works with all HTTP methods.</li>
+</ul>
+<h3 id="ch11-mux">Using gorilla/mux</h3>
+<p><strong>gorilla/mux</strong> is a popular and powerful alternative to the default Go router
+that matches incoming requests to their respective handler. The main difference from
+<code class="inl">http.ServeMux</code> is that <code class="inl">mux.Router</code> supports
+<strong>multiple conditions</strong> when matching a route with a handler function — you can
+write less code to handle options such as the HTTP method used. Matching examples (not supported
+by the default Go router): <code class="inl">r.HandleFunc("/url",
+UrlHandlerFunction)</code> calls the function each time /url is visited;
+<code class="inl">r.HandleFunc("/url", UrlHandlerFunction).Methods(http.MethodPut)</code>
+matches a specific HTTP method; <code class="inl">mux.NotFoundHandler =
+http.HandlerFunc(handlers.DefaultHandler)</code> is the right way to match anything that is not
+a match; <code class="inl">mux.MethodNotAllowedHandler = notAllowed</code> handles disallowed
+methods on existing routes; and <code class="inl">/users/{id:[0-9]+}</code> defines a variable
+in a path with a name and a pattern — Gorilla does the matching for you (without a regular
+expression the match is anything from the beginning slash to the next slash).</p>
+<h3 id="ch11-subrouters">The use of subrouters</h3>
+<p>A <strong>subrouter</strong> is a nested route that will only be examined for potential
+matches if the parent route matches the parameters of the subrouter. The parent route can
+contain conditions common among all paths defined under a subrouter — hosts, path prefixes, and
+HTTP request methods. As a result, the subrouters are divided based on the common request method
+of the endpoints that follow: this optimizes the request matchings and makes the structure of
+the code easier to understand. The DELETE subrouter is as simple as:</p>
+<p><code class="inl">deleteMux := mux.Methods(http.MethodDelete).Subrouter()</code> followed by
+<code class="inl">deleteMux.HandleFunc("/username/{id:[0-9]+}",
+handlers.DeleteHandler)</code>.</p>
+<h3 id="ch11-gin">The Gin HTTP framework</h3>
+<p><strong>Gin</strong> is an open source web framework written in Go that can help you write
+powerful HTTP services; it uses httprouter as its HTTP router because httprouter is optimized
+for high performance and small memory usage. The biggest difference between Gin and
+gorilla/mux: gorilla/mux is just an HTTP router and nothing more, whereas Gin can do what
+gorilla/mux can <em>plus</em> JSON marshaling and unmarshaling, validation, customized response
+writing, and so on — Gin is a higher-level framework with more capabilities. Which one should
+you choose? It is not bad to try both starting with gorilla/mux; if gorilla/mux cannot do your
+job, you definitely need Gin. If performance is critical, if you want middleware support, or if
+you want minimalistic and fast routing, use Gin.</p>
+<h3 id="ch11-db">Working with the database</h3>
+<p>The RESTful server itself knows nothing about the SQLite database — all related functionality
+is kept in <code class="inl">./server/restdb.go</code>, so if you change the database, the
+handler functions do not have to know about it. The database name, the table, and the admin user
+are created with the create_db.sql file:</p>
+
+<div class="card" data-session="c11_sqlite">
+  <div class="card-head">
+    <span class="fname">📄 create_db.sql</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;494</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Run it inside sqlite3 with the .read create_db.sql command, then verify with .schema and select * from users.</div>
+  <pre class="code"><code data-lang="sh">DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+    UserID INTEGER PRIMARY KEY,
+    username TEXT NOT NULL,
+    password TEXT NOT NULL,
+    lastlogin INTEGER,
+    admin INTEGER,
+    active INTEGER
+);
+INSERT INTO users (username, password, lastlogin, admin, active) VALUES (&#x27;admin&#x27;, &#x27;admin&#x27;, 1620922454, 1, 1);</code></pre>
+  <div class="term"></div>
+</div>
+<p>The most important database functions follow.
+<code class="inl">OpenConnection()</code> returns an <code class="inl">*sql.DB</code> open
+connection (Filename is a global variable); <code class="inl">DeleteUser()</code> checks with
+<code class="inl">FindUserID()</code> that the user exists, then uses
+<code class="inl">Prepare()</code>/<code class="inl">Exec()</code> with the $1 parameter
+denotation; <code class="inl">ListAllUsers()</code> runs a parameter-free
+<code class="inl">Query()</code> and scans each record into a User structure; and
+<code class="inl">IsUserValid()</code> requires not only that the user exists, but that the given
+password matches the stored one:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 server/restdb.go — the most important functions</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;495–498</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined excerpt of the four functions presented by the book; the rest of restdb.go is similar. If there exist multiple users with the same username, the FIRST ONE is returned.</div>
+  <pre class="code"><code data-lang="go">func OpenConnection() *sql.DB {
+    db, err := sql.Open(&quot;sqlite3&quot;, Filename)
+    if err != nil {
+        fmt.Println(&quot;Error connecting:&quot;, err)
+        return nil
+    }
+    return db
+}
+
+func DeleteUser(ID int) bool {
+    db := OpenConnection()
+    if db == nil {
+        log.Println(&quot;Cannot connect to SQLite3!&quot;)
+        return false
+    }
+    defer db.Close()
+    t := FindUserID(ID)
+    if t.ID == 0 {
+        log.Println(&quot;User&quot;, ID, &quot;does not exist.&quot;)
+        return false
+    }
+    stmt, err := db.Prepare(&quot;DELETE FROM users WHERE UserID = $1&quot;)
+    if err != nil {
+        log.Println(&quot;DeleteUser:&quot;, err)
+        return false
+    }
+    _, err = stmt.Exec(ID)
+    if err != nil {
+        log.Println(&quot;DeleteUser:&quot;, err)
+        return false
+    }
+    return true
+}
+
+func ListAllUsers() []User {
+    db := OpenConnection()
+    if db == nil {
+        fmt.Println(&quot;Cannot connect to SQLite3!&quot;)
+        return []User{}
+    }
+    defer db.Close()
+    rows, err := db.Query(&quot;SELECT * FROM users \n&quot;)
+    if err != nil {
+        log.Println(err)
+        return []User{}
+    }
+    all := []User{}
+    var c1 int
+    var c2, c3 string
+    var c4 int64
+    var c5, c6 int
+    for rows.Next() {
+        err = rows.Scan(&amp;c1, &amp;c2, &amp;c3, &amp;c4, &amp;c5, &amp;c6)
+        if err != nil {
+            log.Println(err)
+            return []User{}
+        }
+        temp := User{c1, c2, c3, c4, c5, c6}
+        all = append(all, temp)
+    }
+    log.Println(&quot;All:&quot;, all)
+    return all
+}
+
+func IsUserValid(u User) bool {
+    db := OpenConnection()
+    if db == nil {
+        fmt.Println(&quot;Cannot connect to SQLite3!&quot;)
+        return false
+    }
+    defer db.Close()
+    rows, err := db.Query(&quot;SELECT * FROM users WHERE username = $1 \n&quot;, u.Username)
+    if err != nil {
+        log.Println(err)
+        return false
+    }
+    temp := User{}
+    var c1 int
+    var c2, c3 string
+    var c4 int64
+    var c5, c6 int
+    // If there exist multiple users with the same username,
+    // we will get the FIRST ONE only.
+    for rows.Next() {
+        err = rows.Scan(&amp;c1, &amp;c2, &amp;c3, &amp;c4, &amp;c5, &amp;c6)
+        if err != nil {
+            log.Println(err)
+            return false
+        }
+        temp = User{c1, c2, c3, c4, c5, c6}
+    }
+    if u.Username == temp.Username &amp;&amp; u.Password == temp.Password {
+        return true
+    }
+    return false
+}</code></pre>
+  
+</div>
+<h3 id="ch11-impl">Implementing the RESTful server</h3>
+<p>The server code is split into three files of the main package — main.go, restdb.go, and
+handlers.go — to avoid huge source files and to separate the functionality logically. The
+<code class="inl">MethodNotAllowedHandler</code> is executed when you visit an endpoint using an
+unsupported HTTP method; the HTTP server is executed as a goroutine because the program supports
+signal handling, and the <code class="inl">sig := &lt;-sigs</code> statement prevents main()
+from exiting unless an os.Interrupt signal is received (graceful shutdown after a 5-second
+sleep).</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 server/main.go — the most important part of main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;499–501</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined excerpt: the handlers, the four method subrouters, and the signal-handling shutdown sequence as printed by the book.</div>
+  <pre class="code"><code data-lang="go">    rMux.NotFoundHandler = http.HandlerFunc(DefaultHandler)
+    notAllowed := notAllowedHandler{}
+    rMux.MethodNotAllowedHandler = notAllowed
+    rMux.HandleFunc(&quot;/time&quot;, TimeHandler)
+    // Define Handler Functions
+    // Register GET
+    getMux := rMux.Methods(http.MethodGet).Subrouter()
+    getMux.HandleFunc(&quot;/getall&quot;, GetAllHandler)
+    getMux.HandleFunc(&quot;/getid/{username}&quot;, GetIDHandler)
+    getMux.HandleFunc(&quot;/logged&quot;, LoggedUsersHandler)
+    getMux.HandleFunc(&quot;/username/{id:[0-9]+}&quot;, GetUserDataHandler)
+    // Register PUT
+    // Update User
+    putMux := rMux.Methods(http.MethodPut).Subrouter()
+    putMux.HandleFunc(&quot;/update&quot;, UpdateHandler)
+    // Register POST
+    // Add User + Login + Logout
+    postMux := rMux.Methods(http.MethodPost).Subrouter()
+    postMux.HandleFunc(&quot;/add&quot;, AddHandler)
+    postMux.HandleFunc(&quot;/login&quot;, LoginHandler)
+    postMux.HandleFunc(&quot;/logout&quot;, LogoutHandler)
+    // Register DELETE
+    // Delete User
+    deleteMux := rMux.Methods(http.MethodDelete).Subrouter()
+    deleteMux.HandleFunc(&quot;/username/{id:[0-9]+}&quot;, DeleteHandler)
+    go func() {
+        log.Println(&quot;Listening to&quot;, PORT)
+        err := s.ListenAndServe()
+        if err != nil {
+            log.Printf(&quot;Error starting server: %s\n&quot;, err)
+            return
+        }
+    }()
+    sigs := make(chan os.Signal, 1)
+    signal.Notify(sigs, os.Interrupt)
+    sig := &lt;-sigs
+    log.Println(&quot;Quitting after signal:&quot;, sig)
+    time.Sleep(5 * time.Second)
+    s.Shutdown(nil)</code></pre>
+  
+</div>
+<p>The handlers read the client input with <code class="inl">io.ReadAll()</code>, reject empty
+bodies, unmarshal the JSON, and check administrative privileges with
+<code class="inl">IsUserAdmin()</code>. The /add endpoint requires <strong>two</strong> User
+structures sent as a JSON array — the user issuing the command first, then the user to be
+added; /getall requires a single User record and answers with
+<code class="inl">SliceToJSON(ListAllUsers(), rw)</code>. Feel free to put each handler into a
+separate Go file — with many handlers, one file per handler allows multiple developers to work
+without bothering each other.</p>
+
+<div class="card" data-session="c11_testserver">
+  <div class="card-head">
+    <span class="fname">📄 server/handlers.go — AddHandler() and GetAllHandler()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;500–503</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Combined excerpt of the two handlers presented in full by the book.</div>
+  <pre class="code"><code data-lang="go">// AddHandler is for adding a new user
+func AddHandler(rw http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;AddHandler Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    d, err := io.ReadAll(r.Body)
+    if err != nil {
+        rw.WriteHeader(http.StatusBadRequest)
+        log.Println(err)
+        return
+    }
+    if len(d) == 0 {
+        rw.WriteHeader(http.StatusBadRequest)
+        log.Println(&quot;No input!&quot;)
+        return
+    }
+    // We read two structures as an array:
+    // 1. The user issuing the command
+    // 2. The user to be added
+    users := []User{}
+    err = json.Unmarshal(d, &amp;users)
+    if err != nil {
+        log.Println(err)
+        rw.WriteHeader(http.StatusBadRequest)
+        return
+    }
+    log.Println(users)
+    if !IsUserAdmin(users[0]) {
+        log.Println(&quot;Issued by non-admin user:&quot;, users[0].Username)
+        rw.WriteHeader(http.StatusBadRequest)
+        return
+    }
+    result := InsertUser(users[1])
+    if !result {
+        rw.WriteHeader(http.StatusBadRequest)
+    }
+}
+
+// GetAllHandler is for getting all data from the user database
+func GetAllHandler(rw http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;GetAllHandler Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    d, err := io.ReadAll(r.Body)
+    if err != nil {
+        rw.WriteHeader(http.StatusBadRequest)
+        log.Println(err)
+        return
+    }
+    if len(d) == 0 {
+        rw.WriteHeader(http.StatusBadRequest)
+        log.Println(&quot;No input!&quot;)
+        return
+    }
+    user := User{}
+    err = json.Unmarshal(d, &amp;user)
+    if err != nil {
+        log.Println(err)
+        rw.WriteHeader(http.StatusBadRequest)
+        return
+    }
+    if !IsUserAdmin(user) {
+        log.Println(&quot;User&quot;, user, &quot;is not an admin!&quot;)
+        rw.WriteHeader(http.StatusBadRequest)
+        return
+    }
+    err = SliceToJSON(ListAllUsers(), rw)
+    if err != nil {
+        log.Println(err)
+        rw.WriteHeader(http.StatusBadRequest)
+        return
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch11-test">Testing the RESTful server</h3>
+<p>Because the server uses three files, run it as
+<code class="inl">go run main.go restdb.go handlers.go</code>. Test the server as much and as
+extensively as possible to find bugs or unwanted behavior; it is important to look at the
+output and the log entries it generates during testing — not all information can be sent back to
+a client, but the server process is allowed to print anything, which is very helpful for
+debugging. The session replays the book's curl(1) tests: /time, the default handler, an
+unsupported method, then the GET, POST, PUT, and DELETE handlers. You can always process the
+generated JSON with the jq(1) utility for a better-looking output.</p>
+</section>
+
+<!-- ================= 11.4 CREATING A RESTFUL CLIENT ================= -->
+<section id="ch11-client">
+<h2><span class="num">11.4</span>Creating a RESTful client</h2>
+<p class="lead">Creating a RESTful client is much easier than programming a server, mainly
+because you do not have to work with the database on the client side: the client only needs to
+send the right amount and kind of data to the server and receive back and interpret the server
+response. The full implementation is in ./ch11/client of the book's GitHub repository. The
+supported first-level cobra commands: <code class="inl">list</code> (the /getall endpoint),
+<code class="inl">time</code>, <code class="inl">update</code>, <code class="inl">logged</code>,
+<code class="inl">delete</code>, <code class="inl">login</code>, <code class="inl">logout</code>,
+<code class="inl">add</code>, <code class="inl">getid</code>, and
+<code class="inl">search</code>. Two command line flags pass the username and password of the
+user issuing the command (<code class="inl">-u</code> and <code class="inl">-p</code>), and all
+the fields of the JSON record are given using the <code class="inl">data</code> flag or the
+<code class="inl">-d</code> shortcut — implemented in ./cmd/root.go.</p>
+<h3 id="ch11-clientstruct">Creating the structure of the command line client</h3>
+<p>The cobra project with Go modules is created with:
+<code class="inl">cd ~/go/src/github.com/mactsouk/mGo4th/ch11</code>,
+<code class="inl">mkdir client</code>, <code class="inl">cd client</code>,
+<code class="inl">go mod init</code>, <code class="inl">~/go/bin/cobra init</code>,
+<code class="inl">go mod tidy</code>, and (optionally) <code class="inl">go run main.go</code>
+to make sure everything is fine. Then the commands are defined with
+<code class="inl">cobra add</code> for add, delete, list, logged, login, logout, search, getid,
+time, and update. A client like this is much better than working with curl(1) because it can
+process the received information but, most importantly, it can interpret the HTTP return codes
+and preprocess data before sending it to the server — the price is the extra time needed for
+developing and debugging.</p>
+<h3 id="ch11-clientcmds">Implementing the RESTful client commands</h3>
+<p>The global variables of root.go hold the values of the command line options and are
+accessible from anywhere in the utility code; the User structure is defined for sending and
+receiving data; and init() binds the flags — the values are automatically stored in the
+variables passed to <code class="inl">StringVarP()</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client/cmd/root.go — globals, User, init()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;509–510</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">var SERVER string
+var PORT string
+var data string
+var username string
+var password string
+
+type User struct {
+    ID        int    `json:&quot;id&quot;`
+    Username  string `json:&quot;username&quot;`
+    Password  string `json:&quot;password&quot;`
+    LastLogin int64  `json:&quot;lastlogin&quot;`
+    Admin     int    `json:&quot;admin&quot;`
+    Active    int    `json:&quot;active&quot;`
+}
+
+func init() {
+    rootCmd.PersistentFlags().StringVarP(&amp;username, &quot;username&quot;, &quot;u&quot;, &quot;username&quot;, &quot;The username&quot;)
+    rootCmd.PersistentFlags().StringVarP(&amp;password, &quot;password&quot;, &quot;p&quot;, &quot;admin&quot;, &quot;The password&quot;)
+    rootCmd.PersistentFlags().StringVarP(&amp;data, &quot;data&quot;, &quot;d&quot;, &quot;{}&quot;, &quot;JSON Record&quot;)
+    rootCmd.PersistentFlags().StringVarP(&amp;SERVER, &quot;server&quot;, &quot;s&quot;, &quot;http://localhost&quot;, &quot;RESTful server hostname&quot;)
+    rootCmd.PersistentFlags().StringVarP(&amp;PORT, &quot;port&quot;, &quot;P&quot;, &quot;:1234&quot;, &quot;Port of RESTful Server&quot;)
+}</code></pre>
+  
+</div>
+<p>The list command constructs a User from the username and password flags, encodes it with the
+ToJSON() method into a bytes.Buffer (both a Reader and a Writer), sends it with GET, checks the
+status code, and decodes the reply with SliceFromJSON() before printing it with
+PrettyJSON():</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client/cmd/list.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;510–512</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">var listCmd = &amp;cobra.Command{
+    Use:   &quot;list&quot;,
+    Short: &quot;List all available users&quot;,
+    Long:  `The list command lists all available users.`,
+    Run: func(cmd *cobra.Command, args []string) {
+        endpoint := &quot;/getall&quot;
+        user := User{Username: username, Password: password}
+        // bytes.Buffer is both a Reader and a Writer
+        buf := new(bytes.Buffer)
+        err := user.ToJSON(buf)
+        if err != nil {
+            fmt.Println(&quot;JSON:&quot;, err)
+            os.Exit(1)
+        }
+        req, err := http.NewRequest(http.MethodGet,
+                               SERVER+PORT+endpoint, buf)
+        if err != nil {
+            fmt.Println(&quot;GetAll – Error in req: &quot;, err)
+            return
+        }
+        req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        c := &amp;http.Client{
+            Timeout: 15 * time.Second,
+        }
+        resp, err := c.Do(req)
+        if err != nil {
+            fmt.Println(&quot;Do:&quot;, err)
+            return
+        }
+        if resp.StatusCode != http.StatusOK {
+            fmt.Println(resp)
+            return
+        }
+        users := []User{}
+        SliceFromJSON(&amp;users, resp.Body)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        data, err := PrettyJSON(users)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        fmt.Print(data)
+    },
+}</code></pre>
+  
+</div>
+<p>The add command needs to send <strong>two</strong> JSON records: the first holds the data of
+the user issuing the command (from the -u and -p flags), the second the data of the user about
+to be added (from the -d flag, converted with json.Unmarshal()). The order in the slice is
+important — decided by the RESTful server. The add command returns no data; what interests us is
+the HTTP status code:</p>
+
+<div class="card" data-session="c11_restcli">
+  <div class="card-head">
+    <span class="fname">📄 client/cmd/add.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;512–514</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Reproduced verbatim, including the stray closing brace at the end of the Run function as printed in the book. The rest of the commands have a similar implementation — see the cmd directory of the book's repository.</div>
+  <pre class="code"><code data-lang="go">var addCmd = &amp;cobra.Command{
+    Use:   &quot;add&quot;,
+    Short: &quot;Add a new user&quot;,
+    Long:  `Add a new user to the system.`,
+    Run: func(cmd *cobra.Command, args []string) {
+        endpoint := &quot;/add&quot;
+        u1 := User{Username: username, Password: password}
+        // Convert data string to User Structure
+        var u2 User
+        err := json.Unmarshal([]byte(data), &amp;u2)
+        if err != nil {
+            fmt.Println(&quot;Unmarshal:&quot;, err)
+            os.Exit(1)
+        }
+        users := []User{}
+        users = append(users, u1)
+        users = append(users, u2)
+        buf := new(bytes.Buffer)
+        err = SliceToJSON(users, buf)
+        if err != nil {
+            fmt.Println(&quot;JSON:&quot;, err)
+            return
+        }
+        req, err := http.NewRequest(http.MethodPost,
+                                    SERVER+PORT+endpoint, buf)
+        if err != nil {
+            fmt.Println(&quot;GetAll – Error in req: &quot;, err)
+            return
+        }
+        req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        c := &amp;http.Client{
+            Timeout: 15 * time.Second,
+        }
+        resp, err := c.Do(req)
+        if err != nil {
+            fmt.Println(&quot;Do:&quot;, err)
+            return
+        }
+        if resp.StatusCode != http.StatusOK {
+            fmt.Println(&quot;Status code:&quot;, resp.Status)
+        }
+        fmt.Println(&quot;User&quot;, u2.Username, &quot;added.&quot;)
+        }
+    },
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch11-clientuse">Using the RESTful client</h3>
+<p>The utility can be used for administering a RESTful server, creating automated tasks, and
+carrying out CI/CD jobs. For simplicity the client and the server reside on the same machine and
+we mostly work with the default user (admin). Execute
+<code class="inl">go build -o rest-cli</code> to create a binary executable and avoid using
+<code class="inl">go run main.go</code> all the time — the session replays the book's run:
+time, list (admin only), logged with an invalid password (debug output), add, the failed add of
+the same user, getid, and delete.</p>
+<h3 id="ch11-versions">Working with multiple REST API versions</h3>
+<p>A REST API can change and evolve over time. Various approaches on how to implement REST API
+versioning:</p>
+<ul>
+  <li>Using a custom HTTP header (version-used) to define the version used.</li>
+  <li>Using a different subdomain for each version (v1.servername and v2.servername).</li>
+  <li>Using a combination of Accept and Content-Type headers — content negotiation.</li>
+  <li>Using a different path for each version (/v1 and /v2).</li>
+  <li>Using a query parameter to reference the desired version
+      (..../endpoint?version=v1 or ..../endpoint?v=1).</li>
+</ul>
+<p>There is no correct answer — use what seems more natural to you and your users; what is
+important is to be consistent and use the same approach everywhere. The author personally
+prefers /v1/... and /v2/... for the endpoints of each version.</p>
+</section>
+
+<!-- ================= 11.5 SUMMARY ================= -->
+<section id="ch11-summary">
+<h2><span class="num">11.5</span>Summary &amp; exercises</h2>
+<p>Go is widely used for developing RESTful clients and servers, and this chapter illustrated
+how to program professional RESTful clients and servers in Go. Although you can develop a
+RESTful server using the Standard Go library, this can be a really tedious task; external
+packages such as gorilla/mux and Gin can save you time by providing advanced features that would
+otherwise require lots of code. Remember that defining a proper REST API and implementing a
+server and clients for it is a process that takes time and requires small adjustments and
+modifications. Behind an efficient and productive RESTful service are properly defined JSON
+records and HTTP endpoints that support the desired operations; given these two items, the Go
+code should offer support for the exchange of the JSON records between the server and the
+clients. The next chapter is about code testing, profiling, cross-compilation, and creating
+example functions — among other things, we write code for testing the HTTP handlers developed
+in this chapter.</p>
+<h3>Exercises</h3>
+<ul>
+  <li>Try to make rServer.go use Gin instead of net/http. Does rClient.go still work with the
+      updated rServer.go? Why? Is that a good thing?</li>
+  <li>Change the server/restdb.go file to support PostgreSQL instead of SQLite.</li>
+  <li>Change the server/restdb.go file to support MySQL instead of SQLite.</li>
+  <li>Put the handler functions from server/handlers.go into separate files.</li>
+</ul>
+<h3>Additional resources</h3>
+<ul>
+  <li>gorilla/mux — <a href="https://github.com/gorilla/mux">github.com/gorilla/mux</a> and
+      <a href="https://www.gorillatoolkit.org/pkg/mux">gorillatoolkit.org/pkg/mux</a></li>
+  <li>The go-querystring library (encoding Go structures into URL query parameters) —
+      <a href="https://github.com/google/go-querystring">github.com/google/go-querystring</a></li>
+  <li>Tutorial: Developing a RESTful API with Go and Gin —
+      <a href="https://go.dev/doc/tutorial/web-service-gin">go.dev/doc/tutorial/web-service-gin</a></li>
+  <li>The Go validator package — <a href="https://github.com/go-playground/validator">github.com/go-playground/validator</a></li>
+  <li>The jq(1) utility — <a href="https://stedolan.github.io/jq/">stedolan.github.io/jq</a> and
+      <a href="https://jqplay.org/">jqplay.org</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
@@ -13535,13 +14716,13 @@ for that.</p>
   (pp. 133–152), Chapter 5: "Reflection and Interfaces" (pp. 153–199), Chapter 6: "Go Packages
   and Functions" (pp. 201–263), Chapter 7: "Telling a UNIX System What to Do" (pp. 265–318),
   Chapter 8: "Go Concurrency" (pp. 321–386), Chapter 9: "Building Web Services" (pp. 387–426),
-  and Chapter 10: "Working with TCP/IP and WebSocket" (pp. 427–466), taken from the PDF stored
-  in this repository.</p>
+  Chapter 10: "Working with TCP/IP and WebSocket" (pp. 427–466), and Chapter 11: "Working with
+  REST APIs" (pp. 467–518), taken from the PDF stored in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" or "combined" are partial or fragmented code shown by the book
-  itself — complete files live in the book's GitHub repository (ch01–ch10). Generated as a single
+  itself — complete files live in the book's GitHub repository (ch01–ch11). Generated as a single
   self-contained HTML file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -13560,6 +14741,7 @@ for that.</p>
 <script>Object.assign(window.SESSIONS, {"c8_maxprocs": [{"t": "cmd", "text": "go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a arm64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 10"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "GOMAXPROCS=100; go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a amd64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 100"}, {"t": "note", "text": "# the book prints the first run without a command line; the"}, {"t": "note", "text": "# second run temporarily changes GOMAXPROCS to 100"}], "c8_create": [{"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "10 * 15"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# '10' from the anonymous function, '* 15' from go printme(15)"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "* 15"}, {"t": "out", "text": "10 Exiting..."}, {"t": "note", "text": "# a different order on the second run — the Go scheduler decides"}], "c8_multiple": [{"t": "cmd", "text": "go run multiple.go 15"}, {"t": "out", "text": "Going to create 15 goroutines."}, {"t": "out", "text": "3 0 8 4 5 6 7 11 9 12 14 13 1 2 10"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# run it many times and you get different outputs every time"}], "c8_vargoroutines": [{"t": "cmd", "text": "go run varGoroutines.go 15"}, {"t": "out", "text": "Going to create 10 goroutines."}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0x0}, sema:0x0}"}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0xa00000000}, sema:0x0}"}, {"t": "out", "text": "14 8 9 10 11 5 0 4 1 2 3 6 13 12 7"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# the book's own mismatch ('15' argument vs '10' in the message)"}, {"t": "note", "text": "# is reproduced exactly; the %#v prints show the WaitGroup state"}, {"t": "note", "text": "# before (v:0x0) and after Add() calls (v:0xa00000000)"}], "c8_adddone": [{"t": "cmd", "text": "go run addDone.go"}, {"t": "out", "text": "Going to create 20 goroutines."}, {"t": "out", "text": "19 3 4 5 6 7 8 9 10 11 12 13 14 15 16 2 1 17 18 0"}, {"t": "out", "text": "Exiting..."}, {"t": "err", "text": "panic: sync: negative WaitGroup counter"}, {"t": "note", "text": "# too many Done() calls — sync.Done() runs an Add(-1)"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run addDone.go 1"}, {"t": "out", "text": "19 1 2 11 12 13 14 15 16 17 18 6 3 4 5 8 7 9 0 10 fatal error: all"}, {"t": "err", "text": "goroutines are asleep - deadlock!"}, {"t": "note", "text": "# too few Done() calls — Wait() waits forever for a Done() that"}, {"t": "note", "text": "# is never going to happen; sometimes the program terminates"}, {"t": "note", "text": "# just fine when the system is busy — classic concurrency bug"}, {"t": "err", "text": "exit status 2"}], "c8_randomfiles": [{"t": "cmd", "text": "go run randomFiles.go"}, {"t": "out", "text": "Usage: randomFiles firstInt lastInt filename directory"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run randomFiles.go 3 5 masterGo /tmp"}, {"t": "out", "text": "/tmp/masterGo3 created!"}, {"t": "out", "text": "/tmp/masterGo5 created!"}, {"t": "out", "text": "/tmp/masterGo4 created!"}, {"t": "note", "text": "# one goroutine per file, each with a unique filename — the book"}, {"t": "note", "text": "# says 'four files' but its recorded output shows three; kept as"}, {"t": "note", "text": "# printed; creation order is random"}], "c8_channels": [{"t": "cmd", "text": "go run channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "note", "text": "# reading from the closed ch returns the zero value (false) —"}, {"t": "note", "text": "# but the program has a race condition, see the next sections"}], "c8_readclose": [{"t": "cmd", "text": "go run readCloseCh.go"}, {"t": "out", "text": "(0+0i)"}, {"t": "note", "text": "# the zero value of a complex64 — reading a closed channel is"}, {"t": "note", "text": "# fine; writing to one panics"}], "c8_race": [{"t": "cmd", "text": "go run -race channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "=================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Write at 0x00c000094010 by main goroutine:"}, {"t": "out", "text": "  runtime.recvDirect()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:348 +0x7c"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:54 +0x444"}, {"t": "out", "text": "Previous read at 0x00c000094010 by goroutine 10:"}, {"t": "out", "text": "  runtime.chansend1()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:146 +0x2c"}, {"t": "out", "text": "  main.printer()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x34"}, {"t": "out", "text": "  main.main.func3()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x34"}, {"t": "out", "text": "Goroutine 10 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2b8"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "err", "text": "panic: send on closed channel"}, {"t": "out", "text": "goroutine 36 [running]:"}, {"t": "out", "text": "main.printer(0x0?)"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x38"}, {"t": "out", "text": "created by main.main in goroutine 1"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2bc"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# line 54 is close(ch), line 14 is ch <- true — the race; without"}, {"t": "note", "text": "# -race it might work, but repeated runs can panic"}], "c8_chrace": [{"t": "cmd", "text": "go run -race chRace.go"}, {"t": "out", "text": "true true true true true"}, {"t": "out", "text": "false false false false false false false false false false false false false false false"}, {"t": "note", "text": "# a single goroutine writing then closing cannot race — things"}, {"t": "note", "text": "# happen sequentially; 5 trues then 15 zero values (false)"}], "c8_select": [{"t": "cmd", "text": "go run select.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "13 0 2 8 12 4 13 15 14 19 Ended!"}, {"t": "out", "text": "time.After()!"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# gen() has no return in the end branch (the book's demo bug), so"}, {"t": "note", "text": "# time.After(4 * time.Second) acts as a clever default branch"}], "c8_timeout1": [{"t": "cmd", "text": "go run timeOut1.go"}, {"t": "out", "text": "timeout c1"}, {"t": "out", "text": "c2 OK"}, {"t": "note", "text": "# 1s timeout vs a 3s goroutine -> timeout; 4s timeout -> OK."}, {"t": "note", "text": "# Linux is not a real-time OS: never assume scheduler behavior"}], "c8_timeout2": [{"t": "cmd", "text": "go run timeOut2.go 100"}, {"t": "out", "text": "Timeout period is 100ms"}, {"t": "out", "text": "Time out!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run timeOut2.go 5500"}, {"t": "out", "text": "Timeout period is 5.5s"}, {"t": "out", "text": "OK"}, {"t": "note", "text": "# the goroutine sleeps 5s: 100ms is too short, 5.5s is enough"}], "c8_closenil": [{"t": "cmd", "text": "go run closeNil.go"}, {"t": "err", "text": "panic: close of nil channel"}, {"t": "out", "text": "goroutine 1 [running]:"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/closeNil.go:5 +0x20"}, {"t": "err", "text": "exit status 2"}], "c8_bufchannel": [{"t": "cmd", "text": "go run bufChannel.go"}, {"t": "out", "text": "About to process 0"}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "About to process 4"}, {"t": "out", "text": "No space for 5 No space for 6 No space for 7 No space for 8 No space for 9"}, {"t": "out", "text": "*0 *1 *4 *9 *16 Nothing left to read!"}, {"t": "note", "text": "# the book elides iterations 1-4 with '. . .'; capacity 5 fills"}, {"t": "note", "text": "# up, the select default branch rejects the rest; squares printed"}], "c8_nilchannel": [{"t": "cmd", "text": "go run nilChannel.go"}, {"t": "out", "text": "11168960"}, {"t": "note", "text": "# a random sum — different every run; when the timer fires, c ="}, {"t": "note", "text": "# nil blocks send() forever and the program can exit"}], "c8_wpools": [{"t": "cmd", "text": "go run wPools.go 8 5"}, {"t": "out", "text": "Client ID: 0    int: 0    square: 0"}, {"t": "out", "text": "Client ID: 1    int: 1    square: 1"}, {"t": "out", "text": "Client ID: 2    int: 2    square: 4"}, {"t": "out", "text": "Client ID: 3    int: 3    square: 9"}, {"t": "out", "text": "Client ID: 4    int: 4    square: 16"}, {"t": "out", "text": "Client ID: 5    int: 5    square: 25"}, {"t": "out", "text": "Client ID: 6    int: 6    square: 36"}, {"t": "out", "text": "Finished: true"}, {"t": "note", "text": "# the book's recorded output stops at Client ID 6 even for 8 jobs"}, {"t": "note", "text": "# — reproduced exactly as printed"}], "c8_defineorder": [{"t": "cmd", "text": "go run defineOrder.go"}, {"t": "out", "text": "A()!"}, {"t": "out", "text": "B()!"}, {"t": "out", "text": "C()!"}, {"t": "out", "text": "D()! D()! D()! D()!"}, {"t": "note", "text": "# close(x) triggers A; each function closes the next channel;"}, {"t": "note", "text": "# D() runs four times and can be started in any order"}], "c8_signals": [{"t": "cmd", "text": "go run signals.go"}, {"t": "out", "text": "Process ID: 70153"}, {"t": "out", "text": "+^CExecution time: 631.533125ms"}, {"t": "out", "text": "+Caught: user defined signal 1"}, {"t": "out", "text": "+Caught: urgent I/O condition"}, {"t": "out", "text": "+signal: killed"}, {"t": "note", "text": "# ^C sends SIGINT; kill -USR1 and kill -9 on another terminal"}, {"t": "note", "text": "# produce the last lines — SIGKILL (9) cannot be handled"}], "c8_mutex": [{"t": "cmd", "text": "go run -race mutex.go 10"}, {"t": "out", "text": "0 -> 1-> 2-> 3-> 4-> 5-> 6-> 7-> 8-> 9* -> 0-> 0"}, {"t": "note", "text": "# the mutex makes the shared v1 race-free; '*' at 10 resets it"}], "c8_forgetmutex": [{"t": "cmd", "text": "go run forgetMutex.go"}, {"t": "out", "text": "Locked!"}, {"t": "err", "text": "fatal error: all goroutines are asleep - deadlock!"}, {"t": "out", "text": "goroutine 1 [semacquire]:"}, {"t": "out", "text": "sync.runtime_Semacquire(0x140000021a0?)"}, {"t": "out", "text": "sync.(*WaitGroup).Wait(0x100fa1710)"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "goroutine 34 [sync.Mutex.Lock]:"}, {"t": "out", "text": "sync.(*Mutex).lockSlow(0x100fa1520)"}, {"t": "out", "text": "main.function()"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# the second goroutine blocks forever on Lock() — always unlock"}, {"t": "note", "text": "# mutexes as soon as possible"}], "c8_rwmutex": [{"t": "cmd", "text": "go run rwMutex.go"}, {"t": "out", "text": "Change() function"}, {"t": "note", "text": "# executed but cannot acquire the mutex — taken by show() readers"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Change() function"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Pass value: 54321"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Current password value: 123456"}, {"t": "note", "text": "# multiple readers (RLock) at once, one writer (Lock); your exact"}, {"t": "note", "text": "# interleaving will differ — that is the nature of concurrency"}], "c8_atomic": [{"t": "cmd", "text": "go run -race atomic.go"}, {"t": "out", "text": "400"}, {"t": "note", "text": "# 100 goroutines x 4 increments via atomic.AddInt64 — no race"}], "c8_monitor": [{"t": "cmd", "text": "go run monitor.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "98 22 5 84 20 26 45 36 0 16"}, {"t": "out", "text": "Last value: 16"}, {"t": "note", "text": "# all traffic goes through monitor()'s select — sharing by"}, {"t": "note", "text": "# communicating instead of communicating by sharing"}], "c8_closure": [{"t": "cmd", "text": "go run goClosure.go"}, {"t": "out", "text": "3 7 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21"}, {"t": "note", "text": "# i is closured: evaluated when the goroutines run, by which"}, {"t": "note", "text": "# time the for loop ended with i = 21"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run -race goClosure.go"}, {"t": "out", "text": "5 4 5 5 =================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Read at 0x00c00011e028 by goroutine 6:"}, {"t": "out", "text": "  main.main.func1()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:11 +0x34"}, {"t": "out", "text": "Previous write at 0x00c00011e028 by main goroutine:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:9 +0x5c"}, {"t": "out", "text": "Goroutine 6 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:10 +0x44"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "8 8 6 10 12 11 15 15 15 18 20 20 21 15 21 21 21"}, {"t": "err", "text": "Found 1 data race(s)"}, {"t": "err", "text": "exit status 66"}], "c8_closurecorrect": [{"t": "cmd", "text": "go run -race goClosureCorrect.go"}, {"t": "out", "text": "0 1 2 4 3 5 6 9 8 7 10 11 13 12 14 16 15 17 18 20 19"}, {"t": "out", "text": "0 1 2 3 4 5 6 7 8 10 9 12 13 11 14 15 16 17 18 19 20"}, {"t": "note", "text": "# i := i (shadowing, valid but not good practice) and passing i"}, {"t": "note", "text": "# as a parameter both fix it — and Go 1.22 removes the issue"}], "c8_context": [{"t": "cmd", "text": "go run useContext.go 3"}, {"t": "out", "text": "Delay: 3"}, {"t": "out", "text": "f1(): 2023-08-28 16:23:22.300595 +0300 EEST m=+3.001225751"}, {"t": "out", "text": "f2(): 2023-08-28 16:23:25.302122 +0300 EEST m=+6.002730959"}, {"t": "out", "text": "f3(): 2023-08-28 16:23:28.303326 +0300 EEST m=+9.00391262"}, {"t": "note", "text": "# normal operation — the time.After() values are the times After()"}, {"t": "note", "text": "# sent the current time on the returned channel"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useContext.go 13"}, {"t": "out", "text": "Delay: 13"}, {"t": "out", "text": "f1() Done: context canceled"}, {"t": "out", "text": "f2() Done: context canceled"}, {"t": "out", "text": "f3() Done: context canceled"}, {"t": "note", "text": "# bigger delay -> the operations are canceled (4s goroutines)"}], "c8_cancelcause": [{"t": "cmd", "text": "go run withCancelCause.go"}, {"t": "out", "text": "Canceled!"}, {"t": "out", "text": "Canceled by timeout"}, {"t": "note", "text": "# takingTooLong() returns context.Cause(ctx) — the customized"}, {"t": "note", "text": "# cancellation cause defined with errors.New(...)"}], "c8_semaphore": [{"t": "cmd", "text": "go run semaphore.go 3"}, {"t": "out", "text": "0 -> 0"}, {"t": "out", "text": "1 -> 1"}, {"t": "out", "text": "2 -> 4"}, {"t": "note", "text": "# each line: input -> output; the semaphore keeps things in order"}], "c8_stats": [{"t": "cmd", "text": "wc dataset/*"}, {"t": "out", "text": " 1518653 1518653 4119086 dataset/1.5M"}, {"t": "out", "text": " 2531086 2531086 6918628 dataset/2.5M"}, {"t": "out", "text": " 4049739 4049739 11037714 dataset/4.0M"}, {"t": "out", "text": " 8099478 8099478 22075428 total"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "time go run stats.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m1.240s"}, {"t": "out", "text": "user    0m6.259s"}, {"t": "out", "text": "sys     0m0.528s"}, {"t": "cmd", "text": "time go run statsNC.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m3.267s"}, {"t": "out", "text": "user    0m7.766s"}, {"t": "out", "text": "sys     0m0.535s"}, {"t": "note", "text": "# the concurrent version is about three times faster than the"}, {"t": "note", "text": "# sequential one when processing nine files"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c9_wwwserver": [{"t": "cmd", "text": "go run wwwServer.go"}, {"t": "out", "text": "Using port number:  :8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "out", "text": "Served time for: localhost:8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "note", "text": "# wwwServer.go does not terminate automatically — stop it yourself"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001"}, {"t": "out", "text": "Serving: /"}, {"t": "note", "text": "# the / path is served by myHandler(), the default handler"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/time"}, {"t": "out", "text": "<h1 align=\"center\">The current time is:</h1><h2 align=\"center\">Thu, 31 Aug 2023 22:37:37 EEST</h2>"}, {"t": "out", "text": "Serving: /time"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/doesNotExist"}, {"t": "out", "text": "Serving: /doesNotExist"}, {"t": "note", "text": "# unmatched paths fall through to the default handler myHandler()"}], "c9_stats": [{"t": "cmd", "text": "go run stats.go handlers.go"}, {"t": "out", "text": "Ready to serve at :1234"}, {"t": "out", "text": "2023-08-31 17:10:10 Serving: /list from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:20 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d2]"}, {"t": "out", "text": "2023-08-31 17:10:22 Serving: /delete/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:23 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "out", "text": "2023-08-31 17:11:01 Serving: /status from localhost:1234"}, {"t": "out", "text": "Path: [ search d3]"}, {"t": "out", "text": "2023-08-31 17:11:26 Serving: /search/d3 from localhost:1234"}, {"t": "out", "text": "Path: [ search d2]"}, {"t": "out", "text": "2023-08-31 17:11:29 Serving: /search/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ search d5]"}, {"t": "out", "text": "2023-08-31 17:11:30 Serving: /search/d5 from localhost:1234"}, {"t": "out", "text": "Path: [ search d4]"}, {"t": "out", "text": "2023-08-31 17:11:32 Serving: /search/d4 from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:23 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:34 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v2 1.0 2 3 4 5 -5 -3 ]"}, {"t": "out", "text": "2023-08-31 17:17:21 Serving: /insert/v2/1.0/2/3/4/5/-5/-3/ from localhost:1234"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:1234/list"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d1    6    2.216667    1.949715"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "d0    12    0.333333    0.942809"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d2"}, {"t": "out", "text": "d2 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "cmd", "text": "curl localhost:1234/status"}, {"t": "out", "text": "Total entries: 3"}, {"t": "cmd", "text": "curl localhost:1234/search/d3"}, {"t": "out", "text": "Could not be found: d3"}, {"t": "cmd", "text": "curl localhost:1234/search/d4"}, {"t": "out", "text": "d4 5 2.860000 1.44166"}, {"t": "cmd", "text": "curl localhost:1234/delete"}, {"t": "out", "text": "<a href=\"/delete/\">Moved Permanently</a>."}, {"t": "note", "text": "# generated by the Go router — the routes define /delete/ but not"}, {"t": "note", "text": "# /delete, so the redirect message appears"}, {"t": "cmd", "text": "curl localhost:1234/insert/v1/1.0/2/3/4/5/"}, {"t": "out", "text": "New record added successfully"}, {"t": "cmd", "text": "curl localhost:1234/insert/v2/1.0/2/3/4/5/-5/-3/"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting an existing name returns no response other than"}, {"t": "note", "text": "# 304 – Not Modified"}], "c9_docker": [{"t": "cmd", "text": "docker build -f buildDocker -t goapp ."}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "Successfully built 56d0b84b0ab5"}, {"t": "out", "text": "Successfully tagged goapp:latest"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "docker-compose up"}, {"t": "out", "text": "[+] Running 2/0"}, {"t": "out", "text": "  Network server_services  Created  0.0s"}, {"t": "out", "text": "  Container goapp          Created  0.0s"}, {"t": "out", "text": "Attaching to goapp"}, {"t": "out", "text": "goapp  | Ready to serve at :1234"}, {"t": "out", "text": "goapp  | 2023-08-31 13:32:54 Serving: /status from think:1234"}, {"t": "note", "text": "# after that, interact with the web service via curl(1); Ctrl + C"}, {"t": "note", "text": "# stops the Docker image from running"}], "c9_simpleclient": [{"t": "cmd", "text": "go run simpleClient.go https://www.golang.org"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "<html lang=\"en\" data-theme=\"auto\">"}, {"t": "out", "text": "<head>"}, {"t": "out", "text": "<link rel=\"preconnect\" href=\"https://www.googletagmanager.com\">"}, {"t": "out", "text": "..."}, {"t": "out", "text": "</body>"}, {"t": "out", "text": "</html>"}, {"t": "note", "text": "# abbreviated, as in the book — io.Copy() writes the response body"}, {"t": "note", "text": "# reader to os.Stdout; close Body afterwards to ease GC"}], "c9_wwwclient": [{"t": "cmd", "text": "go run wwwClient.go https://www.golang.org"}, {"t": "out", "text": "Status code: 200 OK"}, {"t": "out", "text": "HTTP/2.0 200 OK"}, {"t": "out", "text": "Cache-Control: private"}, {"t": "out", "text": "Content-Security-Policy: connect-src 'self' www.google-analytics.com stats.g.doubleclick.net ; default-src 'self' ; font-src 'self' fonts.googleapis.com fonts.gstatic.com data: ; frame-ancestors 'self' ; frame-src 'self' www.google.com feedback.googleusercontent.com www.googletagmanager.com scone-pa.clients6.google.com www.youtube.com player.vimeo.com ; img-src 'self' www.google.com www.google-analytics.com ssl.gstatic.com www.gstatic.com gstatic.com data: * ; object-src 'none' ; script-src 'self' 'sha256-n6OdwTrm52KqKm6aHYgD0TFUdMgww4a0GQlIAVrMzck=' 'sha256-4ryYrf7Y5daLOBv0CpYtyBIcJPZkRD2eBPdfqsN3r1M=' 'sha256-sVKX08+SqOmnWhiySYk3xC7RDUgKyAkmbXV2GWts4fo=' www.google.com apis.google.com www.gstatic.com gstatic.com support.google.com www.googletagmanager.com www.google-analytics.com ssl.google-analytics.com tagmanager.google.com ; style-src 'self' 'unsafe-inline' fonts.googleapis.com feedback.googleusercontent.com www.gstatic.com gstatic.com tagmanager.google.com ;"}, {"t": "out", "text": "Content-Type: text/html; charset=utf-8"}, {"t": "out", "text": "Date: Fri, 01 Sep 2023 19:12:13 GMT"}, {"t": "out", "text": "Server: Google Frontend"}, {"t": "out", "text": "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"}, {"t": "out", "text": "Vary: Accept-Encoding"}, {"t": "out", "text": "X-Cloud-Trace-Context: 63a0ba25023e0ff4d5b5ccb87ef286bc"}, {"t": "note", "text": "# the header dump (httputil.DumpResponse with body=false) as"}, {"t": "note", "text": "# printed in the book, wrap-joined"}, {"t": "out", "text": "Character Set: utf-8"}, {"t": "out", "text": "ContentLength is unknown!"}, {"t": "out", "text": "EOF"}, {"t": "out", "text": "Calculated response data length: 61870"}], "c9_errgroup": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://www.mtsoukalos.eu/ is OK."}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "out", "text": "Everything went fine!"}, {"t": "note", "text": "# the macOS run of the book"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "err", "text": "Error: Get \"https://www.mtsoukalos.eu/\": tls: failed to verify certificate: x509: certificate signed by unknown authority"}, {"t": "note", "text": "# the Arch Linux run — different output; the closured"}, {"t": "note", "text": "# 'url := url' makes each goroutine process the correct URL"}], "c9_clientrun": [{"t": "cmd", "text": "go run main.go list"}, {"t": "out", "text": "List of entries:"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "v1    5    3.000000    1.414214"}, {"t": "out", "text": "v2    7    1.000000    3.422614"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go status"}, {"t": "out", "text": "Total entries: 5"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d v1"}, {"t": "out", "text": "v1 5 3.000000 1.414214"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d notThere"}, {"t": "out", "text": "Status code: 404"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go delete -d v1"}, {"t": "out", "text": "v1 deleted!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go insert -d n1 -v 1,2,3,-4,0,0"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting the same dataset name more than once gives"}, {"t": "note", "text": "# Status code: 304 from the server"}], "c9_withdeadline": [{"t": "cmd", "text": "go run withDeadline.go http://www.golang.org"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "..."}, {"t": "note", "text": "# successful — took less than 1 second, no timeout"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run withDeadline.go http://localhost:80"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "err", "text": "Get \"http://localhost:80\": read tcp 127.0.0.1:52492->127.0.0.1:80: i/o timeout"}, {"t": "note", "text": "# this time a timeout — the server took too long to answer"}], "c9_timeoutclient": [{"t": "cmd", "text": "go run timeoutClient.go http://localhost:1234 5"}, {"t": "out", "text": "Delay: 5"}, {"t": "err", "text": "Get \"http://localhost:1234\": context deadline exceeded"}, {"t": "note", "text": "# the context created with WithTimeout() expired before the"}, {"t": "note", "text": "# response arrived"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c10_tcpc": [{"t": "note", "text": "# the TCP server side is implemented with nc(1):  nc -l 1234"}, {"t": "cmd", "text": "go run tcpC.go localhost:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "->: Hi from nc -l 1234"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "->: Bye!"}, {"t": "out", "text": "TCP client exiting..."}, {"t": "note", "text": "# lines beginning with >> denote user input, lines beginning with ->"}, {"t": "note", "text": "# signify server messages; after STOP the client waits for the server"}, {"t": "note", "text": "# response before ending the TCP connection"}], "c10_otcpclient": [{"t": "cmd", "text": "go run otherTCPclient.go localhost:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "->: Thanks for connecting!"}, {"t": "out", "text": "TCP client exiting..."}, {"t": "note", "text": "# the interaction is the same as with tcpC.go — the book's recorded"}, {"t": "note", "text": "# output does not show the STOP input line"}], "c10_tcps": [{"t": "cmd", "text": "go run tcpS.go 1234"}, {"t": "out", "text": "-> Hello!"}, {"t": "out", "text": "-> Have to leave now!"}, {"t": "out", "text": "Exiting TCP server!"}, {"t": "note", "text": "# the server connection ended automatically with the client connection"}, {"t": "note", "text": "# because the for loop concluded when ReadString('\\n') had nothing"}, {"t": "note", "text": "# more to read"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the client was nc(1):"}, {"t": "cmd", "text": "nc localhost 1234"}, {"t": "out", "text": "Hello!"}, {"t": "out", "text": "2023-10-09T20:02:55+03:00"}, {"t": "out", "text": "Have to leave now!"}, {"t": "out", "text": "2023-10-09T20:03:01+03:00"}, {"t": "out", "text": "STOP"}, {"t": "note", "text": "# the connection was ended using the STOP keyword"}], "c10_otcpserver": [{"t": "cmd", "text": "go run otherTCPserver.go 1234"}, {"t": "out", "text": "> Hello from the client!"}, {"t": "out", "text": "Exiting TCP server!"}, {"t": "note", "text": "# the first line that begins with > is the client message; the server"}, {"t": "note", "text": "# exits when it gets the STOP message, which is the desired behavior"}], "c10_udpc": [{"t": "note", "text": "# the UDP server is implemented with nc(1):  nc -l -u 1234"}, {"t": "cmd", "text": "go run udpC.go localhost:1234"}, {"t": "out", "text": "The UDP server is 127.0.0.1:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "Reply: Hi from the server."}, {"t": "out", "text": ">> Have to leave now :)"}, {"t": "out", "text": "Reply: OK - bye from nc -l -u 1234"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "Exiting UDP client!"}, {"t": "note", "text": "# 127.0.0.1:1234 is the value of c.RemoteAddr().String()"}], "c10_udps": [{"t": "cmd", "text": "go run udpS.go 1234"}, {"t": "out", "text": "-> Hello from client!"}, {"t": "out", "text": "data: 403"}, {"t": "out", "text": "-> Going to terminate the connection now."}, {"t": "out", "text": "data: 154"}, {"t": "out", "text": "-> STOP"}, {"t": "out", "text": "Exiting UDP server!"}, {"t": "note", "text": "# lines beginning with -> show data coming from a client; lines"}, {"t": "note", "text": "# beginning with data: show the random numbers generated by the server"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# on the client side, which uses udpC.go:"}, {"t": "cmd", "text": "go run udpC.go localhost:1234"}, {"t": "out", "text": "The UDP server is 127.0.0.1:1234"}, {"t": "out", "text": ">> Hello from client!"}, {"t": "out", "text": "Reply: 403"}, {"t": "out", "text": ">> Going to terminate the connection now."}, {"t": "out", "text": "Reply: 154"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "Exiting UDP client!"}], "c10_conctcp": [{"t": "cmd", "text": "go run concTCP.go 1234"}, {"t": "out", "text": ".Hello"}, {"t": "out", "text": ".Hi from  nc localhost 1234"}, {"t": "note", "text": "# each dot means a new client has been connected (handleConnection()"}, {"t": "note", "text": "# prints it); the first line of output is from the first TCP client,"}, {"t": "note", "text": "# the second from the second TCP client — the concurrent server works"}, {"t": "note", "text": "# as expected. Use the two nc clients to produce this output."}], "c10_websocat": [{"t": "cmd", "text": "websocat ws://localhost:1234/ws"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "Bye!"}, {"t": "note", "text": "# what we type is echoed back by the echo service; the connection was"}, {"t": "note", "text": "# closed by pressing Ctrl + D on the websocat client"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# verbose output with the -v flag:"}, {"t": "cmd", "text": "websocat -v ws://localhost:1234/ws"}, {"t": "out", "text": "[INFO  websocat::lints] Auto-inserting the line mode"}, {"t": "out", "text": "[INFO  websocat::stdio_threaded_peer] get_stdio_peer (threaded)"}, {"t": "out", "text": "[INFO  websocat::ws_client_peer] get_ws_client_peer"}, {"t": "out", "text": "[INFO  websocat::ws_client_peer] Connected to ws"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Forward finished"}, {"t": "out", "text": "[INFO  websocat::ws_peer] Received WebSocket close message"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Reverse finished"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Both directions finished"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# in both cases, the output from the WebSocket server:"}, {"t": "cmd", "text": "go run server.go"}, {"t": "out", "text": "2023/10/09 20:29:16 Listening to TCP Port :1234"}, {"t": "out", "text": "2023/10/09 20:29:24 Connection from: localhost:1234"}, {"t": "out", "text": "2023/10/09 20:29:31 Received: Hello from websocat!"}, {"t": "out", "text": "2023/10/09 20:29:53 Received: Bye!"}, {"t": "out", "text": "2023/10/09 20:30:01 From localhost:1234 read websocket: close 1005 (no status)"}], "c10_wsclient": [{"t": "cmd", "text": "cd client"}, {"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run client.go localhost:1234 ws"}, {"t": "out", "text": "Connecting to: localhost:1234 at ws"}, {"t": "out", "text": "Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:25 Received: Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:29 Please give me input! 0"}, {"t": "out", "text": "2023/10/09 20:36:33 Please give me input! 1"}, {"t": "out", "text": "2023/10/09 20:36:37 Please give me input! 2"}, {"t": "out", "text": "2023/10/09 20:36:41 Please give me input! 3"}, {"t": "out", "text": "2023/10/09 20:36:45 Please give me input! 4"}, {"t": "out", "text": "2023/10/09 20:36:49 Please give me input! 5"}, {"t": "out", "text": "2023/10/09 20:36:49 Caught interrupt signal - quitting!"}, {"t": "out", "text": "2023/10/09 20:36:49 ReadMessage() error: websocket: close 1000 (normal)"}, {"t": "note", "text": "# the last lines show how the automatic timeout process works: after"}, {"t": "note", "text": "# TIMESWAITMAX (5) empty periods the client sends SIGINT to itself and"}, {"t": "note", "text": "# closes the WebSocket connection with the server"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the WebSocket server generated the following output for that interaction:"}, {"t": "out", "text": "2023/10/09 20:36:22 Connection from: localhost:1234"}, {"t": "out", "text": "2023/10/09 20:36:25 Received: Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:49 From localhost:1234 read websocket: close 1000 (normal)"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# if a WebSocket server cannot be found at the given address:"}, {"t": "cmd", "text": "go run client.go localhost:1234 ws"}, {"t": "out", "text": "Connecting to: localhost:1234 at ws"}, {"t": "out", "text": "2023/10/09 08:11:20 Error: dial tcp [::1]:1234: connect: connection refused"}, {"t": "note", "text": "# the connection refused message indicates that there is no process"}, {"t": "note", "text": "# listening to port number 1234 on localhost"}], "c10_sendmq": [{"t": "cmd", "text": "go run sendMQ.go"}, {"t": "out", "text": "RabbitMQ producer"}, {"t": "out", "text": "Queue: {Go 0 0}"}, {"t": "out", "text": "Message published to Queue!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run sendMQ.go"}, {"t": "out", "text": "RabbitMQ producer"}, {"t": "out", "text": "Queue: {Go 1 0}"}, {"t": "out", "text": "Message published to Queue!"}, {"t": "note", "text": "# the {Go 1 0} output means that we currently have two messages in"}, {"t": "note", "text": "# the RabbitMQ queue — sendMQ.go writes one message and exits, so it"}, {"t": "note", "text": "# has to be executed multiple times to send multiple messages"}], "c10_readmq": [{"t": "cmd", "text": "go run readMQ.go"}, {"t": "out", "text": "RabbitMQ consumer"}, {"t": "out", "text": "Connected to the RabbitMQ server!"}, {"t": "out", "text": "Received: Writing to RabbitMQ!"}, {"t": "out", "text": "Received: Writing to RabbitMQ!"}, {"t": "note", "text": "# readMQ.go keeps running and waits for new messages — end it on your"}, {"t": "note", "text": "# own by pressing Ctrl + C"}], "c10_module": [{"t": "cmd", "text": "go get github.com/rabbitmq/amqp091-go@none"}, {"t": "out", "text": "go: removed github.com/rabbitmq/amqp091-go v1.8.1"}, {"t": "note", "text": "# after that, go.mod is going to look as follows:"}, {"t": "out", "text": "module github.com/mactsouk/mGo4th/ch10/MQ/consumer"}, {"t": "out", "text": "go 1.21.1"}, {"t": "note", "text": "# to bring go.mod back into its previous state, run go mod tidy"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c11_curlserver": [{"t": "cmd", "text": "curl localhost:1234/"}, {"t": "out", "text": "Thanks for visiting!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# adding a new user — the -v flag shows the request/response details:"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/add -v"}, {"t": "out", "text": "*   Trying ::1..."}, {"t": "out", "text": "* TCP_NODELAY set"}, {"t": "out", "text": "* Connected to localhost (::1) port 1234 (#0)"}, {"t": "out", "text": "> POST /add HTTP/1.1"}, {"t": "out", "text": "> Host: localhost:1234"}, {"t": "out", "text": "> User-Agent: curl/7.64.1"}, {"t": "out", "text": "> Accept: */*"}, {"t": "out", "text": "> Content-Type: application/json"}, {"t": "out", "text": "> Content-Length: 40"}, {"t": "out", "text": ">"}, {"t": "out", "text": "< HTTP/1.1 200 OK"}, {"t": "out", "text": "< Date: Sat, 28 Oct 2023 19:56:45 GMT"}, {"t": "out", "text": "< Content-Length: 0"}, {"t": "out", "text": "<"}, {"t": "out", "text": "* Connection #0 to host localhost left intact"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# adding the same user again — the server is not going to complain"}, {"t": "note", "text": "# (not allowed on a production server, acceptable when experimenting):"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/add"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mihalis\", \"password\" : \"admin\"}' http://localhost:1234/add"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# -H is not followed by a value — the request is rejected because /add"}, {"t": "note", "text": "# does not use the default HTTP method:"}, {"t": "cmd", "text": "curl -H -d '{\"user\": \"admin\"}' http://localhost:1234/add"}, {"t": "err", "text": "curl: (3) URL using bad/illegal format or missing URL"}, {"t": "out", "text": "Error:"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the HTTP method used is not set correctly:"}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"admin\", \"password\": \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "Error:"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"user\": \"admin\", \"password\" : \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "Map - Resource not found!"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/get"}, {"t": "out", "text": "{\"user\": \"mtsouk\", \"password\" : \"admin\"}"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl -H 'Content-Type: application/json' -d '{\"user\": \"mtsouk\", \"password\" : \"admin\"}' http://localhost:1234/delete -X DELETE"}, {"t": "out", "text": "{\"user\": \"mtsouk\", \"password\" : \"admin\"}"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the output generated by the server process for all previous interactions:"}, {"t": "cmd", "text": "go run rServer.go"}, {"t": "out", "text": "Ready to serve at :1234"}, {"t": "out", "text": "2023/10/28 22:56:36 Serving: / from localhost:1234"}, {"t": "out", "text": "2023/10/28 22:56:45 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023/10/28 22:56:45 map[mtsouk:admin]"}, {"t": "out", "text": "2023/10/28 22:57:44 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023/10/28 22:57:44 map[mtsouk:admin]"}, {"t": "out", "text": "2023-10-28 22:59:29 Serving: /add from localhost:1234 POST"}, {"t": "out", "text": "2023-10-28 22:59:29 map[mihalis:admin mtsouk:admin]"}, {"t": "out", "text": "2023-10-28 22:59:47 Serving: /add from localhost:1234 GET"}, {"t": "out", "text": "2023-10-28 23:00:08 Serving: /get from localhost:1234 POST"}, {"t": "out", "text": "2023-10-28 23:00:17 Serving: /get from localhost:1234 GET"}, {"t": "out", "text": "{admin admin}"}, {"t": "out", "text": "2023-10-28 23:00:17 Not found!"}, {"t": "out", "text": "2023-10-28 23:00:32 Serving: /get from localhost:1234 GET"}, {"t": "out", "text": "{mtsouk admin}"}, {"t": "out", "text": "2023-10-28 23:00:32 Found!"}, {"t": "out", "text": "2023-10-28 23:00:45 Serving: /delete from localhost:1234 DELETE"}, {"t": "out", "text": "2023-10-28 23:00:45 {mtsouk admin}"}, {"t": "out", "text": "2023-10-28 23:00:45 map[mihalis:admin]"}, {"t": "out", "text": "2023-10-28 23:00:45 After: map[mihalis:admin]"}], "c11_rcclient": [{"t": "cmd", "text": "go run rClient.go http://localhost:1234"}, {"t": "out", "text": "/add"}, {"t": "out", "text": "u1 Data added: {admin admin} 200"}, {"t": "out", "text": "u2 Data added: {tsoukalos pass} 200"}, {"t": "out", "text": "u3 Return code: 400"}, {"t": "note", "text": "# the third user (var u3 = User{\"\", \"pass\"}) was not added because it"}, {"t": "note", "text": "# does not contain all the required information"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/get"}, {"t": "out", "text": "/get returned: {\"user\":\"admin\",\"password\":\"admin\"}"}, {"t": "out", "text": "/get u1 return code: 200"}, {"t": "out", "text": "/get returned: {\"user\":\"tsoukalos\",\"password\":\"pass\"}"}, {"t": "out", "text": "/get u2 return code: 200"}, {"t": "out", "text": "/get returned: Map - Resource not found!"}, {"t": "out", "text": "/get u3 return code: 404"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/delete"}, {"t": "out", "text": "/delete returned: {\"user\":\"admin\",\"password\":\"admin\"}"}, {"t": "out", "text": "/delete u1 return code: 200"}, {"t": "out", "text": "/delete returned: Delete - Resource not found!"}, {"t": "out", "text": "/delete u1 return code: 404"}, {"t": "out", "text": "/delete returned: {\"user\":\"tsoukalos\",\"password\":\"pass\"}"}, {"t": "out", "text": "/delete u2 return code: 200"}, {"t": "out", "text": "/delete returned: Delete - Resource not found!"}, {"t": "out", "text": "/delete u3 return code: 404"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/time"}, {"t": "out", "text": "/time returned: 200 The current time is: Sat, 28 Oct 2023 23:03:39 EEST"}, {"t": "out", "text": "/time returned: 200 The current time is: Sat, 28 Oct 2023 23:03:40 EEST"}, {"t": "blank", "text": ""}, {"t": "out", "text": "/"}, {"t": "out", "text": "/ returned: 404 with response: Thanks for visiting!"}, {"t": "out", "text": "/what"}, {"t": "out", "text": "/what returned: 404 swith response: Thanks for visiting!"}, {"t": "note", "text": "# the last line keeps the book's typo 'swith' verbatim; the /what request"}, {"t": "note", "text": "# verifies the correct operation of the default handler function"}], "c11_sqlite": [{"t": "cmd", "text": "sqlite3 REST.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .read create_db.sql"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# verifying that the users table is created and contains the entry:"}, {"t": "cmd", "text": "sqlite3 REST.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .schema"}, {"t": "out", "text": "CREATE TABLE users ("}, {"t": "out", "text": "    UserID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "    username TEXT NOT NULL,"}, {"t": "out", "text": "    password TEXT NOT NULL,"}, {"t": "out", "text": "    lastlogin INTEGER,"}, {"t": "out", "text": "    admin INTEGER,"}, {"t": "out", "text": "    active INTEGER"}, {"t": "out", "text": ");"}, {"t": "out", "text": "sqlite> select * from users;"}, {"t": "out", "text": "1|admin|admin|1620922454|1|1"}], "c11_testserver": [{"t": "note", "text": "# the server runs with:  go run main.go restdb.go handlers.go"}, {"t": "cmd", "text": "curl localhost:1234/time"}, {"t": "out", "text": "The current time is: Mon, 30 Oct 2023 19:38:21 EET"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:1234/"}, {"t": "out", "text": "/ is not supported. Thanks for visiting!"}, {"t": "cmd", "text": "curl localhost:1234/doesNotExist"}, {"t": "out", "text": "/doesNotExist is not supported. Thanks for visiting!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# an unsupported HTTP method takes precedence over the user check:"}, {"t": "cmd", "text": "curl -s -X PUT -H 'Content-Type: application/json' localhost:1234/getall"}, {"t": "out", "text": "Method not allowed!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# GET handlers (your output might vary depending on the database):"}, {"t": "cmd", "text": "curl -s -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/getall"}, {"t": "out", "text": "[{\"id\":1,\"username\":\"admin\",\"password\":\"justChanged\",\"lastlogin\":1620922454,\"admin\":1,\"active\":1},{\"id\":2,\"username\":\"\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0},{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0},{\"id\":4,\"username\":\"newUser\",\"password\":\"aPass\",\"lastlogin\":0,\"admin\":0,\"active\":0}]"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/logged"}, {"t": "out", "text": "[{\"id\":1,\"username\":\"admin\",\"password\":\"justChanged\",\"lastlogin\":1620922454,\"admin\":1,\"active\":1}]"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/username/3"}, {"t": "out", "text": "{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0}"}, {"t": "cmd", "text": "curl -X GET -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/getid/mihalis"}, {"t": "out", "text": "{\"id\":3,\"username\":\"mihalis\",\"password\":\"admin\",\"lastlogin\":0,\"admin\":0,\"active\":0}"}, {"t": "note", "text": "# user mihalis has a user ID of 3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# POST handlers — adding the packt user (an array of two JSON records;"}, {"t": "note", "text": "# the first one is the user issuing the command):"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '[{\"username\": \"admin\", \"password\" : \"justChanged\", \"admin\":1}, {\"username\": \"packt\", \"password\" : \"admin\", \"admin\":0} ]' localhost:1234/add"}, {"t": "note", "text": "# adding the same username more than once fails with HTTP/1.1 400 Bad"}, {"t": "note", "text": "# Request (revealed with -v); adding with the credentials of a non-admin"}, {"t": "note", "text": "# user generates the 'Command issued by non-admin user: packt' message"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '{\"username\": \"packt\", \"password\" : \"admin\"}' localhost:1234/login"}, {"t": "cmd", "text": "curl -X POST -H 'Content-Type: application/json' -d '{\"username\": \"packt\", \"password\" : \"admin\"}' localhost:1234/logout"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# PUT handler — changing the password of the admin user from admin to"}, {"t": "note", "text": "# justChanged:"}, {"t": "cmd", "text": "curl -X PUT -H 'Content-Type: application/json' -d '[{\"username\": \"admin\", \"password\" : \"admin\", \"admin\":1}, {\"username\": \"admin\", \"password\" : \"justChanged\", \"admin\":1} ]' localhost:1234/update"}, {"t": "note", "text": "# a non-admin user cannot even change their own password — the generated"}, {"t": "note", "text": "# log message is 'Command issued by non-admin user: packt'"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# DELETE handler — the endpoint returns no output, so -v reveals the code:"}, {"t": "cmd", "text": "curl -X DELETE -H 'Content-Type: application/json' -d '{\"username\": \"admin\", \"password\" : \"justChanged\"}' localhost:1234/username/4 -v"}, {"t": "note", "text": "# HTTP/1.1 200 OK verifies that the user was deleted successfully;"}, {"t": "note", "text": "# deleting the same user again returns HTTP/1.1 404 Not Found"}], "c11_restcli": [{"t": "note", "text": "# the binary was built with:  go build -o rest-cli"}, {"t": "cmd", "text": "./rest-cli time"}, {"t": "out", "text": "The current time is: Wed, 01 Nov 2023 07:37:49 EET"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# listing all users (a small part of the output, as in the book):"}, {"t": "cmd", "text": "./rest-cli list -u admin -p admin"}, {"t": "out", "text": "["}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"id\": 3,"}, {"t": "out", "text": "        \"username\": \"mihalis\","}, {"t": "out", "text": "        \"password\": \"admin\","}, {"t": "out", "text": "        \"lastlogin\": 0,"}, {"t": "out", "text": "        \"admin\": 0,"}, {"t": "out", "text": "        \"active\": 0"}, {"t": "out", "text": "    }"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the logged command when issued with an invalid password — this output"}, {"t": "note", "text": "# is used for debugging purposes:"}, {"t": "cmd", "text": "./rest-cli logged -u admin -p notPass"}, {"t": "out", "text": "&{400 Bad Request 400 HTTP/1.1 1 1 map[Content-Length:[0] Date:[Wed, 01 Nov 2023 05:39:38 GMT]] 0x14000204020 0 [] false false map[] 0x14000132c00 <nil>}"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "./rest-cli add -u admin -p admin --data '{\"Username\":\"newUser\", \"Password\":\"aPass\"}'"}, {"t": "out", "text": "User newUser added."}, {"t": "cmd", "text": "./rest-cli add -u admin -p admin --data '{\"Username\":\"newUser\", \"Password\":\"aPass\"}'"}, {"t": "out", "text": "Status code: 400 Bad Request"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "./rest-cli getid -u admin -p admin --data '{\"Username\":\"newUser\"}'"}, {"t": "out", "text": "User newUser has ID: 4"}, {"t": "cmd", "text": "./rest-cli delete -u admin -p admin --data '{\"ID\":4}'"}, {"t": "out", "text": "User with ID 4 deleted."}, {"t": "note", "text": "# margin note: use the active password of the admin user for the previous"}, {"t": "note", "text": "# commands to be executed correctly"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
