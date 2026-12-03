@@ -3,9 +3,11 @@ package main
 import (
 	"context"      // New import
 	"database/sql" // New import
+	"expvar"       // New import
 	"flag"
 	"io" // DEMO-ONLY import (logger tee for /demo/logs)
 	"os"
+	"runtime" // New import
 	"strings" // New import
 	"sync"    // New import
 	"time"
@@ -153,6 +155,25 @@ func main() {
 	// the logger.
 	// Initialize a new Mailer instance using the settings from the command line
 	// flags, and add it to the application struct.
+	// Publish a new "version" variable in the expvar handler containing our application
+	// version number (currently the constant "1.0.0").
+	expvar.NewString("version").Set(version)
+
+	// Publish the number of active goroutines.
+	expvar.Publish("goroutines", expvar.Func(func() interface{} {
+		return runtime.NumGoroutine()
+	}))
+
+	// Publish the database connection pool statistics.
+	expvar.Publish("database", expvar.Func(func() interface{} {
+		return db.Stats()
+	}))
+
+	// Publish the current Unix timestamp.
+	expvar.Publish("timestamp", expvar.Func(func() interface{} {
+		return time.Now().Unix()
+	}))
+
 	app := &application{
 		config: cfg,
 		logger: logger,

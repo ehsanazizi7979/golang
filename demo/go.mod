@@ -3,6 +3,7 @@ module greenlight.alexedwards.net
 go 1.16
 
 require (
+	github.com/felixge/httpsnoop v1.0.1
 	github.com/go-mail/mail/v2 v2.3.0
 	github.com/julienschmidt/httprouter v1.3.0
 	github.com/lib/pq v1.10.0
@@ -22,3 +23,7 @@ replace golang.org/x/crypto => ./third_party/x-crypto
 replace github.com/go-mail/mail/v2 => ./third_party/x-mail
 
 replace gopkg.in/alexcesaro/quotedprintable.v3 => ./third_party/quotedprintable
+
+// Chapter 19: httpsnoop wraps http.ResponseWriter to capture status code, bytes
+// written and duration (book: `go get github.com/felixge/httpsnoop@v1.0.1`).
+replace github.com/felixge/httpsnoop => ./third_party/httpsnoop

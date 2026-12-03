@@ -117,6 +117,10 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// (early in the chain so even rate-limited responses carry CORS headers), and
 		// the server is started with -cors-trusted-origins for the /ch18 CORS matrix.
 		"/ch18": app.routesV18(),
+		// Chapter 19: same endpoints plus GET /debug/vars (expvar.Handler()), with
+		// the new metrics() middleware outermost — it tallies requests, responses,
+		// processing time and per-status counts for everything on this stage.
+		"/ch19": app.routesV19(),
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -220,6 +224,15 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch18/demo/origins":
 			app.demoOriginsHandler(w, r)
+			return
+		case "/ch19/demo/reset":
+			app.demoMetricsResetHandler(w, r)
+			return
+		case "/ch19/demo/summary":
+			app.demoMetricsSummaryHandler(w, r)
+			return
+		case "/ch19/demo/metrics-flow":
+			app.demoMetricsFlowHandler(w, r)
 			return
 		}
 
