@@ -97,3 +97,24 @@ func (app *application) invalidAuthenticationTokenResponse(w http.ResponseWriter
 	message := "invalid or missing authentication token"
 	app.errorResponse(w, r, http.StatusUnauthorized, message)
 }
+
+// Use the authenticationRequiredResponse() helper to inform the client that they should
+// authenticate before trying again (401 Unauthorized — missing/bad authentication).
+func (app *application) authenticationRequiredResponse(w http.ResponseWriter, r *http.Request) {
+	message := "you must be authenticated to access this resource"
+	app.errorResponse(w, r, http.StatusUnauthorized, message)
+}
+
+// Use the inactiveAccountResponse() helper to inform the user that they need to activate
+// their account (403 Forbidden — authenticated but not allowed).
+func (app *application) inactiveAccountResponse(w http.ResponseWriter, r *http.Request) {
+	message := "your user account must be activated to access this resource"
+	app.errorResponse(w, r, http.StatusForbidden, message)
+}
+
+// Use the notPermittedResponse() helper to inform the client that they are authenticated
+// and activated, but don't have the required permission for the resource (403 Forbidden).
+func (app *application) notPermittedResponse(w http.ResponseWriter, r *http.Request) {
+	message := "your user account doesn't have the necessary permissions to access this resource"
+	app.errorResponse(w, r, http.StatusForbidden, message)
+}

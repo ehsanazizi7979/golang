@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let's Go Further — Chapters 1–16 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication)</title>
+<title>Let's Go Further — Chapters 1–17 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication · Permissions)</title>
 <style>
   :root{
     --bg:#f7f8fa; --fg:#1f2430; --muted:#5b6472; --card:#ffffff; --line:#e3e6ec;
@@ -96,11 +96,11 @@
 <header class="hero">
   <div class="wrap">
     <h1>Let&rsquo;s Go Further — Chapter Summary</h1>
-    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> — the first sixteen chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
+    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> &amp; <strong>Chapter 17: Permission-based Authorization</strong> — the first seventeen chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
     <p class="small">A summary of what the book builds, how the project is set up, how the first HTTP server works, how RESTful routing with <code style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)">httprouter</code> is introduced, how the API learns to speak JSON, how it <em>reads</em> JSON, how it gets a real <strong>PostgreSQL</strong> database (setup, pooling, versioned <strong>SQL migrations</strong>), how it performs <strong>CRUD</strong>, the advanced patterns — <strong>partial updates</strong> with pointer fields and PATCH, <strong>optimistic concurrency control</strong> (version-checked updates → 409), and <strong>context timeouts</strong> on every query — and now how <code>GET /v1/movies</code> grows into a real list endpoint: <strong>query-string parsing &amp; validation</strong>, <strong>PostgreSQL full-text search</strong>, safe <strong>ORDER BY</strong> sorting, <strong>pagination</strong> with <code>LIMIT</code>/<code>OFFSET</code> and window-function <strong>metadata</strong> — plus a <strong>custom JSON logger</strong> (structured levelled entries with properties and stack traces, wired into handlers and <code>http.Server</code>) and <strong>panic-recovery middleware</strong> that answers crashes with a proper JSON 500 — and now a <strong>per-IP token-bucket rate limiter</strong> (<code>x/time/rate</code>, 429s, stale-entry cleanup, flag-driven config) sitting in front of every endpoint — and now <strong>graceful shutdown</strong>: catchable signals (SIGINT/SIGTERM) intercepted in a background goroutine, <code>srv.Shutdown()</code> with a 5-second grace period so in-flight requests still get their responses — and now the turn to <strong>users</strong>: a <code>citext</code> <code>users</code> table, a bcrypt-hashing <code>UserModel</code>, and a validating <code>POST /v1/users</code> registration endpoint — and now <strong>emails</strong>: a reusable <code>internal/mailer</code> package with <code>//go:embed</code>-ed templates and the <code>go-mail</code> dialer, a welcome email dispatched from a panic-safe <code>background()</code> helper (<strong>202 Accepted</strong>) that a <code>sync.WaitGroup</code> lets the graceful shutdown <em>wait for</em> — and now <strong>activation</strong>: a <code>tokens</code> table with a cascading foreign key, <strong><code>crypto/rand</code></strong> base32 tokens stored only as <strong>SHA-256 hashes</strong>, and an idempotent <strong><code>PUT /v1/users/activated</code></strong> that looks the user up via an <strong><code>INNER JOIN</code></strong> — with every code listing and picture from these chapters embedded below.</p>
     <div class="badges">
       <span class="badge">📖 Alex Edwards · © 2021 · v1.0.0</span>
-      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–369</span>
+      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–393</span>
       <span class="badge">🟢 Go 1.16 · PostgreSQL · DigitalOcean</span>
       <span class="badge">🎬 Includes a live demo of the chapters&rsquo; code</span>
     </div>
@@ -127,6 +127,7 @@
     <a href="#ch14">14 · Sending Emails</a>
     <a href="#ch15">15 · Activation</a>
     <a href="#ch16">16 · Authentication</a>
+    <a href="#ch17">17 · Permissions</a>
     <a href="#takeaways">Takeaways</a>
     <a href="#demo">▶ Live demo</a>
   </div>
@@ -7733,6 +7734,694 @@ Content-Length: 56
   <p class="small muted">Chapter 16 done: five authentication options compared (and HTTPS declared non-negotiable), a stateful <code>authentication</code> token scope with JSON tags, <code>POST /v1/tokens/authentication</code> exchanging credentials for a hashed 24-hour token, and an <code>authenticate()</code> middleware that seeds every request context with either the real user or <code>AnonymousUser</code> — behind <code>Vary: Authorization</code> and a <code>WWW-Authenticate: Bearer</code> challenge. Next: <strong>Chapter 17 · Permission-based Authorization</strong> (p. 370) — turning <code>contextGetUser()</code> into actual permissions.</p>
 </section>
 
+<!-- ==================== CHAPTER 17 ==================== -->
+<section class="card" id="ch17">
+  <h2>Chapter 17 — Permission-based Authorization <span class="muted small">(pp. 370–393)</span></h2>
+  <p>When a request leaves <code>authenticate()</code>, the context holds either a real <code>User</code> or the <code>AnonymousUser</code>. This chapter takes the natural next step: <strong>authorization</strong> — deciding what each request is actually allowed to do. Two goals: (1) restrict the <code>/v1/movies</code> endpoints to <em>authenticated and activated</em> users, and (2) layer a <strong>permission-based pattern</strong> on top for fine-grained control over exactly which users can hit which endpoints.</p>
+
+  <h3>17.1 Requiring User Activation <span class="muted small">(pp. 371–377)</span></h3>
+  <p>The first restriction: <code>/v1/movies</code> endpoints may only be used by users who are authenticated (not anonymous) <em>and</em> have activated their account. That&rsquo;s a textbook middleware job — a new <code>requireActivatedUser()</code> that reads the user from the context via <code>contextGetUser()</code>, then checks <code>IsAnonymous()</code> and <code>Activated</code>:</p>
+  <ul class="small">
+    <li><strong>Anonymous</strong> → <strong>401 Unauthorized</strong>: <em>&ldquo;you must be authenticated to access this resource&rdquo;</em>.</li>
+    <li><strong>Authenticated but not activated</strong> → <strong>403 Forbidden</strong>: <em>&ldquo;your user account must be activated to access this resource&rdquo;</em>.</li>
+  </ul>
+  <div class="callout important"><span class="tag">Important</span>
+    <p>A <strong>401 Unauthorized</strong> response should be used when you have missing or bad <em>authentication</em>, and a <strong>403 Forbidden</strong> response should be used afterwards, when the user <em>is</em> authenticated but isn&rsquo;t allowed to perform the requested operation.</p>
+  </div>
+  <p>The two error helpers in <code>cmd/api/errors.go</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/errors.go</span><code>func (app *application) authenticationRequiredResponse(w http.ResponseWriter, r *http.Request) {
+    message := "you must be authenticated to access this resource"
+    app.errorResponse(w, r, http.StatusUnauthorized, message)
+}
+func (app *application) inactiveAccountResponse(w http.ResponseWriter, r *http.Request) {
+    message := "your user account must be activated to access this resource"
+    app.errorResponse(w, r, http.StatusForbidden, message)
+}</code></pre>
+  <p>The middleware itself. Note the signature: it accepts and returns an <code>http.HandlerFunc</code> (not <code>http.Handler</code>) — a small change that lets it wrap our handler functions directly:</p>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go</span><code>func (app *application) requireActivatedUser(next http.HandlerFunc) http.HandlerFunc {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // Use the contextGetUser() helper that we made earlier to retrieve the user 
+        // information from the request context.
+        user := app.contextGetUser(r)
+        // If the user is anonymous, then call the authenticationRequiredResponse() to 
+        // inform the client that they should authenticate before trying again.
+        if user.IsAnonymous() {
+            app.authenticationRequiredResponse(w, r)
+            return
+        }
+        // If the user is not activated, use the inactiveAccountResponse() helper to 
+        // inform them that they need to activate their account.
+        if !user.Activated {
+            app.inactiveAccountResponse(w, r)
+            return
+        }
+        // Call the next handler in the chain.
+        next.ServeHTTP(w, r)
+    })
+}</code></pre>
+  <p>And the updated routes, wrapping the five <code>/v1/movies**</code> endpoints:</p>
+<pre class="file"><span class="bar">File: cmd/api/routes.go</span><code>func (app *application) routes() http.Handler {
+    router := httprouter.New()
+    router.NotFound = http.HandlerFunc(app.notFoundResponse)
+    router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
+    router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+    // Use the requireActivatedUser() middleware on our five /v1/movies** endpoints.
+    router.HandlerFunc(http.MethodGet, "/v1/movies", app.requireActivatedUser(app.listMoviesHandler))
+    router.HandlerFunc(http.MethodPost, "/v1/movies", app.requireActivatedUser(app.createMovieHandler))
+    router.HandlerFunc(http.MethodGet, "/v1/movies/:id", app.requireActivatedUser(app.showMovieHandler))
+    router.HandlerFunc(http.MethodPatch, "/v1/movies/:id", app.requireActivatedUser(app.updateMovieHandler))
+    router.HandlerFunc(http.MethodDelete, "/v1/movies/:id", app.requireActivatedUser(app.deleteMovieHandler))
+    router.HandlerFunc(http.MethodPost, "/v1/users", app.registerUserHandler)
+    router.HandlerFunc(http.MethodPut, "/v1/users/activated", app.activateUserHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/tokens/authentication", app.createAuthenticationTokenHandler)
+    return app.recoverPanic(app.rateLimit(app.authenticate(router)))
+}</code></pre>
+
+  <h4>Demonstration (book output)</h4>
+  <p>Anonymous request → 401:</p>
+<pre class="term"><span class="bar">$ curl -i localhost:4000/v1/movies/1</span><code>$ curl -i localhost:4000/v1/movies/1
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Vary: Authorization
+Www-Authenticate: Bearer
+Date: Fri, 16 Apr 2021 15:59:33 GMT
+Content-Length: 66
+{
+    "error": "you must be authenticated to access this resource"
+}</code></pre>
+  <p>Authenticated-but-inactive (alice) → her token, then 403:</p>
+<pre class="term"><span class="bar">$ curl -d … /v1/tokens/authentication  +  curl -i -H &quot;Authorization: Bearer …&quot; /v1/movies/1</span><code>$ BODY='{"email": "alice@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/v1/tokens/authentication
+{
+    "authentication_token": {
+        "token": "2O4YHHWDHVVWWDNKN2UZR722BU",
+        "expiry": "2021-04-17T18:03:09.598843181+02:00"
+    }
+}
+$ curl -i -H "Authorization: Bearer 2O4YHHWDHVVWWDNKN2UZR722BU" localhost:4000/v1/movies/1
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+Vary: Authorization
+Date: Fri, 16 Apr 2021 16:03:45 GMT
+Content-Length: 76
+{
+    "error": "your user account must be activated to access this resource"
+}</code></pre>
+  <p>Who&rsquo;s activated in the book&rsquo;s database:</p>
+<pre class="term"><span class="bar">psql (book output)</span><code>$ psql $GREENLIGHT_DB_DSN 
+psql (13.2 (Ubuntu 13.2-1.pgdg20.04+1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, bits: 256, compression: off)
+Type "help" for help.
+greenlight=&gt; SELECT email FROM users WHERE activated = true;
+       email       
+-------------------
+ faith@example.com
+(1 row)</code></pre>
+  <p>An activated user (faith) sails through all checks:</p>
+<pre class="term"><span class="bar">$ curl -d … /v1/tokens/authentication  +  curl -H &quot;Authorization: Bearer …&quot; /v1/movies/1</span><code>$ BODY='{"email": "faith@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/v1/tokens/authentication
+{
+    "authentication_token": {
+        "token": "ZFIKQ344EYM5KEP6JL2RHLRPJQ",
+        "expiry": "2021-04-17T18:04:57.513348573+02:00"
+    }
+}
+$ curl -H "Authorization: Bearer ZFIKQ344EYM5KEP6JL2RHLRPJQ" localhost:4000/v1/movies/1
+{
+    "movie": {
+        "id": 1,
+        "title": "Moana",
+        "year": 2016,
+        "runtime": "107 mins",
+        "genres": [
+            "animation",
+            "adventure"
+        ],
+        "version": 1
+    }
+}</code></pre>
+
+  <h4>Splitting up the middleware</h4>
+  <p>One middleware doing two checks couples &ldquo;authenticated&rdquo; with &ldquo;activated&rdquo; — but you might want a check for mere authentication alone. The neat fix: introduce <code>requireAuthenticatedUser()</code> and have <code>requireActivatedUser()</code> <strong>call it automatically</strong>, so there&rsquo;s no duplicated logic:</p>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go</span><code>// Create a new requireAuthenticatedUser() middleware to check that a user is not 
+// anonymous.
+func (app *application) requireAuthenticatedUser(next http.HandlerFunc) http.HandlerFunc {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        user := app.contextGetUser(r)
+        if user.IsAnonymous() {
+            app.authenticationRequiredResponse(w, r)
+            return
+        }
+        next.ServeHTTP(w, r)
+    })
+}
+// Checks that a user is both authenticated and activated.
+func (app *application) requireActivatedUser(next http.HandlerFunc) http.HandlerFunc {
+    // Rather than returning this http.HandlerFunc we assign it to the variable fn.
+    fn := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        user := app.contextGetUser(r)
+        // Check that a user is activated.
+        if !user.Activated {
+            app.inactiveAccountResponse(w, r)
+            return
+        }
+        next.ServeHTTP(w, r)
+    })
+    // Wrap fn with the requireAuthenticatedUser() middleware before returning it.
+    return app.requireAuthenticatedUser(fn)
+}</code></pre>
+  <p>The way that&rsquo;s set up, <code>requireActivatedUser()</code> wraps its inner handler with <code>requireAuthenticatedUser()</code> before returning it — we shouldn&rsquo;t check activation unless we already know <em>who</em> the user is.</p>
+
+  <div class="callout note"><span class="tag">Additional information — in-handler checks</span>
+    <p>If you only have a couple of endpoints needing authorization, it can be easier to do the checks inside the relevant handlers instead of middleware:</p>
+<pre class="file"><span class="bar">example handler</span><code>func (app *application) exampleHandler(w http.ResponseWriter, r *http.Request) {
+    user := app.contextGetUser(r)
+    if user.IsAnonymous() {
+        app.authenticationRequiredResponse(w, r)
+        return
+    }
+    if !user.Activated {
+        app.inactiveAccountResponse(w, r)
+        return
+    }
+    
+    // The rest of the handler logic goes here...
+}
+</code></pre>
+  </div>
+
+  <h3>17.2 Setting up the Permissions Database Table <span class="muted small">(pp. 378–381)</span></h3>
+  <p>Activation gating is useful, but sometimes you want finer control — e.g. let any activated user <em>read</em> movies while only a trusted subset can <em>write</em>. The book introduces two permissions: <code>movies:read</code> and <code>movies:write</code>, aligned with the endpoints like so:</p>
+  <table>
+    <tr><th>Method</th><th>URL Pattern</th><th>Required permission</th></tr>
+      <tr><td>GET</td><td><code>/v1/healthcheck</code></td><td>—</td></tr>
+      <tr><td>GET</td><td><code>/v1/movies</code></td><td>movies:read</td></tr>
+      <tr><td>POST</td><td><code>/v1/movies</code></td><td>movies:write</td></tr>
+      <tr><td>GET</td><td><code>/v1/movies/:id</code></td><td>movies:read</td></tr>
+      <tr><td>PATCH</td><td><code>/v1/movies/:id</code></td><td>movies:write</td></tr>
+      <tr><td>DELETE</td><td><code>/v1/movies/:id</code></td><td>movies:write</td></tr>
+      <tr><td>POST</td><td><code>/v1/users</code></td><td>—</td></tr>
+      <tr><td>PUT</td><td><code>/v1/users/activated</code></td><td>—</td></tr>
+      <tr><td>POST</td><td><code>/v1/tokens/authentication</code></td><td>—</td></tr>
+  </table>
+  <p>Permissions and users are a classic <strong>many-to-many</strong> relationship: one user may have many permissions, and the same permission may belong to many users. The classic relational answer is a <strong>joining table</strong> between the two entities:</p>
+  <div class="grid2">
+    <div>
+      <p class="small muted" style="margin-bottom:4px"><code>users</code></p>
+      <table>
+        <tr><th>id</th><th>email</th></tr>
+        <tr><td>1</td><td>alice@example.com</td></tr>
+        <tr><td>2</td><td>bob@example.com</td></tr>
+      </table>
+      <p class="small muted" style="margin-bottom:4px"><code>permissions</code></p>
+      <table>
+        <tr><th>id</th><th>code</th></tr>
+        <tr><td>1</td><td>movies:read</td></tr>
+        <tr><td>2</td><td>movies:write</td></tr>
+      </table>
+    </div>
+    <div>
+      <p class="small muted" style="margin-bottom:4px"><code>users_permissions</code> (the join)</p>
+      <table>
+        <tr><th>user_id</th><th>permission_id</th></tr>
+        <tr><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td></tr>
+      </table>
+      <p class="small">alice (1) has <code>movies:read</code> only; bob (2) has both. Models will query from both sides:</p>
+      <ul class="small">
+        <li><code>PermissionModel.GetAllForUser(user)</code> → all permissions for a user</li>
+        <li><code>UserModel.GetAllForPermission(permission)</code> → all users with a permission</li>
+      </ul>
+    </div>
+  </div>
+  <p>Create the migration files:</p>
+<pre class="term"><span class="bar">$ migrate create -seq -ext .sql -dir ./migrations add_permissions</span><code>$ migrate create -seq -ext .sql -dir ./migrations add_permissions
+/home/alex/Projects/greenlight/migrations/000006_add_permissions.up.sql
+/home/alex/Projects/greenlight/migrations/000006_add_permissions.down.sql</code></pre>
+  <p>The &ldquo;up&rdquo; migration:</p>
+<pre class="file"><span class="bar">File: migrations/000006_add_permissions.up.sql</span><code>CREATE TABLE IF NOT EXISTS permissions (
+    id bigserial PRIMARY KEY,
+    code text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users_permissions (
+    user_id bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    permission_id bigint NOT NULL REFERENCES permissions ON DELETE CASCADE,
+    PRIMARY KEY (user_id, permission_id)
+);
+-- Add the two permissions to the table.
+INSERT INTO permissions (code)
+VALUES 
+    ('movies:read'),
+    ('movies:write');</code></pre>
+  <ul class="small">
+    <li><strong><code>PRIMARY KEY (user_id, permission_id)</code></strong> — a composite primary key, so the same user/permission combination can only appear once and cannot be duplicated.</li>
+    <li><strong><code>REFERENCES users</code> / <code>REFERENCES permissions</code></strong> — foreign keys ensure the <code>user_id</code> and <code>permission_id</code> values actually exist; both use <code>ON DELETE CASCADE</code> so deleting a user or permission removes the join rows too.</li>
+  </ul>
+  <p>The &ldquo;down&rdquo; migration:</p>
+<pre class="file"><span class="bar">File: migrations/000006_add_permissions.down.sql</span><code>DROP TABLE IF EXISTS users_permissions;
+DROP TABLE IF EXISTS permissions;</code></pre>
+  <p>Run it:</p>
+<pre class="term"><span class="bar">$ migrate -path ./migrations -database $GREENLIGHT_DB_DSN up</span><code>$ migrate -path ./migrations -database $GREENLIGHT_DB_DSN up
+6/u add_permissions (22.74009ms)
+</code></pre>
+
+  <h3>17.3 Setting up the Permissions Model <span class="muted small">(pp. 382–384)</span></h3>
+  <p>A new <code>PermissionModel</code> in <code>internal/data</code>. For now its only job: <code>GetAllForUser()</code> returning all permission codes for a specific user — <code>app.models.Permissions.GetAllForUser(1)</code> → <code>[]string('movies:read', 'movies:write')</code>. The SQL uses two <code>INNER JOIN</code>s to walk permissions → users_permissions → users:</p>
+  <pre class="file"><span class="bar">SQL — permission codes for a specific user</span><code>SELECT permissions.code
+FROM permissions
+INNER JOIN users_permissions ON users_permissions.permission_id = permissions.id
+INNER JOIN users ON users_permissions.user_id = users.id
+WHERE users.id = $1</code></pre>
+  <p>New file <code>internal/data/permissions.go</code>:</p>
+<pre class="file"><span class="bar">File: internal/data/permissions.go</span><code>package data
+import (
+    "context"
+    "database/sql"
+    "time"
+)
+// Define a Permissions slice, which we will use to will hold the permission codes (like
+// "movies:read" and "movies:write") for a single user
+
+// movies:read and movies:write ) for a single user.
+type Permissions []string
+// Add a helper method to check whether the Permissions slice contains a specific 
+// permission code.
+func (p Permissions) Include(code string) bool {
+    for i := range p {
+        if code == p[i] {
+            return true
+        }
+    }
+    return false
+}
+// Define the PermissionModel type.
+type PermissionModel struct {
+    DB *sql.DB
+}
+// The GetAllForUser() method returns all permission codes for a specific user in a 
+// Permissions slice. The code in this method should feel very familiar --- it uses the
+// standard pattern that we've already seen before for retrieving multiple data rows in 
+// an SQL query.
+func (m PermissionModel) GetAllForUser(userID int64) (Permissions, error) {
+    query := `
+        SELECT permissions.code
+        FROM permissions
+        INNER JOIN users_permissions ON users_permissions.permission_id = permissions.id
+        INNER JOIN users ON users_permissions.user_id = users.id
+        WHERE users.id = $1`
+    ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+    defer cancel()
+    rows, err := m.DB.QueryContext(ctx, query, userID)
+    if err != nil {
+        return nil, err
+    }
+    defer rows.Close()
+    var permissions Permissions
+    for rows.Next() {
+        var permission string
+        err := rows.Scan(&amp;permission)
+        if err != nil {
+            return nil, err
+        }
+        permissions = append(permissions, permission)
+    }
+    if err = rows.Err(); err != nil {
+        return nil, err
+    }
+    return permissions, nil
+}</code></pre>
+  <p>And the model joins its parent <code>Models</code> struct:</p>
+<pre class="file"><span class="bar">File: internal/data/models.go</span><code>package data
+...
+type Models struct {
+    Movies      MovieModel
+    Permissions PermissionModel // Add a new Permissions field.
+    Tokens      TokenModel
+    Users       UserModel
+}
+func NewModels(db *sql.DB) Models {
+    return Models{
+        Movies:      MovieModel{DB: db},
+        Permissions: PermissionModel{DB: db}, // Initialize a new PermissionModel instance.
+        Tokens:      TokenModel{DB: db},
+        Users:       UserModel{DB: db},
+    }
+}
+</code></pre>
+
+  <h3>17.4 Checking Permissions <span class="muted small">(pp. 385–389)</span></h3>
+  <p>Conceptually the check is simple:</p>
+  <ol class="small">
+    <li>A new <code>requirePermission()</code> middleware that <strong>accepts a permission code</strong> (e.g. <code>"movies:read"</code>) as an argument.</li>
+    <li>Inside, retrieve the current user and call <code>GetAllForUser()</code> to get their permission slice.</li>
+    <li>Check whether the slice contains the required code — if not, <strong>403 Forbidden</strong>.</li>
+  </ol>
+  <p>The 401-style helper for a failed permission check (yes — a 403):</p>
+<pre class="file"><span class="bar">File: cmd/api/errors.go</span><code>func (app *application) notPermittedResponse(w http.ResponseWriter, r *http.Request) {
+    message := "your user account doesn't have the necessary permissions to access this resource"
+    app.errorResponse(w, r, http.StatusForbidden, message)
+}</code></pre>
+  <p>The middleware. Crucially, <code>requirePermission()</code> wraps <code>requireActivatedUser()</code>, which in turn wraps <code>requireAuthenticatedUser()</code> — <strong>three checks in one</strong>: authenticated (non-anonymous), activated, <em>and</em> holding the specific permission:</p>
+<pre class="file"><span class="bar">File: cmd/api/middleware.go</span><code>// Note that the first parameter for the middleware function is the permission code that
+// we require the user to have.
+func (app *application) requirePermission(code string, next http.HandlerFunc) http.HandlerFunc {
+    fn := func(w http.ResponseWriter, r *http.Request) {
+        // Retrieve the user from the request context.
+        user := app.contextGetUser(r)
+        // Get the slice of permissions for the user.
+        permissions, err := app.models.Permissions.GetAllForUser(user.ID)
+        if err != nil {
+            app.serverErrorResponse(w, r, err)
+            return
+        }
+        // Check if the slice includes the required permission. If it doesn't, then 
+        // return a 403 Forbidden response.
+        if !permissions.Include(code) {
+            app.notPermittedResponse(w, r)
+            return
+        }
+        // Otherwise they have the required permission so we call the next handler in
+        // the chain.
+        next.ServeHTTP(w, r)
+    }
+    // Wrap this with the requireActivatedUser() middleware before returning it.
+    return app.requireActivatedUser(fn)
+}</code></pre>
+  <p>Final routes — read endpoints demand <code>"movies:read"</code>, write endpoints <code>"movies:write"</code>:</p>
+<pre class="file"><span class="bar">File: cmd/api/routes.go</span><code>func (app *application) routes() http.Handler {
+    router := httprouter.New()
+    router.NotFound = http.HandlerFunc(app.notFoundResponse)
+    router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
+    router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+    // Use the requirePermission() middleware on each of the /v1/movies** endpoints,
+    // passing in the required permission code as the first parameter.
+    router.HandlerFunc(http.MethodGet, "/v1/movies", app.requirePermission("movies:read", app.listMoviesHandler))
+    router.HandlerFunc(http.MethodPost, "/v1/movies", app.requirePermission("movies:write", app.createMovieHandler))
+    router.HandlerFunc(http.MethodGet, "/v1/movies/:id", app.requirePermission("movies:read", app.showMovieHandler))
+    router.HandlerFunc(http.MethodPatch, "/v1/movies/:id", app.requirePermission("movies:write", app.updateMovieHandler))
+    router.HandlerFunc(http.MethodDelete, "/v1/movies/:id", app.requirePermission("movies:write", app.deleteMovieHandler))
+    router.HandlerFunc(http.MethodPost, "/v1/users", app.registerUserHandler)
+    router.HandlerFunc(http.MethodPut, "/v1/users/activated", app.activateUserHandler)
+    router.HandlerFunc(http.MethodPost, "/v1/tokens/authentication", app.createAuthenticationTokenHandler)
+    return app.recoverPanic(app.rateLimit(app.authenticate(router)))
+}</code></pre>
+
+  <h4>Demonstration (book output)</h4>
+  <p>At this point no users have any permissions, so the book sets them up via <code>psql</code> — activate alice, give <em>all</em> users <code>movies:read</code>, give faith <code>movies:write</code>, then list the result with <code>array_agg()</code> + <code>GROUP BY</code>:</p>
+<pre class="term"><span class="bar">psql — permission setup (book output)</span><code>-- Set the activated field for alice@example.com to true.
+UPDATE users SET activated = true WHERE email = 'alice@example.com';
+-- Give all users the 'movies:read' permission
+INSERT INTO users_permissions
+SELECT id, (SELECT id FROM permissions WHERE code = 'movies:read') FROM users;
+-- Give faith@example.com the 'movies:write' permission
+INSERT INTO users_permissions
+VALUES (
+    (SELECT id FROM users WHERE email = 'faith@example.com'),
+    (SELECT id FROM permissions WHERE  code = 'movies:write')
+);
+-- List all activated users and their permissions.
+SELECT email, array_agg(permissions.code) as permissions
+FROM permissions
+INNER JOIN users_permissions ON users_permissions.permission_id = permissions.id
+INNER JOIN users ON users_permissions.user_id = users.id
+WHERE users.activated = true
+GROUP BY email;</code></pre>
+<pre class="term"><span class="bar">psql — resulting permissions (book output)</span><code>       email       |        permissions         
+-------------------+----------------------------
+ alice@example.com | {movies:read}
+ faith@example.com | {movies:read,movies:write}
+(2 rows)</code></pre>
+  <p>alice can fetch but not delete:</p>
+<pre class="term"><span class="bar">$ curl (alice) — mint token, GET /v1/movies/1, DELETE /v1/movies/1 (book output)</span><code>$ BODY='{"email": "alice@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/v1/tokens/authentication
+{
+    "authentication_token": {
+        "token": "OPFXEPOYZWMGNWXWKMYIMEGATU",
+        "expiry": "2021-04-17T20:49:39.963768416+02:00"
+    }
+}
+$ curl -H "Authorization: Bearer OPFXEPOYZWMGNWXWKMYIMEGATU" localhost:4000/v1/movies/1
+{
+    "movie": {
+        "id": 1,
+        "title": "Moana",
+        "year": 2016,
+        "runtime": "107 mins",
+        "genres": [
+            "animation",
+            "adventure"
+        ],
+        "version": 1
+    }
+}
+$ curl -X DELETE -H "Authorization: Bearer OPFXEPOYZWMGNWXWKMYIMEGATU" localhost:4000/v1/movies/1
+{
+    "error": "your user account doesn't have the necessary permissions to access this resource"
+}</code></pre>
+  <p>faith has <code>movies:write</code>, so her DELETE succeeds:</p>
+<pre class="term"><span class="bar">$ curl (faith) — mint token, DELETE /v1/movies/1 (book output)</span><code>$ BODY='{"email": "faith@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/v1/tokens/authentication
+{
+    "authentication_token": {
+        "token": "E42XD5OBBBO4MPUPYGLLY2GURE",
+        "expiry": "2021-04-17T20:51:14.924813208+02:00"
+    }
+}
+$ curl -X DELETE -H "Authorization: Bearer E42XD5OBBBO4MPUPYGLLY2GURE" localhost:4000/v1/movies/1
+{
+    "message": "movie successfully deleted"
+}
+</code></pre>
+
+  <h3>17.5 Granting Permissions <span class="muted small">(pp. 390–393)</span></h3>
+  <p>Permissions work — but brand-new users start with none. The fix: automatically grant <code>movies:read</code> on registration. First, an <code>AddForUser()</code> method using a <strong>variadic</strong> <code>codes</code> parameter and a PostgreSQL <code>ANY($2)</code> array:</p>
+  <pre class="file"><span class="bar">SQL — insert permission rows from a code array</span><code>INSERT INTO users_permissions
+SELECT $1, permissions.id FROM permissions WHERE permissions.code = ANY($2)</code></pre>
+  <p>The method (new import <code>github.com/lib/pq</code> for <code>pq.Array()</code>):</p>
+<pre class="file"><span class="bar">File: internal/data/permissions.go (AddForUser)</span><code>// Add the provided permission codes for a specific user. Notice that we're using a 
+// variadic parameter for the codes so that we can assign multiple permissions in a 
+// single call.
+func (m PermissionModel) AddForUser(userID int64, codes ...string) error {
+    query := `
+        INSERT INTO users_permissions
+        SELECT $1, permissions.id FROM permissions WHERE permissions.code = ANY($2)`
+    ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+    defer cancel()
+    _, err := m.DB.ExecContext(ctx, query, userID, pq.Array(codes))
+    return err
+}</code></pre>
+  <p>Then the registration handler grants the permission right after the user row is inserted:</p>
+<pre class="file"><span class="bar">File: cmd/api/users.go</span><code>func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Request) {
+    var input struct {
+        Name     string `json:"name"`
+        Email    string `json:"email"`
+        Password string `json:"password"`
+    }
+    err := app.readJSON(w, r, &amp;input)
+    if err != nil {
+        app.badRequestResponse(w, r, err)
+        return
+    }
+    user := &amp;data.User{
+        Name:      input.Name,
+        Email:     input.Email,
+        Activated: false,
+    }
+
+    err = user.Password.Set(input.Password)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    v := validator.New()
+    if data.ValidateUser(v, user); !v.Valid() {
+        app.failedValidationResponse(w, r, v.Errors)
+        return
+    }
+    err = app.models.Users.Insert(user)
+    if err != nil {
+        switch {
+        case errors.Is(err, data.ErrDuplicateEmail):
+            v.AddError("email", "a user with this email address already exists")
+            app.failedValidationResponse(w, r, v.Errors)
+        default:
+            app.serverErrorResponse(w, r, err)
+        }
+        return
+    }
+    // Add the "movies:read" permission for the new user.
+    err = app.models.Permissions.AddForUser(user.ID, "movies:read")
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    token, err := app.models.Tokens.New(user.ID, 3*24*time.Hour, data.ScopeActivation)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    app.background(func() {
+        data := map[string]interface{}{
+            "activationToken": token.Plaintext,
+            "userID":          user.ID,
+        }
+        err = app.mailer.Send(user.Email, "user_welcome.tmpl", data)
+        if err != nil {
+            app.logger.PrintError(err, nil)
+        }
+    })
+    err = app.writeJSON(w, http.StatusAccepted, envelope{"user": user}, nil)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+    }
+}
+...</code></pre>
+  <p>Register a brand-new user and check:</p>
+<pre class="term"><span class="bar">$ curl -d &quot;$BODY&quot; localhost:4000/v1/users  +  psql join query (book output)</span><code>$ BODY='{"name": "Grace Smith", "email": "grace@example.com", "password": "pa55word"}'
+$ curl -d "$BODY" localhost:4000/v1/users
+{
+    "user": {
+        "id": 8,
+        "created_at": "2021-04-16T21:32:56+02:00",
+        "name": "Grace Smith",
+        "email": "grace@example.com",
+        "activated": false
+    }
+}</code></pre>
+<pre class="term"><span class="bar">psql (book output)</span><code>SELECT email, code FROM users 
+INNER JOIN users_permissions ON users.id = users_permissions.user_id
+INNER JOIN permissions ON users_permissions.permission_id = permissions.id
+WHERE users.email = 'grace@example.com';
+Like so:
+$ psql $GREENLIGHT_DB_DSN
+Password for user greenlight: 
+psql (13.1 (Ubuntu 13.1-1.pgdg20.04+1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, bits: 256, compression: off)
+Type "help" for help.
+greenlight=&gt; SELECT email, code FROM users 
+greenlight-&gt; INNER JOIN users_permissions ON users.id = users_permissions.user_id
+greenlight-&gt; INNER JOIN permissions ON users_permissions.permission_id = permissions.id
+greenlight-&gt; WHERE users.email = 'grace@example.com';
+       email       |    code     
+-------------------+-------------
+ grace@example.com | movies:read
+(1 row)
+</code></pre>
+
+  <h4>Live on this server</h4>
+  <p>The same matrix against the <code>/ch17</code> stage (alice = read only, faith = read+write, carol = auto-granted read but not activated):</p>
+<pre class="term"><span class="bar">LIVE — GET /ch17/v1/movies/1 (anonymous) → 401</span><code>HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 11:34:59 GMT
+Content-Length: 66
+
+{
+	"error": "you must be authenticated to access this resource"
+}
+
+
+</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch17/v1/movies/1 as alice (Bearer) → 200</span><code>HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 11:35:00 GMT
+Content-Length: 156
+
+{
+	"movie": {
+		"id": 1,
+		"title": "Moana",
+		"year": 2016,
+		"runtime": "107 mins",
+		"genres": [
+			"animation",
+			"adventure"
+		],
+		"version": 1
+	}
+}
+
+
+</code></pre>
+<pre class="term"><span class="bar">LIVE — DELETE /ch17/v1/movies/1 as alice → 403 (no movies:write)</span><code>HTTP/1.1 403 Forbidden
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 11:35:00 GMT
+Content-Length: 97
+
+{
+	"error": "your user account doesn't have the necessary permissions to access this resource"
+}
+
+
+</code></pre>
+<pre class="term"><span class="bar">LIVE — DELETE /ch17/v1/movies/1 as faith → 200 (movies:write)</span><code>HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 11:35:01 GMT
+Content-Length: 45
+
+{
+	"message": "movie successfully deleted"
+}
+
+
+</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch17/v1/movies/1 as carol → 403 (not activated)</span><code>HTTP/1.1 403 Forbidden
+Content-Type: application/json
+Vary: Authorization
+Date: Thu, 03 Dec 2026 11:35:04 GMT
+Content-Length: 76
+
+{
+	"error": "your user account must be activated to access this resource"
+}
+
+
+</code></pre>
+<pre class="term"><span class="bar">LIVE — GET /ch17/demo/permissions (all users + their codes)</span><code>{
+	"users": [
+		{
+			"email": "alice@example.com",
+			"activated": true,
+			"permissions": [
+				"movies:read"
+			]
+		},
+		{
+			"email": "carol@example.com",
+			"activated": false,
+			"permissions": [
+				"movies:read"
+			]
+		},
+		{
+			"email": "faith@example.com",
+			"activated": true,
+			"permissions": [
+				"movies:read",
+				"movies:write"
+			]
+		}
+	]
+}</code></pre>
+
+  <div class="callout note"><span class="tag">Demo-only additions (not in the book)</span>
+    <ul class="small" style="margin-bottom:0">
+      <li><strong><code>POST /ch17/demo/reset</code></strong> — empties the users table (cascading to <code>users_permissions</code>) and restores the four sample movies so <code>/v1/movies/1</code> exists.</li>
+      <li><strong><code>POST /ch17/demo/seed</code></strong> — runs the book&rsquo;s <code>psql</code> setup statements as one call (the INSERTs use <code>ON CONFLICT DO NOTHING</code> so the button is repeatable; the composite PK still enforces one row per pair). Under 17.5 the read grant already happens at registration, so its <code>rows_affected</code> is often <code>0</code> — expected.</li>
+      <li><strong><code>GET /ch17/demo/permissions</code></strong> — the book&rsquo;s <code>array_agg</code> listing, extended with <code>LEFT JOIN</code>s so users with zero permissions (and unactivated ones like carol) are visible too.</li>
+      <li><strong><code>GET /ch17/demo/authz-flow</code></strong> — scripted 14-step walk: reset → register alice/faith → seed → mint → alice GET 200 → alice DELETE 403 → faith DELETE 200 → register carol (17.5 auto-grant) → carol 403 → anonymous 401 → permissions dump.</li>
+      <li>The <code>/ch17</code> stage prefix — in the book these paths are plain. Migration <code>000006</code> is applied to the demo database (version <code>6</code>).</li>
+      <li>The shared <code>registerUserHandler</code> now grants <code>movies:read</code> after insert (the chapter-17 final) — registrations on the <code>/ch13</code>–<code>/ch16</code> stages also get the row, which is invisible on those stages (nothing there reads permissions).</li>
+    </ul>
+  </div>
+
+  <p class="small muted">Chapter 17 done: 401-vs-403 discipline, <code>requireAuthenticatedUser</code> → <code>requireActivatedUser</code> → <code>requirePermission(code)</code> chained middleware, a <code>permissions</code> + <code>users_permissions</code> schema with composite PK and cascading FKs, <code>PermissionModel.GetAllForUser/AddForUser</code> (<code>pq.Array</code> + <code>ANY($2)</code>), and <code>movies:read</code> auto-granted at registration. Next: <strong>Chapter 18 · Cross Origin Requests</strong> (p. 394) — the same-origin policy, simple CORS and preflight.</p>
+</section>
+
 <!-- ==================== TAKEAWAYS ==================== -->
 <section class="card" id="takeaways">
   <h2>Key takeaways</h2>
@@ -7898,12 +8587,21 @@ Content-Length: 56
     <li><strong>Context plumbing:</strong> <code>cmd/api/context.go</code> uses a custom <code>contextKey</code> string type (collision-proofing), <code>contextSetUser()</code> / <code>contextGetUser()</code> — the latter <em>panics</em> if the user is missing, because a handler can only be reached after <code>authenticate()</code> has set it. Downstream code tests <code>user.IsAnonymous()</code> instead of nil-checks.</li>
     <li><strong>Demo proof:</strong> <code>/ch16/demo/whoami</code> shows <code>{"anonymous": true, "user": null}</code> with no header vs the real user behind a valid Bearer token, and 401s for invalid/malformed headers; <code>/ch16/demo/auth-flow</code> scripts the full register → mint → identify → reject sequence. The book itself has no endpoint that <em>reads</em> the context user yet — Chapter 17 does.</li>
   </ul>
+
+  <h3>Chapter 17</h3>
+  <ul class="small">
+    <li><strong>401 vs 403, then chain:</strong> <code>authenticationRequiredResponse()</code> (401 — missing/bad authentication) and <code>inactiveAccountResponse()</code> (403 — authenticated but not allowed). The middlewares take and return an <code>http.HandlerFunc</code> so they wrap handlers directly, and they <em>compose</em>: <code>requirePermission(code)</code> wraps <code>requireActivatedUser()</code>, which wraps <code>requireAuthenticatedUser()</code> — one decorator doing three checks (non-anonymous → activated → permission) with zero duplicated logic. (The book also notes the lighter in-handler alternative for just a couple of endpoints.)</li>
+    <li><strong>Permissions schema:</strong> <code>movies:read</code> / <code>movies:write</code> in a <code>permissions</code> table, joined to <code>users</code> via <code>users_permissions</code> — the classic many-to-many bridge with a <strong>composite primary key</strong> <code>(user_id, permission_id)</code> (no duplicate pairs) and <code>ON DELETE CASCADE</code> foreign keys on both sides. Migration <code>000006_add_permissions</code>.</li>
+    <li><strong>PermissionModel:</strong> <code>Permissions []string</code> with an <code>Include(code)</code> helper; <code>GetAllForUser()</code> walks permissions → users_permissions → users with two <code>INNER JOIN</code>s under a 3-second context timeout; <code>AddForUser(userID, codes...)</code> inserts via <code>INSERT … SELECT … WHERE code = ANY($2)</code> using <code>pq.Array()</code> for the parameter.</li>
+    <li><strong>requirePermission(code, next):</strong> loads the user&rsquo;s codes with <code>GetAllForUser()</code>, and if <code>!permissions.Include(code)</code> answers <strong>403</strong> via <code>notPermittedResponse()</code> (<em>&ldquo;your user account doesn&rsquo;t have the necessary permissions…&rdquo;</em>). Routes: GET endpoints demand <code>movies:read</code>, POST/PATCH/DELETE demand <code>movies:write</code> — healthcheck, registration, activation and token endpoints stay open.</li>
+    <li><strong>Grant on registration (17.5):</strong> the register handler calls <code>AddForUser(user.ID, "movies:read")</code> right after <code>Insert()</code>, so every new user starts read-capable — proven live by carol (registered mid-demo: <code>movies:read</code> present, <code>activated: false</code> → still 403 until she activates).</li>
+  </ul>
 </section>
 
 <!-- ==================== LIVE DEMO ==================== -->
 <section class="card" id="demo">
   <h2>▶ Live demo <span class="pill live">LIVE</span></h2>
-  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>fifteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch16</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
+  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>sixteen stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch17</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
 
   <h3>Chapter 2 stage — plain text</h3>
   <div class="btnrow">
@@ -8072,6 +8770,18 @@ Content-Length: 56
     <button class="btn primary" data-m="GET" data-p="/ch16/demo/auth-flow">GET /ch16/demo/auth-flow → full 8-step workflow</button>
     <button class="btn" data-m="GET" data-p="/ch16/demo/tokens">GET /ch16/demo/tokens → tokens table</button>
   </div>
+  <h3>Chapter 17 stage — permission-based authorization</h3>
+  <p class="small muted">The <code>/ch17</code> stage wraps the five movie endpoints in the book&rsquo;s <code>requirePermission("movies:read"/"movies:write")</code> chain. Run reset → register both users → <em>seed</em> (the book&rsquo;s psql setup as one call) → mint Alice&rsquo;s token; the bare <em>GET /v1/movies/1</em> button has no header so it shows the <strong>401</strong> branch. For the Bearer branches (alice 200/403, faith 200, carol 403) hit <em>full workflow</em> — it performs all fourteen steps internally — or use the curl block below. <em>Permissions</em> dumps the <code>array_agg</code> listing for every user.</p>
+  <div class="btnrow">
+    <button class="btn primary" data-m="POST" data-p="/ch17/demo/reset">POST /ch17/demo/reset → users+covies</button>
+    <button class="btn primary" data-m="POST" data-p="/ch17/v1/users" data-b='{"name": "Alice Smith", "email": "alice@example.com", "password": "pa55word"}'>POST alice → 202 (+movies:read)</button>
+    <button class="btn primary" data-m="POST" data-p="/ch17/v1/users" data-b='{"name": "Faith Jones", "email": "faith@example.com", "password": "pa55word"}'>POST faith → 202</button>
+    <button class="btn primary" data-m="POST" data-p="/ch17/demo/seed">POST /ch17/demo/seed → book psql setup</button>
+    <button class="btn" data-m="POST" data-p="/ch17/v1/tokens/authentication" data-b='{"email": "alice@example.com", "password": "pa55word"}'>POST alice credentials → 201 token</button>
+    <button class="btn" data-m="GET" data-p="/ch17/v1/movies/1">GET /v1/movies/1 → 401 (no header)</button>
+    <button class="btn primary" data-m="GET" data-p="/ch17/demo/authz-flow">GET /ch17/demo/authz-flow → full 14-step workflow</button>
+    <button class="btn" data-m="GET" data-p="/ch17/demo/permissions">GET /ch17/demo/permissions → users + codes</button>
+  </div>
   <pre class="resp" id="resp">Response will appear here — pick an endpoint above. ↑</pre>
 
   <h3>Server log <span class="pill ok">/demo/logs</span></h3>
@@ -8208,15 +8918,29 @@ $ curl -i localhost:4000/ch16/demo/whoami -H "Authorization: INVALID"     # 401:
 $ BODY='{"email": "alice@example.com", "password": "wrongpass"}'
 $ curl -d "$BODY" localhost:4000/ch16/v1/tokens/authentication            # 401: invalid authentication credentials
 $ curl localhost:4000/ch16/demo/auth-flow           # demo-only: scripted 8-step flow → 202/201/401/200/200/401/401/200
-$ curl localhost:4000/ch16/demo/tokens              # demo-only: tokens table (activation + authentication scopes)</code></pre>
+$ curl localhost:4000/ch16/demo/tokens              # demo-only: tokens table (activation + authentication scopes)
+
+# chapter 17: requirePermission chain + permissions schema (demo-only /ch17 prefix)
+$ curl -X POST localhost:4000/ch17/demo/reset              # demo-only: users (+users_permissions) cleared, movies restored
+$ curl -d '{"name": "Alice Smith", "email": "alice@example.com", "password": "pa55word"}' localhost:4000/ch17/v1/users   # 202 — auto-granted movies:read (17.5)
+$ curl -d '{"name": "Faith Jones", "email": "faith@example.com", "password": "pa55word"}' localhost:4000/ch17/v1/users   # 202
+$ curl -X POST localhost:4000/ch17/demo/seed               # demo-only: activate alice+faith, read-for-all, faith write (the book's psql block)
+$ curl -d '{"email": "alice@example.com", "password": "pa55word"}' localhost:4000/ch17/v1/tokens/authentication         # 201 → save the token as $ATOK
+$ curl localhost:4000/ch17/v1/movies/1                     # 401: you must be authenticated to access this resource
+$ curl -H "Authorization: Bearer $ATOK" localhost:4000/ch17/v1/movies/1         # 200: Moana (alice has movies:read)
+$ curl -X DELETE -H "Authorization: Bearer $ATOK" localhost:4000/ch17/v1/movies/1  # 403: doesn't have the necessary permissions
+$ curl -d '{"email": "faith@example.com", "password": "pa55word"}' localhost:4000/ch17/v1/tokens/authentication         # 201 → save as $FTOK
+$ curl -X DELETE -H "Authorization: Bearer $FTOK" localhost:4000/ch17/v1/movies/1  # 200: movie successfully deleted (movies:write)
+$ curl localhost:4000/ch17/demo/permissions                # demo-only: alice [read] · faith [read,write] · carol [read] (17.5 auto-grant)
+$ curl localhost:4000/ch17/demo/authz-flow                 # demo-only: scripted 14-step workflow (200/202/202/200/201/201/200/403/200/202/201/403/401/200)</code></pre>
 </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13 and 16 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails.)</p>
-    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch16</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-16 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code>), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code>) plus the new <code>cmd/api/tokens.go</code> and <code>cmd/api/context.go</code> — used by the <code>/ch15</code> and <code>/ch16</code> stages, with demo-only <code>/ch16/demo/whoami</code> and <code>/ch16/demo/auth-flow</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all four third-party dependencies live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
+    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) and Chapter 17 <em>Permission-based Authorization</em> (pp. 370–393) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13, 16 and 17 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails.)</p>
+    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch17</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-17 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code> + the <code>movies:read</code> grant on registration), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code> + the <code>requirePermission</code> → <code>requireActivatedUser</code> → <code>requireAuthenticatedUser</code> chain), the new <code>internal/data/permissions.go</code>, <code>cmd/api/tokens.go</code>, <code>cmd/api/context.go</code> and <code>cmd/api/ch17.go</code> (migration <code>000006</code> applied) — used by the <code>/ch15</code>–<code>/ch17</code> stages, with demo-only <code>/ch16/demo/whoami</code>, <code>/ch16/demo/auth-flow</code>, <code>/ch17/demo/seed</code>, <code>/ch17/demo/permissions</code> and <code>/ch17/demo/authz-flow</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all four third-party dependencies live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
   </div>
 </footer>
 

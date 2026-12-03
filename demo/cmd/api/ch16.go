@@ -20,6 +20,15 @@ func (app *application) routesV16() http.Handler {
 	router.NotFound = http.HandlerFunc(app.notFoundResponse)
 	router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
 
+	// Register the endpoints from the book's routes() listing: healthcheck and the
+	// five /v1/movies endpoints plus the user/token endpoints.
+	router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+	router.HandlerFunc(http.MethodGet, "/v1/movies", app.listMoviesHandlerV9)
+	router.HandlerFunc(http.MethodPost, "/v1/movies", app.createMovieHandlerV7)
+	router.HandlerFunc(http.MethodGet, "/v1/movies/:id", app.showMovieHandlerV7)
+	router.HandlerFunc(http.MethodPatch, "/v1/movies/:id", app.updateMovieHandlerV8)
+	router.HandlerFunc(http.MethodDelete, "/v1/movies/:id", app.deleteMovieHandlerV7)
+
 	// Register the user authentication endpoints.
 	router.HandlerFunc(http.MethodPost, "/v1/users", app.registerUserHandler)
 	router.HandlerFunc(http.MethodPut, "/v1/users/activated", app.activateUserHandler)

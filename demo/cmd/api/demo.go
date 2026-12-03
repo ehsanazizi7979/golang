@@ -109,6 +109,10 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// tokens, and the chain gains the authenticate() middleware (anonymous or
 		// Bearer-authenticated context user).
 		"/ch16": app.routesV16(),
+		// Chapter 17: the five /v1/movies endpoints are wrapped with
+		// requirePermission("movies:read"/"movies:write"), which chains through
+		// requireActivatedUser() → requireAuthenticatedUser().
+		"/ch17": app.routesV17(),
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -191,6 +195,18 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 			return
 		case "/ch16/demo/auth-flow":
 			app.demoAuthFlowHandler(w, r)
+			return
+		case "/ch17/demo/reset":
+			app.demoResetV17Handler(w, r)
+			return
+		case "/ch17/demo/seed":
+			app.demoSeedPermissionsHandler(w, r)
+			return
+		case "/ch17/demo/permissions":
+			app.demoPermissionsHandler(w, r)
+			return
+		case "/ch17/demo/authz-flow":
+			app.demoAuthzFlowHandler(w, r)
 			return
 		}
 
