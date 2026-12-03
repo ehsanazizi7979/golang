@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–9 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–10 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–9 · pp. 1–426</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–10 · pp. 1–466</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -424,18 +424,42 @@ footer{
   <a class="sub" href="#ch9-clienttimeout">Client-side timeout</a>
   <a class="sub" href="#ch9-servertimeout">Server-side timeout</a>
   <a href="#ch9-summary">9 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 10 · Working with TCP/IP and WebSocket</div>
+  <a href="#ch10-overview">Chapter at a glance</a>
+  <a href="#ch10-tcpip">1 · TCP/IP</a>
+  <a class="sub" href="#ch10-nc">The nc(1) utility</a>
+  <a class="sub" href="#ch10-netpkg">The net package</a>
+  <a href="#ch10-tcpclient">2 · Developing a TCP client</a>
+  <a class="sub" href="#ch10-dial">With net.Dial()</a>
+  <a class="sub" href="#ch10-dialtcp">With net.DialTCP()</a>
+  <a href="#ch10-tcpservers">3 · Developing a TCP server</a>
+  <a class="sub" href="#ch10-listen">With net.Listen()</a>
+  <a class="sub" href="#ch10-listentcp">With net.ListenTCP()</a>
+  <a href="#ch10-udpclient">4 · Developing a UDP client</a>
+  <a href="#ch10-udpserver">5 · Developing a UDP server</a>
+  <a href="#ch10-conctcp">6 · Concurrent TCP servers</a>
+  <a href="#ch10-wsserver">7 · Creating a WebSocket server</a>
+  <a class="sub" href="#ch10-wsimpl">The server implementation</a>
+  <a class="sub" href="#ch10-websocat">Using websocat</a>
+  <a href="#ch10-wsclient">8 · Creating a WebSocket client</a>
+  <a href="#ch10-rabbitmq">9 · Working with RabbitMQ</a>
+  <a class="sub" href="#ch10-mqrun">Running RabbitMQ</a>
+  <a class="sub" href="#ch10-mqwrite">Writing to RabbitMQ</a>
+  <a class="sub" href="#ch10-mqread">Reading from RabbitMQ</a>
+  <a class="sub" href="#ch10-mqremove">Removing a module</a>
+  <a href="#ch10-summary">10 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–9 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–10 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)<br>Ch. 10: Working with TCP/IP and WebSocket (pp. 427–466)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">182 code listings</span>
+      <span class="badge">195 code listings</span>
       <span class="badge">12 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -12449,6 +12473,1060 @@ TCP, UDP, and WebSocket — the subjects of the next chapter.</p>
   <li>Official Docker Go images — <a href="https://hub.docker.com/_/golang/">hub.docker.com/_/golang</a></li>
 </ul>
 
+</section>
+
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch10-top">
+  <div class="kicker">Chapter 10</div>
+  <h2>Working with TCP/IP and WebSocket</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 427–466</p>
+  <div class="meta">
+    <span class="badge">net package · TCP · UDP</span>
+    <span class="badge">WebSocket</span>
+    <span class="badge">RabbitMQ</span>
+    <span class="badge plain">13 code listings</span>
+  </div>
+</div>
+
+<!-- ================= 10.0 OVERVIEW ================= -->
+<section id="ch10-overview">
+<h2><span class="num">10.0</span>Chapter at a glance</h2>
+<p class="lead">TCP/IP is the foundation of the Internet, and being able to create TCP/IP
+servers and clients is essential when developing network services. This chapter works with the
+lower-level protocols of TCP/IP — <strong>TCP and UDP</strong> — with the help of the
+<code class="inl">net</code> package, and additionally illustrates the development of servers
+and clients for the <strong>WebSocket</strong> protocol (which is based on HTTP) and how to
+interact with <strong>RabbitMQ</strong>, an open-source message broker. The Go code of the TCP
+and UDP utilities allows you to create your own advanced TCP/IP services, because the core
+principles and logic of TCP/IP remain the same.</p>
+<ul>
+  <li><strong>The chapter covers:</strong> TCP/IP · the net package · developing a TCP client ·
+      developing a TCP server · developing a UDP client · developing a UDP server · developing
+      concurrent TCP servers · creating a WebSocket server · creating a WebSocket client ·
+      working with RabbitMQ.</li>
+  <li><strong>WebSocket</strong> provides full-duplex communication channels over a single TCP
+      connection; <strong>message brokers</strong> such as RabbitMQ and Apache Kafka are famous
+      for their speed, which is the main reason for including them in workflows that process
+      lots of data.</li>
+  <li><strong>This chapter has no figures</strong> — all the material is code and terminal
+      sessions.</li>
+</ul>
+</section>
+
+<!-- ================= 10.1 TCP/IP ================= -->
+<section id="ch10-tcpip">
+<h2><span class="num">10.1</span>TCP/IP</h2>
+<p class="lead">TCP/IP is a family of protocols that help the Internet operate; its name comes
+from its two most well-known protocols: TCP and IP.</p>
+<p><strong>TCP</strong> (Transmission Control Protocol) transmits data between machines using
+segments (TCP packets) and is a <strong>reliable</strong> protocol: it makes sure that every
+packet is delivered without extra code from the programmer — if there is no proof of packet
+delivery, TCP resends that packet. When a TCP connection is established, a <strong>full-duplex
+virtual circuit</strong>, similar to a telephone call, is created between the two machines,
+which constantly communicate to make sure data is sent and received correctly. The TCP header
+of each packet includes the source and destination port fields; together with the source and
+destination IP addresses they uniquely identify every single TCP connection.</p>
+<p><strong>IP</strong> (Internet Protocol) is <em>not</em> reliable by nature. It encapsulates
+the data that travels over a TCP/IP network and is responsible for delivering packets from the
+source host to the destination host according to the IP addresses. Although dedicated devices
+called routers perform IP routing, every TCP/IP device has to perform some basic routing.</p>
+<ul>
+  <li><strong>IPv4 vs IPv6:</strong> an IPv4 address uses 32 bits — a total of 2<sup>32</sup>
+      (4,294,967,296) addresses, format <code class="inl">10.20.32.245</code> — while IPv6 uses
+      128 bits, format <code class="inl">3fce:1706:4523:3:150:f8ff:fe21:56cf</code>. IPv4 is
+      about to run out of addresses, which is the main reason IPv6 was created.</li>
+  <li><strong>UDP</strong> (User Datagram Protocol) is based on IP and is also unreliable. It
+      is simpler than TCP mainly because it is not reliable by design: UDP messages can be
+      lost, duplicated, or arrive out of order, and packets can arrive faster than the
+      recipient can process them. UDP is used when <strong>speed is more important than
+      reliability</strong>.</li>
+</ul>
+<h3 id="ch10-nc">The nc(1) command line utility</h3>
+<p>The <code class="inl">nc(1)</code> utility — also called <code class="inl">netcat(1)</code> —
+is very convenient for testing TCP/IP servers and clients: everything that involves TCP and
+UDP as well as IPv4 and IPv6, including opening TCP connections, sending and receiving UDP
+messages, and acting as a TCP server. As a client for a TCP service listening on port 1234 at
+10.10.1.123: <code class="inl">nc 10.10.1.123 1234</code>. The <code class="inl">-l</code>
+option makes netcat(1) act as a server and listen for incoming connections at the given port;
+by default it uses TCP, but the <code class="inl">-u</code> flag switches it to UDP (client or
+server); <code class="inl">-v</code> and <code class="inl">-vv</code> generate verbose output
+for troubleshooting.</p>
+<h3 id="ch10-netpkg">The net package</h3>
+<p>The <code class="inl">net</code> package of the Go Standard Library is all about TCP/IP,
+UDP, domain name resolution, and UNIX domain sockets. <code class="inl">net.Dial()</code>
+connects to a network as a client, while <code class="inl">net.Listen()</code> tells a Go
+program to accept incoming network connections and thus act as a server. The return value of
+both is of the <code class="inl">net.Conn</code> data type, which implements
+<code class="inl">io.Reader</code> and <code class="inl">io.Writer</code> — you can read and
+write to a <code class="inl">net.Conn</code> connection using file-I/O-style code. The first
+parameter of both is the network type: for <code class="inl">net.Dial()</code> the valid values
+are <code class="inl">tcp</code>, <code class="inl">tcp4</code>, <code class="inl">tcp6</code>,
+<code class="inl">udp</code>, <code class="inl">udp4</code>, <code class="inl">udp6</code>,
+<code class="inl">ip</code>, <code class="inl">ip4</code>, <code class="inl">ip6</code>,
+<code class="inl">unix</code>, <code class="inl">unixgram</code>, and
+<code class="inl">unixpacket</code>; for <code class="inl">net.Listen()</code> they are
+<code class="inl">tcp</code>, <code class="inl">tcp4</code>, <code class="inl">tcp6</code>,
+<code class="inl">unix</code>, and <code class="inl">unixpacket</code>.</p>
+<p class="note">When creating TCP/IP server processes, remember that port numbers 0–1024 have
+restricted access and can only be used by the root user — running a process with root
+privileges is a security risk and must be avoided.</p>
+</section>
+
+<!-- ================= 10.2 DEVELOPING A TCP CLIENT ================= -->
+<section id="ch10-tcpclient">
+<h2><span class="num">10.2</span>Developing a TCP client</h2>
+<p class="lead">This section presents two equivalent ways of developing TCP clients.</p>
+<h3 id="ch10-dial">Developing a TCP client with net.Dial()</h3>
+<p>The most widely used way is implemented in <code class="inl">tcpC.go</code>: a successful
+<code class="inl">net.Dial("tcp", connect)</code> call returns an open connection (a
+<code class="inl">net.Conn</code> interface), a generic stream-oriented network connection. The
+last part of the client keeps reading user input until the word <code class="inl">STOP</code>
+is given — the client waits for the server response before terminating after STOP, because the
+server might have a useful answer for us. All user input is sent to the open TCP connection
+with <code class="inl">fmt.Fprintf()</code>, and <code class="inl">bufio.NewReader()</code>
+reads data from the connection just like a regular file.</p>
+
+<div class="card" data-session="c10_tcpc">
+  <div class="card-head">
+    <span class="fname">📄 tcpC.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;430–432</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The book warns: the reason for not checking the error value returned by the ReadString call is simplicity — we should never ignore errors. In the session, the &gt;&gt; lines are what you type; the -&gt; lines are the nc(1) server's replies.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strings&quot;
+)
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide host:port.&quot;)
+        return
+    }
+    connect := arguments[1]
+    c, err := net.Dial(&quot;tcp&quot;, connect)
+    if err != nil {
+        fmt.Println(err)
+        os.Exit(5)
+    }
+    reader := bufio.NewReader(os.Stdin)
+    for {
+        fmt.Print(&quot;&gt;&gt; &quot;)
+        text, _ := reader.ReadString(&#x27;\n&#x27;)
+        fmt.Fprintf(c, &quot;%s\n&quot;, text)
+        message, _ := bufio.NewReader(c).ReadString(&#x27;\n&#x27;)
+        fmt.Print(&quot;-&gt;: &quot; + message)
+        if strings.TrimSpace(string(text)) == &quot;STOP&quot; {
+            fmt.Println(&quot;TCP client exiting...&quot;)
+            return
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch10-dialtcp">Developing a TCP client that uses net.DialTCP()</h3>
+<p>The alternative differs only in the functions used to establish the connection —
+<code class="inl">net.DialTCP()</code> and <code class="inl">net.ResolveTCPAddr()</code> — and
+not in the functionality of the client.
+<code class="inl">net.ResolveTCPAddr()</code> resolves the given address to a
+<code class="inl">*net.TCPAddr</code> value, a structure representing the address of a TCP
+endpoint; UNIX treats network connections as files, so packages such as bufio are still
+needed.</p>
+
+<div class="card" data-session="c10_otcpclient">
+  <div class="card-head">
+    <span class="fname">📄 otherTCPclient.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;432–434</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The author's opinion: he prefers the implementation found in tcpC.go because it uses more generic functions — but this is just personal taste.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strings&quot;
+)
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide a server:port string!&quot;)
+        return
+    }
+    connect := arguments[1]
+    tcpAddr, err := net.ResolveTCPAddr(&quot;tcp4&quot;, connect)
+    if err != nil {
+        fmt.Println(&quot;ResolveTCPAddr:&quot;, err)
+        return
+    }
+    conn, err := net.DialTCP(&quot;tcp4&quot;, nil, tcpAddr)
+    if err != nil {
+        fmt.Println(&quot;DialTCP:&quot;, err)
+        return
+    }
+    reader := bufio.NewReader(os.Stdin)
+    for {
+        fmt.Print(&quot;&gt;&gt; &quot;)
+        text, _ := reader.ReadString(&#x27;\n&#x27;)
+        fmt.Fprintf(conn, text+&quot;\n&quot;)
+        message, _ := bufio.NewReader(conn).ReadString(&#x27;\n&#x27;)
+        fmt.Print(&quot;-&gt;: &quot; + message)
+        if strings.TrimSpace(string(text)) == &quot;STOP&quot; {
+            fmt.Println(&quot;TCP client exiting...&quot;)
+            conn.Close()
+            return
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.3 DEVELOPING A TCP SERVER ================= -->
+<section id="ch10-tcpservers">
+<h2><span class="num">10.3</span>Developing a TCP server</h2>
+<p class="lead">Two ways of developing TCP servers that can interact with TCP clients, just as
+we did with the TCP client.</p>
+<h3 id="ch10-listen">Developing a TCP server with net.Listen()</h3>
+<p>The server presented in this subsection returns the current date and time to the client in
+a single network packet. <code class="inl">net.Listen()</code> listens for connections, and
+the <code class="inl">Accept()</code> method waits for the next connection and returns a
+generic <code class="inl">net.Conn</code> variable with the client information. If the second
+parameter of <code class="inl">net.Listen()</code> contains a port number without an IP
+address or hostname, it listens to all available IP addresses of the local system.</p>
+
+<div class="card" data-session="c10_tcps">
+  <div class="card-head">
+    <span class="fname">📄 tcpS.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;434–436</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Unusual quirk of this server: it can only serve the FIRST TCP client that connects, because the Accept() call is outside the for loop and is called only once — each individual client should be served by a different Accept() call. Correcting that is left as an exercise for the reader. The server sends the time formatted with time.RFC3339.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide port number&quot;)
+        return
+    }
+    PORT := &quot;:&quot; + arguments[1]
+    l, err := net.Listen(&quot;tcp&quot;, PORT)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer l.Close()
+    c, err := l.Accept()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    for {
+        netData, err := bufio.NewReader(c).ReadString(&#x27;\n&#x27;)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        if strings.TrimSpace(string(netData)) == &quot;STOP&quot; {
+            fmt.Println(&quot;Exiting TCP server!&quot;)
+            return
+        }
+        fmt.Print(&quot;-&gt; &quot;, string(netData))
+        t := time.Now()
+        myTime := t.Format(time.RFC3339) + &quot;\n&quot;
+        c.Write([]byte(myTime))
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch10-listentcp">Developing a TCP server that uses net.ListenTCP()</h3>
+<p>This alternative version implements the <strong>echo service</strong>: the server sends
+back to the client the data that was received from it. As before, due to the place where
+<code class="inl">Accept()</code> is called, this implementation can work with a single client
+only — used for reasons of simplicity; the concurrent TCP server developed later puts the
+<code class="inl">Accept()</code> call inside an endless for loop.</p>
+
+<div class="card" data-session="c10_otcpserver">
+  <div class="card-head">
+    <span class="fname">📄 otherTCPserver.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;437–439</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">strings.TrimSpace() removes space characters from the input before comparing it with STOP; once STOP is received the server closes the connection with Close().</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strings&quot;
+)
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide a port number!&quot;)
+        return
+    }
+    SERVER := &quot;localhost&quot; + &quot;:&quot; + arguments[1]
+    s, err := net.ResolveTCPAddr(&quot;tcp&quot;, SERVER)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    l, err := net.ListenTCP(&quot;tcp&quot;, s)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    buffer := make([]byte, 1024)
+    conn, err := l.Accept()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    for {
+        n, err := conn.Read(buffer)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        if strings.TrimSpace(string(buffer[0:n])) == &quot;STOP&quot; {
+            fmt.Println(&quot;Exiting TCP server!&quot;)
+            conn.Close()
+            return
+        }
+        fmt.Print(&quot;&gt; &quot;, string(buffer[0:n-1]), &quot;\n&quot;)
+        _, err = conn.Write(buffer)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.4 DEVELOPING A UDP CLIENT ================= -->
+<section id="ch10-udpclient">
+<h2><span class="num">10.4</span>Developing a UDP client</h2>
+<p class="lead">The UDP client declares that we are using UDP and connects to the UDP server
+specified by the return value of <code class="inl">net.ResolveUDPAddr()</code>; the actual
+connection is initiated using <code class="inl">net.DialUDP()</code>. The details of the
+connected UDP server are found by calling the <code class="inl">RemoteAddr()</code> method,
+data is written with <code class="inl">Write()</code>, and read back from the UDP connection
+with <code class="inl">ReadFromUDP()</code>. The for loop keeps going forever until the STOP
+keyword is received as input or the program is terminated in some other way.</p>
+
+<div class="card" data-session="c10_udpc">
+  <div class="card-head">
+    <span class="fname">📄 udpC.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;439–441</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">In the book's session the UDP server side is implemented with nc(1) as nc -l -u 1234 — the client sent Hello! and received Hi from the server. back; the second exchange went with the nc server running as nc -l -u 1234.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strings&quot;
+)
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide a host:port string&quot;)
+        return
+    }
+    CONNECT := arguments[1]
+    s, err := net.ResolveUDPAddr(&quot;udp4&quot;, CONNECT)
+    c, err := net.DialUDP(&quot;udp4&quot;, nil, s)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Printf(&quot;The UDP server is %s\n&quot;, c.RemoteAddr().String())
+    defer c.Close()
+    reader := bufio.NewReader(os.Stdin)
+    for {
+        fmt.Print(&quot;&gt;&gt; &quot;)
+        text, _ := reader.ReadString(&#x27;\n&#x27;)
+        data := []byte(text + &quot;\n&quot;)
+        _, err = c.Write(data)
+        if strings.TrimSpace(string(data)) == &quot;STOP&quot; {
+            fmt.Println(&quot;Exiting UDP client!&quot;)
+            return
+        }
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        buffer := make([]byte, 1024)
+        n, _, err := c.ReadFromUDP(buffer)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        fmt.Printf(&quot;Reply: %s\n&quot;, string(buffer[0:n]))
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.5 DEVELOPING A UDP SERVER ================= -->
+<section id="ch10-udpserver">
+<h2><span class="num">10.5</span>Developing a UDP server</h2>
+<p class="lead">The UDP server generates and returns random numbers to its clients.
+<code class="inl">net.ListenUDP("udp4", s)</code> makes the process a server for the udp4
+protocol using the details specified by its second parameter. The
+<code class="inl">ReadFromUDP()</code> and <code class="inl">WriteToUDP()</code> methods read
+from and write to a UDP connection; additionally, due to the way UDP operates, the UDP server
+can serve multiple clients. The server terminates when <strong>any one</strong> of the clients
+sends the STOP message; aside from this, the for loop keeps running forever.</p>
+
+<div class="card" data-session="c10_udps">
+  <div class="card-head">
+    <span class="fname">📄 udpS.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;441–443</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">random() uses rand.Intn(max-min) + min, seeded with rand.Seed(time.Now().Unix()); random(1, 1001) generates the numbers the server sends back.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;math/rand&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strconv&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+func random(min, max int) int {
+    return rand.Intn(max-min) + min
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide a port number!&quot;)
+        return
+    }
+    PORT := &quot;:&quot; + arguments[1]
+    s, err := net.ResolveUDPAddr(&quot;udp4&quot;, PORT)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    connection, err := net.ListenUDP(&quot;udp4&quot;, s)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer connection.Close()
+    buffer := make([]byte, 1024)
+    rand.Seed(time.Now().Unix())
+    for {
+        n, addr, err := connection.ReadFromUDP(buffer)
+        fmt.Print(&quot;-&gt; &quot;, string(buffer[0:n-1]))
+        if strings.TrimSpace(string(buffer[0:n])) == &quot;STOP&quot; {
+            fmt.Println(&quot;Exiting UDP server!&quot;)
+            return
+        }
+        data := []byte(strconv.Itoa(random(1, 1001)))
+        fmt.Printf(&quot;data: %s\n&quot;, string(data))
+        _, err = connection.WriteToUDP(data, addr)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.6 DEVELOPING CONCURRENT TCP SERVERS ================= -->
+<section id="ch10-conctcp">
+<h2><span class="num">10.6</span>Developing concurrent TCP servers</h2>
+<p class="lead">This section teaches a pattern for developing concurrent TCP servers — servers
+that use separate goroutines to serve their clients following a successful
+<code class="inl">Accept()</code> call, so they can serve multiple TCP clients at the same
+time. This is how real-world production servers and services are implemented. Each TCP client
+is served by a separate goroutine that executes <code class="inl">handleConnection()</code>,
+which frees the server process to accept new connections; the STOP keyword stops the goroutine
+of the current client connection, while the server process and all other active client
+connections keep running.</p>
+
+<div class="card" data-session="c10_conctcp">
+  <div class="card-head">
+    <span class="fname">📄 concTCP.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;445–446</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">handleConnection() sends back a message indicating the total number of TCP clients that have been served so far; the fmt.Print(dot) at its start just informs us that a new client has been connected. Use the presented technique and code as a template for developing your own concurrent TCP servers.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;net&quot;
+    &quot;os&quot;
+    &quot;strconv&quot;
+    &quot;strings&quot;
+)
+
+var count = 0
+
+func handleConnection(c net.Conn, myCount int) {
+    fmt.Print(&quot;.&quot;)
+    netData, err := bufio.NewReader(c).ReadString(&#x27;\n&#x27;)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    for {
+        temp := strings.TrimSpace(string(netData))
+        if temp == &quot;STOP&quot; {
+            break
+        }
+        fmt.Println(temp)
+        counter := &quot;Client number: &quot; + strconv.Itoa(myCount) + &quot;\n&quot;
+        c.Write([]byte(string(counter)))
+    }
+    defer c.Close()
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Please provide a port number!&quot;)
+        os.Exit(5)
+    }
+    PORT := &quot;:&quot; + arguments[1]
+    l, err := net.Listen(&quot;tcp4&quot;, PORT)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer l.Close()
+    for {
+        c, err := l.Accept()
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        go handleConnection(c, count)
+        count++
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.7 CREATING A WEBSOCKET SERVER ================= -->
+<section id="ch10-wsserver">
+<h2><span class="num">10.7</span>Creating a WebSocket server</h2>
+<p class="lead">The WebSocket protocol provides full-duplex (transmission of data in two
+directions simultaneously) communication channels over a single TCP connection. It is defined
+in RFC 6455 and uses <code class="inl">ws://</code> and <code class="inl">wss://</code> instead
+of <code class="inl">http://</code> and <code class="inl">https://</code>, so a client begins a
+WebSocket connection with a URL starting with <code class="inl">ws://</code>. This section
+develops a small yet fully functional WebSocket server using the
+<strong>gorilla/websocket</strong> module; the server implements the echo service.</p>
+<ul>
+  <li><strong>Why WebSocket instead of HTTP?</strong> A WebSocket connection is a full-duplex,
+      bidirectional channel (the server does not need to wait to read from a client to send
+      data, and vice versa); WebSocket connections are raw TCP sockets without the overhead of
+      establishing an HTTP connection; they can also carry HTTP data — although plain HTTP
+      connections cannot work as WebSocket connections.</li>
+  <li>WebSocket connections live until they are killed, so there is no need to reopen them all
+      the time; they can be used for real-time web applications; data can be sent from the
+      server to the client at any time without the client requesting it; and WebSocket is part
+      of the HTML5 specification, supported by all modern web browsers.</li>
+  <li>The <code class="inl">golang.org/x/net/websocket</code> package offers another way of
+      developing WebSocket clients and servers, but according to its documentation it lacks
+      some features — the advice is to use gorilla/websocket (the one used here) or
+      nhooyr.io/websocket instead.</li>
+</ul>
+<h3 id="ch10-wsimpl">The implementation of the server</h3>
+<p>The code is put inside
+<code class="inl">~/go/src/github.com/mactsouk/mGo4th/ch10/ws</code> — the server directory
+contains the server implementation, the client directory the WebSocket client. The single most
+important call is <code class="inl">Upgrader.Upgrade</code>, which upgrades an HTTP connection
+to a WebSocket connection; after that, HTTP-protocol statements are not allowed anymore. In a
+WebSocket connection you <strong>cannot</strong> use <code class="inl">fmt.Fprintf()</code> to
+send data to the client — the connection fails; the only way is through
+<code class="inl">WriteMessage()</code> and <code class="inl">ReadMessage()</code>. The server
+uses <code class="inl">log.Println()</code> instead of <code class="inl">fmt.Println()</code>
+because logging information is sent to files that can be examined later (although during
+development, or when running as a Docker image, <code class="inl">fmt.Println()</code> may make
+more sense — the log package also prints to the screen by default).</p>
+
+<div class="card" data-session="c10_websocat">
+  <div class="card-head">
+    <span class="fname">📄 server.go — the WebSocket echo server</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;448–451</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Getting and running the code from GitHub requires go mod init, go mod tidy, and go run server.go. The /ws endpoint can be anything you want, and you can have multiple endpoints that work with the WebSocket protocol.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;log&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;time&quot;
+    &quot;github.com/gorilla/websocket&quot;
+)
+
+var PORT = &quot;:1234&quot;
+var upgrader = websocket.Upgrader{
+    ReadBufferSize:  1024,
+    WriteBufferSize: 1024,
+    CheckOrigin: func(r *http.Request) bool {
+        return true
+    },
+}
+
+func rootHandler(w http.ResponseWriter, r *http.Request) {
+    fmt.Fprintf(w, &quot;Welcome!\n&quot;)
+    fmt.Fprintf(w, &quot;Please use /ws for WebSocket!&quot;)
+}
+
+func wsHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Connection from:&quot;, r.Host)
+    ws, err := upgrader.Upgrade(w, r, nil)
+    if err != nil {
+        log.Println(&quot;upgrader.Upgrade:&quot;, err)
+        return
+    }
+    defer ws.Close()
+    for {
+        mt, message, err := ws.ReadMessage()
+        if err != nil {
+            log.Println(&quot;From&quot;, r.Host, &quot;read&quot;, err)
+            break
+        }
+        log.Print(&quot;Received: &quot;, string(message))
+        err = ws.WriteMessage(mt, message)
+        if err != nil {
+            log.Println(&quot;WriteMessage:&quot;, err)
+            break
+        }
+    }
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) != 1 {
+        PORT = &quot;:&quot; + arguments[1]
+    }
+    mux := http.NewServeMux()
+    s := &amp;http.Server{
+        Addr:         PORT,
+        Handler:      mux,
+        IdleTimeout:  10 * time.Second,
+        ReadTimeout:  time.Second,
+        WriteTimeout: time.Second,
+    }
+    mux.Handle(&quot;/&quot;, http.HandlerFunc(rootHandler))
+    mux.Handle(&quot;/ws&quot;, http.HandlerFunc(wsHandler))
+    log.Println(&quot;Listening to TCP Port&quot;, PORT)
+    err := s.ListenAndServe()
+    if err != nil {
+        log.Println(err)
+        return
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch10-websocat">Using websocat</h3>
+<p><strong>websocat</strong> is a command line utility that helps you test WebSocket
+connections; it is not installed by default, so install it with your package manager of choice.
+The session replays both the plain and the <code class="inl">-v</code> (verbose) runs against
+the echo server, plus the server-side log output for both.</p>
+</section>
+
+<!-- ================= 10.8 CREATING A WEBSOCKET CLIENT ================= -->
+<section id="ch10-wsclient">
+<h2><span class="num">10.8</span>Creating a WebSocket client</h2>
+<p class="lead">The client reads user data, sends it to the server, and reads the server
+response, using gorilla/websocket. <code class="inl">getInput()</code> runs as a goroutine and
+transfers user input to <code class="inl">main()</code> via the input channel; each time some
+user input is read, the old goroutine ends and a new one begins. UNIX interrupts are handled
+with an interrupt channel: when the signal is caught, the connection is closed with a
+<code class="inl">websocket.CloseMessage</code> — this is how professional tools work. The
+WebSocket connection begins with <code class="inl">websocket.DefaultDialer.Dial()</code>; a
+second goroutine (an anonymous function) reads data with <code class="inl">ReadMessage()</code>;
+and a select loop handles three cases: a 4-second idle timeout that counts up
+<code class="inl">TIMESWAIT</code> and, past <code class="inl">TIMESWAITMAX</code> (5), sends
+<code class="inl">syscall.Kill(syscall.Getpid(), syscall.SIGINT)</code> to itself; incoming
+user input, written with <code class="inl">WriteMessage(websocket.TextMessage, ...)</code> and
+resetting the counter; and the interrupt, which sends the close message before quitting.</p>
+
+<div class="card" data-session="c10_wsclient">
+  <div class="card-head">
+    <span class="fname">📄 client/client.go — the WebSocket client</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;453–456</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Because ./client/client.go is in a separate directory, run cd client, go mod init, and go mod tidy before go run client.go. Just before closing the client connection, websocket.CloseMessage is sent to the server to end the connection the right way.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;log&quot;
+    &quot;net/url&quot;
+    &quot;os&quot;
+    &quot;os/signal&quot;
+    &quot;syscall&quot;
+    &quot;time&quot;
+    &quot;github.com/gorilla/websocket&quot;
+)
+
+var (
+    SERVER       = &quot;&quot;
+    PATH         = &quot;&quot;
+    TIMESWAIT    = 0
+    TIMESWAITMAX = 5
+    in           = bufio.NewReader(os.Stdin)
+)
+
+func getInput(input chan string) {
+    result, err := in.ReadString(&#x27;\n&#x27;)
+    if err != nil {
+        log.Println(err)
+        return
+    }
+    input &lt;- result
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) != 3 {
+        fmt.Println(&quot;Need SERVER + PATH!&quot;)
+        return
+    }
+    SERVER = arguments[1]
+    PATH = arguments[2]
+    fmt.Println(&quot;Connecting to:&quot;, SERVER, &quot;at&quot;, PATH)
+    interrupt := make(chan os.Signal, 1)
+    signal.Notify(interrupt, os.Interrupt)
+    input := make(chan string, 1)
+    go getInput(input)
+    URL := url.URL{Scheme: &quot;ws&quot;, Host: SERVER, Path: PATH}
+    c, _, err := websocket.DefaultDialer.Dial(URL.String(), nil)
+    if err != nil {
+        log.Println(&quot;Error:&quot;, err)
+        return
+    }
+    defer c.Close()
+    done := make(chan struct{})
+    go func() {
+        defer close(done)
+        for {
+            _, message, err := c.ReadMessage()
+            if err != nil {
+                log.Println(&quot;ReadMessage() error:&quot;, err)
+                return
+            }
+            log.Printf(&quot;Received: %s&quot;, message)
+        }
+    }()
+    for {
+        select {
+        case &lt;-time.After(4 * time.Second):
+            log.Println(&quot;Please give me input!&quot;, TIMESWAIT)
+            TIMESWAIT++
+            if TIMESWAIT &gt; TIMESWAITMAX {
+                syscall.Kill(syscall.Getpid(), syscall.SIGINT)
+            }
+        case &lt;-done:
+            return
+        case t := &lt;-input:
+            err := c.WriteMessage(websocket.TextMessage, []byte(t))
+            if err != nil {
+                log.Println(&quot;Write error:&quot;, err)
+                return
+            }
+            TIMESWAIT = 0
+            go getInput(input)
+        case &lt;-interrupt:
+            log.Println(&quot;Caught interrupt signal - quitting!&quot;)
+            err := c.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, &quot;&quot;))
+            if err != nil {
+                log.Println(&quot;Write close error:&quot;, err)
+                return
+            }
+            select {
+            case &lt;-done:
+            case &lt;-time.After(2 * time.Second):
+            }
+            return
+        }
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.9 WORKING WITH RABBITMQ ================= -->
+<section id="ch10-rabbitmq">
+<h2><span class="num">10.9</span>Working with RabbitMQ</h2>
+<p class="lead">RabbitMQ is an open-source message broker that is particularly handy when you
+want to exchange information asynchronously and need a place where messages can be stored
+safely until they are read. It uses the <strong>AMQP</strong> protocol (Advanced Message
+Queuing Protocol) — an open protocol for message-oriented middleware whose characteristic
+features are message orientation, queuing, routing, reliability, and security; AMQP works with
+binary data and transmits data in frames (nine frame types). Data is stored in <strong>queues</strong>:
+FIFO structures supporting two operations — adding elements and getting elements — with names
+that you must know both as message producer and as message consumer. The
+<code class="inl">github.com/rabbitmq/amqp091-go</code> Go module connects to RabbitMQ using
+AMQP, provided you supply the correct connection details. All files for this section, including
+the docker-compose.yml, are located in
+<code class="inl">~/go/src/github.com/mactsouk/mGo4th/ch10/MQ</code>.</p>
+<h3 id="ch10-mqrun">Running RabbitMQ</h3>
+<p>Executing RabbitMQ using Docker is the cleanest solution — it only requires a single Docker
+image. Running <code class="inl">docker-compose.yml</code> is as simple as using
+<code class="inl">docker-compose up</code> from inside the MQ directory; if the image is not
+present on the machine, it is downloaded first.</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 MQ/docker-compose.yml</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;458</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">The book's RabbitMQ vs Kafka rule of thumb: Kafka is faster; RabbitMQ works with the push model whereas Kafka is pull-based; Kafka offers batching, RabbitMQ does not; RabbitMQ has no payload-size limit whereas Kafka has restrictions. If speed is your main concern, Kafka might be a better choice; if payload size and simplicity are, RabbitMQ is more rational.</div>
+  <pre class="code"><code data-lang="sh">version: &quot;3.6&quot;
+services:
+  rabbitmq:
+    image: &#x27;rabbitmq:3.12-management&#x27;
+    container_name: rabbit
+    ports:
+      - &#x27;5672:5672&#x27;
+      - &#x27;15672:15672&#x27;
+    environment:
+      AMQP_URL: &#x27;amqp://rabbitmq?connection_attempts=5&amp;retry_delay=5&#x27;
+      RABBITMQ_DEFAULT_USER: &quot;guest&quot;
+      RABBITMQ_DEFAULT_PASS: &quot;guest&quot;
+    networks:
+      - rabbit
+networks:
+  rabbit:
+    driver: bridge</code></pre>
+  
+</div>
+<h3 id="ch10-mqwrite">Writing to RabbitMQ</h3>
+<p>The producer is <code class="inl">sendMQ.go</code>, under the producer directory.
+<code class="inl">amqp.Dial()</code> initiates the connection and
+<code class="inl">Channel()</code> opens a channel to it. The connection string
+<code class="inl">amqp://guest:guest@localhost:5672/</code> has three logical parts: the
+protocol, the user credentials, and the server name plus port.
+<code class="inl">QueueDeclare()</code> defines the queue — if the name does not already exist
+it is created, which means typos in queue names are not caught. The current version just writes
+one message and exits, so sending multiple messages means executing it multiple times.</p>
+
+<div class="card" data-session="c10_sendmq">
+  <div class="card-head">
+    <span class="fname">📄 MQ/producer/sendMQ.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;459–460</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The plain text message is specified in an anonymous amqp.Publishing structure (JSON is also supported) and sent with ch.PublishWithContext().</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    amqp &quot;github.com/rabbitmq/amqp091-go&quot;
+)
+
+func main() {
+    fmt.Println(&quot;RabbitMQ producer&quot;)
+    conn, err := amqp.Dial(&quot;amqp://guest:guest@localhost:5672/&quot;)
+    if err != nil {
+        fmt.Println(&quot;amqp.Dial():&quot;, err)
+        return
+    }
+    ch, err := conn.Channel()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer ch.Close()
+    q, err := ch.QueueDeclare(&quot;Go&quot;, false, false, false, false, nil)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(&quot;Queue:&quot;, q)
+    message := &quot;Writing to RabbitMQ!&quot;
+    err = ch.PublishWithContext(nil, &quot;&quot;, &quot;Go&quot;, false, false,
+        amqp.Publishing{ContentType: &quot;text/plain&quot;, Body: []byte(message)},
+    )
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(&quot;Message published to Queue!&quot;)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch10-mqread">Reading from RabbitMQ</h3>
+<p>The consumer is <code class="inl">readMQ.go</code>, under the consumer directory. The
+<code class="inl">Consume()</code> method reads messages from the Go queue using a goroutine;
+the <code class="inl">forever</code> channel blocks the program and prevents it from exiting.
+The Body field of the received message structure contains the data we want.</p>
+
+<div class="card" data-session="c10_readmq">
+  <div class="card-head">
+    <span class="fname">📄 MQ/consumer/readMQ.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;461–462</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    amqp &quot;github.com/rabbitmq/amqp091-go&quot;
+)
+
+func main() {
+    fmt.Println(&quot;RabbitMQ consumer&quot;)
+    conn, err := amqp.Dial(&quot;amqp://guest:guest@localhost:5672/&quot;)
+    if err != nil {
+        fmt.Println(&quot;Failed Initializing Broker Connection&quot;)
+        panic(err)
+    }
+    ch, err := conn.Channel()
+    if err != nil {
+        fmt.Println(err)
+    }
+    defer ch.Close()
+    msgs, err := ch.Consume(&quot;Go&quot;, &quot;&quot;, true, false, false, false, nil)
+    if err != nil {
+        fmt.Println(err)
+    }
+    forever := make(chan bool)
+    go func() {
+        for d := range msgs {
+            fmt.Printf(&quot;Received: %s\n&quot;, d.Body)
+        }
+    }()
+    fmt.Println(&quot;Connected to the RabbitMQ server!&quot;)
+    &lt;-forever
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch10-mqremove">How to remove a module</h3>
+<p>Not directly related to RabbitMQ, but a useful tip: a module can be removed from go.mod by
+requesting version <code class="inl">none</code>.</p>
+
+<div class="card" data-session="c10_module">
+  <div class="card-head">
+    <span class="fname">📄 MQ/consumer/go.mod — before removal</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;463</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="sh">module github.com/mactsouk/mGo4th/ch10/MQ/consumer
+go 1.21.1
+require github.com/rabbitmq/amqp091-go v1.8.1</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 10.10 SUMMARY ================= -->
+<section id="ch10-summary">
+<h2><span class="num">10.10</span>Summary &amp; exercises</h2>
+<p>This chapter was all about the net package, TCP/IP, TCP, and UDP — which implement
+low-level connections — as well as WebSocket and RabbitMQ. As a rule of thumb, WebSocket is
+better when we want to exchange lots of data, we want the connection to remain open all the
+time, and we want to exchange data in full duplex; if we are not sure what to choose, begin
+with a TCP/IP service and see how it goes before upgrading it to the WebSocket protocol.
+Lastly, RabbitMQ is a rational choice when we want to store and retrieve a large amount of data
+to an external data store. Go can help you create all kinds of concurrent servers and clients.
+We are now ready to begin developing our own services: the next chapter is about REST APIs,
+exchanging JSON data over HTTP, and developing RESTful clients and servers — Go is widely used
+for that.</p>
+<h3>Exercises</h3>
+<ul>
+  <li>Develop a concurrent TCP server that generates random numbers in a predefined range.</li>
+  <li>Develop a concurrent TCP server that generates random numbers in a range that is given by
+      the TCP client — this can be used as a way of randomly picking values from a set.</li>
+  <li>Add UNIX signal processing to the concurrent TCP server developed in this chapter to
+      gracefully stop the server process when a given signal is received.</li>
+  <li>Write a client program that reads a message from a RabbitMQ server and posts it to a TCP
+      server.</li>
+  <li>Develop a WebSocket server that creates a variable number of random integers that are
+      sent to the client — the number of random integers is specified by the client in the
+      initial client message.</li>
+</ul>
+<h3>Additional resources</h3>
+<ul>
+  <li>The WebSocket protocol — <a href="https://tools.ietf.org/rfc/rfc6455.txt">tools.ietf.org/rfc/rfc6455.txt</a></li>
+  <li>Wikipedia WebSocket — <a href="https://en.wikipedia.org/wiki/WebSocket">en.wikipedia.org/wiki/WebSocket</a></li>
+  <li>Gorilla WebSocket package — <a href="https://github.com/gorilla/websocket">github.com/gorilla/websocket</a></li>
+  <li>Gorilla WebSocket docs — <a href="https://www.gorillatoolkit.org/pkg/websocket">gorillatoolkit.org/pkg/websocket</a></li>
+  <li>RabbitMQ Go module — <a href="https://github.com/rabbitmq/amqp091-go">github.com/rabbitmq/amqp091-go</a></li>
+  <li>Learn more about AMQP — <a href="https://www.amqp.org/">amqp.org</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
@@ -12456,13 +13534,14 @@ TCP, UDP, and WebSocket — the subjects of the next chapter.</p>
   (pp. 47–104), Chapter 3: "Composite Data Types" (pp. 105–131), Chapter 4: "Go Generics"
   (pp. 133–152), Chapter 5: "Reflection and Interfaces" (pp. 153–199), Chapter 6: "Go Packages
   and Functions" (pp. 201–263), Chapter 7: "Telling a UNIX System What to Do" (pp. 265–318),
-  Chapter 8: "Go Concurrency" (pp. 321–386), and Chapter 9: "Building Web Services"
-  (pp. 387–426), taken from the PDF stored in this repository.</p>
+  Chapter 8: "Go Concurrency" (pp. 321–386), Chapter 9: "Building Web Services" (pp. 387–426),
+  and Chapter 10: "Working with TCP/IP and WebSocket" (pp. 427–466), taken from the PDF stored
+  in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" or "combined" are partial or fragmented code shown by the book
-  itself — complete files live in the book's GitHub repository (ch01–ch09). Generated as a single
+  itself — complete files live in the book's GitHub repository (ch01–ch10). Generated as a single
   self-contained HTML file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -12480,6 +13559,7 @@ TCP, UDP, and WebSocket — the subjects of the next chapter.</p>
 <script>Object.assign(window.SESSIONS, {"c7_iointerface": [{"t": "cmd", "text": "go run ioInterface.go"}, {"t": "out", "text": "{4 Hello}"}, {"t": "note", "text": "# the first line of output shows the contents of s1var"}, {"t": "out", "text": "Give me your name: Mike"}, {"t": "note", "text": "# Read() gets the value from the terminal — we are misusing"}, {"t": "note", "text": "# the Go interfaces here on purpose!"}, {"t": "out", "text": "Read: Mike"}, {"t": "out", "text": "Hello There! Hello There! Hello There! Hello There!"}, {"t": "note", "text": "# Write() prints its buffer parameter F1 = 4 times"}, {"t": "out", "text": "** 2 He"}, {"t": "out", "text": "** 2 ll"}, {"t": "out", "text": "** 2 o "}, {"t": "out", "text": "** 2 wo"}, {"t": "out", "text": "** 2 rl"}, {"t": "out", "text": "** 2 d!"}, {"t": "out", "text": "** 1 !"}, {"t": "note", "text": "# reading s2var.text with a two-byte buffer — the last Read()"}, {"t": "note", "text": "# returns 1 byte because only one character is left"}], "c7_byline": [{"t": "cmd", "text": "go run byLine.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# a simplified version of cat(1) — use your own plain text file"}], "c7_byword": [{"t": "cmd", "text": "go run byWord.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# ~/csv.data contains no whitespace, so each line is one word"}], "c7_bychar": [{"t": "cmd", "text": "go run byCharacter.go ~/csv.data | head"}, {"t": "out", "text": "D"}, {"t": "out", "text": "..."}, {"t": "out", "text": ","}, {"t": "out", "text": "T"}, {"t": "note", "text": "# filtered with head(1) — each character is printed in a"}, {"t": "note", "text": "# distinct line; use fmt.Print() for a compressed output"}], "c7_devrandom": [{"t": "cmd", "text": "go run devRandom.go"}, {"t": "out", "text": "Seed: 422907465220227415"}, {"t": "note", "text": "# /dev/random generates random data — a good place to get the"}, {"t": "note", "text": "# seed for your random number generator; yours will differ"}], "c7_readsize": [{"t": "cmd", "text": "go run readSize.go 12 readSize.go"}, {"t": "out", "text": "package main"}, {"t": "note", "text": "# 12 characters read from readSize.go itself, because of the 12"}], "c7_writefile": [{"t": "cmd", "text": "ls -l /tmp/f?.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f1.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f2.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f3.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel  101 Aug  5 11:30 /tmp/f4.txt"}, {"t": "note", "text": "# after running writeFile.go — the same 14 bytes in f1, f2, f3:"}, {"t": "note", "text": "# the writing techniques are equivalent; f4 got 5 x 14 + 31 = 101"}], "c7_jsonmarshal": [{"t": "cmd", "text": "go run encodeDecode.go"}, {"t": "out", "text": "Value {\"username\":\"Mike\",\"surname\":\"Tsoukalos\",\"created\":2023}"}, {"t": "out", "text": "Data type: main.UseAll with value {M. Ts 2024}"}, {"t": "note", "text": "# the number one JSON bug: not exporting the structure fields"}, {"t": "note", "text": "# (uppercase first letter) — start debugging from there"}], "c7_jsontags": [{"t": "cmd", "text": "go run tagsJSON.go"}, {"t": "out", "text": "noEmptyVar decoded with value {username\":\"Mihalis\",\"surname\":\"\"}"}, {"t": "out", "text": "password decoded with value {\"username\":\"Mihalis\"}"}, {"t": "note", "text": "# output exactly as printed in the book. Year is dropped by"}, {"t": "note", "text": "# omitempty; Surname (no omitempty) is kept even when empty;"}, {"t": "note", "text": "# Pass is dropped entirely by the json:\"-\" tag"}], "c7_jsonstreams": [{"t": "cmd", "text": "go run JSONstreams.go"}, {"t": "out", "text": "After Serialize:[{\"key\":\"RESZD\",\"value\":63},{\"key\":\"XUEYA\",\"value\":13}]"}, {"t": "out", "text": "After DeSerialize:"}, {"t": "out", "text": "0 {RESZD 63}"}, {"t": "out", "text": "1 {XUEYA 13}"}, {"t": "note", "text": "# the utility generates random data — yours will differ"}], "c7_jsonpretty": [{"t": "cmd", "text": "go run prettyPrint.go"}, {"t": "out", "text": "Last record: {YJOML 63}"}, {"t": "out", "text": "{"}, {"t": "out", "text": "    \"key\": \"YJOML\","}, {"t": "out", "text": "    \"value\": 63"}, {"t": "out", "text": "}"}, {"t": "out", "text": "["}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"HXNIG\","}, {"t": "out", "text": "        \"value\": 79"}, {"t": "out", "text": "    },"}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"YJOML\","}, {"t": "out", "text": "        \"value\": 63"}, {"t": "out", "text": "    }"}, {"t": "out", "text": "]"}, {"t": "note", "text": "# a single record via MarshalIndent, then a stream via SetIndent"}], "c7_useviper": [{"t": "cmd", "text": "go build useViper.go"}, {"t": "cmd", "text": "./useViper.go --help"}, {"t": "out", "text": "Usage of ./useViper:"}, {"t": "out", "text": "  -n, --name string       Name parameter (default \"Mike\")"}, {"t": "out", "text": "  -p, --password string   Password (default \"hardToGuess\")"}, {"t": "out", "text": "pflag: help requested"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go"}, {"t": "out", "text": "Mike hardToGuess"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go -n mtsouk -p d1ff1cultPAssw0rd"}, {"t": "out", "text": "mtsouk d1ff1cultPAssw0rd"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "note", "text": "# --pass and --ps work too — aliasNormalizeFunc() maps them to"}, {"t": "note", "text": "# --password; GOMAXPROCS: 16 comes from viper.Set()"}], "c7_jsonviper": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run jsonViper.go myConfig.json"}, {"t": "out", "text": "Using config: myConfig.json"}, {"t": "out", "text": "macos: pass_macos"}, {"t": "out", "text": "P: machine1 My: machine2 Mo: machine3"}, {"t": "out", "text": "DoesNotExist is not set!"}, {"t": "out", "text": "{"}, {"t": "out", "text": "  \"MacPass\": \"pass_macos\","}, {"t": "out", "text": "  \"LinuxPass\": \"pass_linux\","}, {"t": "out", "text": "  \"WindowsPass\": \"pass_windows\","}, {"t": "out", "text": "  \"PostHost\": \"machine1\","}, {"t": "out", "text": "  \"MySQLHost\": \"machine2\","}, {"t": "out", "text": "  \"MongoHost\": \"machine3\""}, {"t": "out", "text": "}"}, {"t": "note", "text": "# mapstructure tags (not json!) map the config keys onto the"}, {"t": "note", "text": "# fields of ConfigStructure; PrettyPrint() is from earlier"}], "c7_cobrainst": [{"t": "cmd", "text": "GO111MODULE=on go install github.com/spf13/cobra-cli@latest"}, {"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/"}, {"t": "cmd", "text": "mkdir go-cobra"}, {"t": "cmd", "text": "cd go-cobra"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package github.com/spf13/viper"}, {"t": "out", "text": "go: finding module for package github.com/spf13/cobra"}, {"t": "out", "text": "go: downloading github.com/spf13/cobra v1.7.0"}, {"t": "out", "text": "..."}, {"t": "out", "text": "go: downloading github.com/rogpeppe/go-internal v1.9.0"}, {"t": "out", "text": "go: downloading github.com/kr/text v0.2.0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go"}, {"t": "out", "text": "A longer description that spans multiple lines and likely contains"}, {"t": "out", "text": "examples and usage of using your application. For example:"}, {"t": "out", "text": "Cobra is a CLI library for Go that empowers applications."}, {"t": "out", "text": "This application is a tool to generate the needed files"}, {"t": "out", "text": "to quickly create a Cobra application."}, {"t": "note", "text": "# the book renamed cobra-cli to cobra — otherwise use"}, {"t": "note", "text": "# ~/go/bin/cobra-cli in every command"}], "c7_cobraadd": [{"t": "cmd", "text": "~/go/bin/cobra add one"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "one created at /Users/mtsouk/go/src/github.com/mactsouk/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add two"}, {"t": "cmd", "text": "~/go/bin/cobra add three"}, {"t": "note", "text": "# three new files in the cmd folder: one.go, two.go, three.go —"}, {"t": "note", "text": "# the initial, naive implementations of the three commands"}], "c7_cobrasub": [{"t": "cmd", "text": "~/go/bin/cobra add list -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "list created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add delete -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "delete created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go three delete"}, {"t": "out", "text": "delete called"}, {"t": "cmd", "text": "go run main.go three list"}, {"t": "out", "text": "list called"}, {"t": "note", "text": "# go run main.go two list treats list as an argument of two —"}, {"t": "note", "text": "# ./cmd/list.go is not executed"}], "c7_embed": [{"t": "cmd", "text": "go build embedFiles.go"}, {"t": "cmd", "text": "./embedFiles 2"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "Data to write"}, {"t": "cmd", "text": "./embedFiles 1"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "wrote 75072 bytes"}, {"t": "cmd", "text": "ls -l /tmp/temporary.png"}, {"t": "out", "text": "-rw-r--r--  1 mtsouk  wheel  75072 Feb 25 15:20 /tmp/temporary.png"}, {"t": "note", "text": "# the compiled binary carries both embedded files — no manual"}, {"t": "note", "text": "# download is needed when the binary is executed"}], "c7_readdir": [{"t": "cmd", "text": "go run ReadDirEntry.go /usr/bin"}, {"t": "out", "text": "Total Size: 240527817"}, {"t": "note", "text": "# recursive directory-tree size with os.ReadDir() and entry.Info()"}], "c7_iofs": [{"t": "cmd", "text": "go run ioFS.go"}, {"t": "out", "text": "Path=\".\", isDir=true"}, {"t": "out", "text": "Path=\"static\", isDir=true"}, {"t": "out", "text": "Path=\"static/file.txt\", isDir=false"}, {"t": "out", "text": "Path=\"static/image.png\", isDir=false"}, {"t": "out", "text": "Path=\"static/textfile\", isDir=false"}, {"t": "out", "text": "Found static/file.txt with size 14"}, {"t": "out", "text": "wrote 14 bytes"}, {"t": "note", "text": "# list() -> search() -> extract() over an embed.FS file system"}], "c7_slog": [{"t": "cmd", "text": "go run useSLog.go"}, {"t": "out", "text": "2023-08-22 21:49:18 ERROR This is an ERROR message"}, {"t": "out", "text": "2023-08-22 21:49:18 INFO This ia an INFO message"}, {"t": "out", "text": "2023-08-22 21:49:18 WARN This is a WARNING message"}, {"t": "note", "text": "# the slog.Debug() statement generated no output — the DEBUG"}, {"t": "note", "text": "# level is not printed by default (and 'ia an INFO' is the book's"}, {"t": "note", "text": "# own typo, reproduced exactly)"}, {"t": "out", "text": "Log level: LevelVar(INFO)"}, {"t": "out", "text": "time=2023-08-22T21:49:18.474+03:00 level=DEBUG msg=\"This is a DEBUG message\""}, {"t": "out", "text": "{\"time\":\"2023-08-22T21:49:18.474392+03:00\",\"level\":\"ERROR\",\"msg\":\"ERROR message in JSON\"}"}, {"t": "note", "text": "# the book wraps these two long lines across pages; joined here"}], "c7_discard": [{"t": "cmd", "text": "go run discard.go"}, {"t": "out", "text": "2023-08-22 21:35:17 Enabling logging!"}, {"t": "cmd", "text": "go run discard.go 1"}, {"t": "out", "text": "2023-08-22 21:35:21 Disabling logging!"}, {"t": "note", "text": "# 'NOT GOING TO GET THAT!' generates no output — it went to"}, {"t": "note", "text": "# io.Discard, which drops all Write() calls"}], "c7_statscobra": [{"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "cmd", "text": "~/go/bin/cobra add list"}, {"t": "cmd", "text": "~/go/bin/cobra add delete"}, {"t": "cmd", "text": "~/go/bin/cobra add insert"}, {"t": "cmd", "text": "~/go/bin/cobra add search"}, {"t": "note", "text": "# four commands — list, delete, insert, search — plus the"}, {"t": "note", "text": "# --log/-l Boolean flag defined in root.go"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c8_maxprocs": [{"t": "cmd", "text": "go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a arm64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 10"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "GOMAXPROCS=100; go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a amd64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 100"}, {"t": "note", "text": "# the book prints the first run without a command line; the"}, {"t": "note", "text": "# second run temporarily changes GOMAXPROCS to 100"}], "c8_create": [{"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "10 * 15"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# '10' from the anonymous function, '* 15' from go printme(15)"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "* 15"}, {"t": "out", "text": "10 Exiting..."}, {"t": "note", "text": "# a different order on the second run — the Go scheduler decides"}], "c8_multiple": [{"t": "cmd", "text": "go run multiple.go 15"}, {"t": "out", "text": "Going to create 15 goroutines."}, {"t": "out", "text": "3 0 8 4 5 6 7 11 9 12 14 13 1 2 10"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# run it many times and you get different outputs every time"}], "c8_vargoroutines": [{"t": "cmd", "text": "go run varGoroutines.go 15"}, {"t": "out", "text": "Going to create 10 goroutines."}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0x0}, sema:0x0}"}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0xa00000000}, sema:0x0}"}, {"t": "out", "text": "14 8 9 10 11 5 0 4 1 2 3 6 13 12 7"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# the book's own mismatch ('15' argument vs '10' in the message)"}, {"t": "note", "text": "# is reproduced exactly; the %#v prints show the WaitGroup state"}, {"t": "note", "text": "# before (v:0x0) and after Add() calls (v:0xa00000000)"}], "c8_adddone": [{"t": "cmd", "text": "go run addDone.go"}, {"t": "out", "text": "Going to create 20 goroutines."}, {"t": "out", "text": "19 3 4 5 6 7 8 9 10 11 12 13 14 15 16 2 1 17 18 0"}, {"t": "out", "text": "Exiting..."}, {"t": "err", "text": "panic: sync: negative WaitGroup counter"}, {"t": "note", "text": "# too many Done() calls — sync.Done() runs an Add(-1)"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run addDone.go 1"}, {"t": "out", "text": "19 1 2 11 12 13 14 15 16 17 18 6 3 4 5 8 7 9 0 10 fatal error: all"}, {"t": "err", "text": "goroutines are asleep - deadlock!"}, {"t": "note", "text": "# too few Done() calls — Wait() waits forever for a Done() that"}, {"t": "note", "text": "# is never going to happen; sometimes the program terminates"}, {"t": "note", "text": "# just fine when the system is busy — classic concurrency bug"}, {"t": "err", "text": "exit status 2"}], "c8_randomfiles": [{"t": "cmd", "text": "go run randomFiles.go"}, {"t": "out", "text": "Usage: randomFiles firstInt lastInt filename directory"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run randomFiles.go 3 5 masterGo /tmp"}, {"t": "out", "text": "/tmp/masterGo3 created!"}, {"t": "out", "text": "/tmp/masterGo5 created!"}, {"t": "out", "text": "/tmp/masterGo4 created!"}, {"t": "note", "text": "# one goroutine per file, each with a unique filename — the book"}, {"t": "note", "text": "# says 'four files' but its recorded output shows three; kept as"}, {"t": "note", "text": "# printed; creation order is random"}], "c8_channels": [{"t": "cmd", "text": "go run channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "note", "text": "# reading from the closed ch returns the zero value (false) —"}, {"t": "note", "text": "# but the program has a race condition, see the next sections"}], "c8_readclose": [{"t": "cmd", "text": "go run readCloseCh.go"}, {"t": "out", "text": "(0+0i)"}, {"t": "note", "text": "# the zero value of a complex64 — reading a closed channel is"}, {"t": "note", "text": "# fine; writing to one panics"}], "c8_race": [{"t": "cmd", "text": "go run -race channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "=================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Write at 0x00c000094010 by main goroutine:"}, {"t": "out", "text": "  runtime.recvDirect()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:348 +0x7c"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:54 +0x444"}, {"t": "out", "text": "Previous read at 0x00c000094010 by goroutine 10:"}, {"t": "out", "text": "  runtime.chansend1()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:146 +0x2c"}, {"t": "out", "text": "  main.printer()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x34"}, {"t": "out", "text": "  main.main.func3()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x34"}, {"t": "out", "text": "Goroutine 10 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2b8"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "err", "text": "panic: send on closed channel"}, {"t": "out", "text": "goroutine 36 [running]:"}, {"t": "out", "text": "main.printer(0x0?)"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x38"}, {"t": "out", "text": "created by main.main in goroutine 1"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2bc"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# line 54 is close(ch), line 14 is ch <- true — the race; without"}, {"t": "note", "text": "# -race it might work, but repeated runs can panic"}], "c8_chrace": [{"t": "cmd", "text": "go run -race chRace.go"}, {"t": "out", "text": "true true true true true"}, {"t": "out", "text": "false false false false false false false false false false false false false false false"}, {"t": "note", "text": "# a single goroutine writing then closing cannot race — things"}, {"t": "note", "text": "# happen sequentially; 5 trues then 15 zero values (false)"}], "c8_select": [{"t": "cmd", "text": "go run select.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "13 0 2 8 12 4 13 15 14 19 Ended!"}, {"t": "out", "text": "time.After()!"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# gen() has no return in the end branch (the book's demo bug), so"}, {"t": "note", "text": "# time.After(4 * time.Second) acts as a clever default branch"}], "c8_timeout1": [{"t": "cmd", "text": "go run timeOut1.go"}, {"t": "out", "text": "timeout c1"}, {"t": "out", "text": "c2 OK"}, {"t": "note", "text": "# 1s timeout vs a 3s goroutine -> timeout; 4s timeout -> OK."}, {"t": "note", "text": "# Linux is not a real-time OS: never assume scheduler behavior"}], "c8_timeout2": [{"t": "cmd", "text": "go run timeOut2.go 100"}, {"t": "out", "text": "Timeout period is 100ms"}, {"t": "out", "text": "Time out!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run timeOut2.go 5500"}, {"t": "out", "text": "Timeout period is 5.5s"}, {"t": "out", "text": "OK"}, {"t": "note", "text": "# the goroutine sleeps 5s: 100ms is too short, 5.5s is enough"}], "c8_closenil": [{"t": "cmd", "text": "go run closeNil.go"}, {"t": "err", "text": "panic: close of nil channel"}, {"t": "out", "text": "goroutine 1 [running]:"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/closeNil.go:5 +0x20"}, {"t": "err", "text": "exit status 2"}], "c8_bufchannel": [{"t": "cmd", "text": "go run bufChannel.go"}, {"t": "out", "text": "About to process 0"}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "About to process 4"}, {"t": "out", "text": "No space for 5 No space for 6 No space for 7 No space for 8 No space for 9"}, {"t": "out", "text": "*0 *1 *4 *9 *16 Nothing left to read!"}, {"t": "note", "text": "# the book elides iterations 1-4 with '. . .'; capacity 5 fills"}, {"t": "note", "text": "# up, the select default branch rejects the rest; squares printed"}], "c8_nilchannel": [{"t": "cmd", "text": "go run nilChannel.go"}, {"t": "out", "text": "11168960"}, {"t": "note", "text": "# a random sum — different every run; when the timer fires, c ="}, {"t": "note", "text": "# nil blocks send() forever and the program can exit"}], "c8_wpools": [{"t": "cmd", "text": "go run wPools.go 8 5"}, {"t": "out", "text": "Client ID: 0    int: 0    square: 0"}, {"t": "out", "text": "Client ID: 1    int: 1    square: 1"}, {"t": "out", "text": "Client ID: 2    int: 2    square: 4"}, {"t": "out", "text": "Client ID: 3    int: 3    square: 9"}, {"t": "out", "text": "Client ID: 4    int: 4    square: 16"}, {"t": "out", "text": "Client ID: 5    int: 5    square: 25"}, {"t": "out", "text": "Client ID: 6    int: 6    square: 36"}, {"t": "out", "text": "Finished: true"}, {"t": "note", "text": "# the book's recorded output stops at Client ID 6 even for 8 jobs"}, {"t": "note", "text": "# — reproduced exactly as printed"}], "c8_defineorder": [{"t": "cmd", "text": "go run defineOrder.go"}, {"t": "out", "text": "A()!"}, {"t": "out", "text": "B()!"}, {"t": "out", "text": "C()!"}, {"t": "out", "text": "D()! D()! D()! D()!"}, {"t": "note", "text": "# close(x) triggers A; each function closes the next channel;"}, {"t": "note", "text": "# D() runs four times and can be started in any order"}], "c8_signals": [{"t": "cmd", "text": "go run signals.go"}, {"t": "out", "text": "Process ID: 70153"}, {"t": "out", "text": "+^CExecution time: 631.533125ms"}, {"t": "out", "text": "+Caught: user defined signal 1"}, {"t": "out", "text": "+Caught: urgent I/O condition"}, {"t": "out", "text": "+signal: killed"}, {"t": "note", "text": "# ^C sends SIGINT; kill -USR1 and kill -9 on another terminal"}, {"t": "note", "text": "# produce the last lines — SIGKILL (9) cannot be handled"}], "c8_mutex": [{"t": "cmd", "text": "go run -race mutex.go 10"}, {"t": "out", "text": "0 -> 1-> 2-> 3-> 4-> 5-> 6-> 7-> 8-> 9* -> 0-> 0"}, {"t": "note", "text": "# the mutex makes the shared v1 race-free; '*' at 10 resets it"}], "c8_forgetmutex": [{"t": "cmd", "text": "go run forgetMutex.go"}, {"t": "out", "text": "Locked!"}, {"t": "err", "text": "fatal error: all goroutines are asleep - deadlock!"}, {"t": "out", "text": "goroutine 1 [semacquire]:"}, {"t": "out", "text": "sync.runtime_Semacquire(0x140000021a0?)"}, {"t": "out", "text": "sync.(*WaitGroup).Wait(0x100fa1710)"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "goroutine 34 [sync.Mutex.Lock]:"}, {"t": "out", "text": "sync.(*Mutex).lockSlow(0x100fa1520)"}, {"t": "out", "text": "main.function()"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# the second goroutine blocks forever on Lock() — always unlock"}, {"t": "note", "text": "# mutexes as soon as possible"}], "c8_rwmutex": [{"t": "cmd", "text": "go run rwMutex.go"}, {"t": "out", "text": "Change() function"}, {"t": "note", "text": "# executed but cannot acquire the mutex — taken by show() readers"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Change() function"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Pass value: 54321"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Current password value: 123456"}, {"t": "note", "text": "# multiple readers (RLock) at once, one writer (Lock); your exact"}, {"t": "note", "text": "# interleaving will differ — that is the nature of concurrency"}], "c8_atomic": [{"t": "cmd", "text": "go run -race atomic.go"}, {"t": "out", "text": "400"}, {"t": "note", "text": "# 100 goroutines x 4 increments via atomic.AddInt64 — no race"}], "c8_monitor": [{"t": "cmd", "text": "go run monitor.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "98 22 5 84 20 26 45 36 0 16"}, {"t": "out", "text": "Last value: 16"}, {"t": "note", "text": "# all traffic goes through monitor()'s select — sharing by"}, {"t": "note", "text": "# communicating instead of communicating by sharing"}], "c8_closure": [{"t": "cmd", "text": "go run goClosure.go"}, {"t": "out", "text": "3 7 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21"}, {"t": "note", "text": "# i is closured: evaluated when the goroutines run, by which"}, {"t": "note", "text": "# time the for loop ended with i = 21"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run -race goClosure.go"}, {"t": "out", "text": "5 4 5 5 =================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Read at 0x00c00011e028 by goroutine 6:"}, {"t": "out", "text": "  main.main.func1()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:11 +0x34"}, {"t": "out", "text": "Previous write at 0x00c00011e028 by main goroutine:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:9 +0x5c"}, {"t": "out", "text": "Goroutine 6 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:10 +0x44"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "8 8 6 10 12 11 15 15 15 18 20 20 21 15 21 21 21"}, {"t": "err", "text": "Found 1 data race(s)"}, {"t": "err", "text": "exit status 66"}], "c8_closurecorrect": [{"t": "cmd", "text": "go run -race goClosureCorrect.go"}, {"t": "out", "text": "0 1 2 4 3 5 6 9 8 7 10 11 13 12 14 16 15 17 18 20 19"}, {"t": "out", "text": "0 1 2 3 4 5 6 7 8 10 9 12 13 11 14 15 16 17 18 19 20"}, {"t": "note", "text": "# i := i (shadowing, valid but not good practice) and passing i"}, {"t": "note", "text": "# as a parameter both fix it — and Go 1.22 removes the issue"}], "c8_context": [{"t": "cmd", "text": "go run useContext.go 3"}, {"t": "out", "text": "Delay: 3"}, {"t": "out", "text": "f1(): 2023-08-28 16:23:22.300595 +0300 EEST m=+3.001225751"}, {"t": "out", "text": "f2(): 2023-08-28 16:23:25.302122 +0300 EEST m=+6.002730959"}, {"t": "out", "text": "f3(): 2023-08-28 16:23:28.303326 +0300 EEST m=+9.00391262"}, {"t": "note", "text": "# normal operation — the time.After() values are the times After()"}, {"t": "note", "text": "# sent the current time on the returned channel"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useContext.go 13"}, {"t": "out", "text": "Delay: 13"}, {"t": "out", "text": "f1() Done: context canceled"}, {"t": "out", "text": "f2() Done: context canceled"}, {"t": "out", "text": "f3() Done: context canceled"}, {"t": "note", "text": "# bigger delay -> the operations are canceled (4s goroutines)"}], "c8_cancelcause": [{"t": "cmd", "text": "go run withCancelCause.go"}, {"t": "out", "text": "Canceled!"}, {"t": "out", "text": "Canceled by timeout"}, {"t": "note", "text": "# takingTooLong() returns context.Cause(ctx) — the customized"}, {"t": "note", "text": "# cancellation cause defined with errors.New(...)"}], "c8_semaphore": [{"t": "cmd", "text": "go run semaphore.go 3"}, {"t": "out", "text": "0 -> 0"}, {"t": "out", "text": "1 -> 1"}, {"t": "out", "text": "2 -> 4"}, {"t": "note", "text": "# each line: input -> output; the semaphore keeps things in order"}], "c8_stats": [{"t": "cmd", "text": "wc dataset/*"}, {"t": "out", "text": " 1518653 1518653 4119086 dataset/1.5M"}, {"t": "out", "text": " 2531086 2531086 6918628 dataset/2.5M"}, {"t": "out", "text": " 4049739 4049739 11037714 dataset/4.0M"}, {"t": "out", "text": " 8099478 8099478 22075428 total"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "time go run stats.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m1.240s"}, {"t": "out", "text": "user    0m6.259s"}, {"t": "out", "text": "sys     0m0.528s"}, {"t": "cmd", "text": "time go run statsNC.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m3.267s"}, {"t": "out", "text": "user    0m7.766s"}, {"t": "out", "text": "sys     0m0.535s"}, {"t": "note", "text": "# the concurrent version is about three times faster than the"}, {"t": "note", "text": "# sequential one when processing nine files"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c9_wwwserver": [{"t": "cmd", "text": "go run wwwServer.go"}, {"t": "out", "text": "Using port number:  :8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "out", "text": "Served time for: localhost:8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "note", "text": "# wwwServer.go does not terminate automatically — stop it yourself"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001"}, {"t": "out", "text": "Serving: /"}, {"t": "note", "text": "# the / path is served by myHandler(), the default handler"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/time"}, {"t": "out", "text": "<h1 align=\"center\">The current time is:</h1><h2 align=\"center\">Thu, 31 Aug 2023 22:37:37 EEST</h2>"}, {"t": "out", "text": "Serving: /time"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/doesNotExist"}, {"t": "out", "text": "Serving: /doesNotExist"}, {"t": "note", "text": "# unmatched paths fall through to the default handler myHandler()"}], "c9_stats": [{"t": "cmd", "text": "go run stats.go handlers.go"}, {"t": "out", "text": "Ready to serve at :1234"}, {"t": "out", "text": "2023-08-31 17:10:10 Serving: /list from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:20 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d2]"}, {"t": "out", "text": "2023-08-31 17:10:22 Serving: /delete/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:23 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "out", "text": "2023-08-31 17:11:01 Serving: /status from localhost:1234"}, {"t": "out", "text": "Path: [ search d3]"}, {"t": "out", "text": "2023-08-31 17:11:26 Serving: /search/d3 from localhost:1234"}, {"t": "out", "text": "Path: [ search d2]"}, {"t": "out", "text": "2023-08-31 17:11:29 Serving: /search/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ search d5]"}, {"t": "out", "text": "2023-08-31 17:11:30 Serving: /search/d5 from localhost:1234"}, {"t": "out", "text": "Path: [ search d4]"}, {"t": "out", "text": "2023-08-31 17:11:32 Serving: /search/d4 from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:23 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:34 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v2 1.0 2 3 4 5 -5 -3 ]"}, {"t": "out", "text": "2023-08-31 17:17:21 Serving: /insert/v2/1.0/2/3/4/5/-5/-3/ from localhost:1234"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:1234/list"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d1    6    2.216667    1.949715"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "d0    12    0.333333    0.942809"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d2"}, {"t": "out", "text": "d2 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "cmd", "text": "curl localhost:1234/status"}, {"t": "out", "text": "Total entries: 3"}, {"t": "cmd", "text": "curl localhost:1234/search/d3"}, {"t": "out", "text": "Could not be found: d3"}, {"t": "cmd", "text": "curl localhost:1234/search/d4"}, {"t": "out", "text": "d4 5 2.860000 1.44166"}, {"t": "cmd", "text": "curl localhost:1234/delete"}, {"t": "out", "text": "<a href=\"/delete/\">Moved Permanently</a>."}, {"t": "note", "text": "# generated by the Go router — the routes define /delete/ but not"}, {"t": "note", "text": "# /delete, so the redirect message appears"}, {"t": "cmd", "text": "curl localhost:1234/insert/v1/1.0/2/3/4/5/"}, {"t": "out", "text": "New record added successfully"}, {"t": "cmd", "text": "curl localhost:1234/insert/v2/1.0/2/3/4/5/-5/-3/"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting an existing name returns no response other than"}, {"t": "note", "text": "# 304 – Not Modified"}], "c9_docker": [{"t": "cmd", "text": "docker build -f buildDocker -t goapp ."}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "Successfully built 56d0b84b0ab5"}, {"t": "out", "text": "Successfully tagged goapp:latest"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "docker-compose up"}, {"t": "out", "text": "[+] Running 2/0"}, {"t": "out", "text": "  Network server_services  Created  0.0s"}, {"t": "out", "text": "  Container goapp          Created  0.0s"}, {"t": "out", "text": "Attaching to goapp"}, {"t": "out", "text": "goapp  | Ready to serve at :1234"}, {"t": "out", "text": "goapp  | 2023-08-31 13:32:54 Serving: /status from think:1234"}, {"t": "note", "text": "# after that, interact with the web service via curl(1); Ctrl + C"}, {"t": "note", "text": "# stops the Docker image from running"}], "c9_simpleclient": [{"t": "cmd", "text": "go run simpleClient.go https://www.golang.org"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "<html lang=\"en\" data-theme=\"auto\">"}, {"t": "out", "text": "<head>"}, {"t": "out", "text": "<link rel=\"preconnect\" href=\"https://www.googletagmanager.com\">"}, {"t": "out", "text": "..."}, {"t": "out", "text": "</body>"}, {"t": "out", "text": "</html>"}, {"t": "note", "text": "# abbreviated, as in the book — io.Copy() writes the response body"}, {"t": "note", "text": "# reader to os.Stdout; close Body afterwards to ease GC"}], "c9_wwwclient": [{"t": "cmd", "text": "go run wwwClient.go https://www.golang.org"}, {"t": "out", "text": "Status code: 200 OK"}, {"t": "out", "text": "HTTP/2.0 200 OK"}, {"t": "out", "text": "Cache-Control: private"}, {"t": "out", "text": "Content-Security-Policy: connect-src 'self' www.google-analytics.com stats.g.doubleclick.net ; default-src 'self' ; font-src 'self' fonts.googleapis.com fonts.gstatic.com data: ; frame-ancestors 'self' ; frame-src 'self' www.google.com feedback.googleusercontent.com www.googletagmanager.com scone-pa.clients6.google.com www.youtube.com player.vimeo.com ; img-src 'self' www.google.com www.google-analytics.com ssl.gstatic.com www.gstatic.com gstatic.com data: * ; object-src 'none' ; script-src 'self' 'sha256-n6OdwTrm52KqKm6aHYgD0TFUdMgww4a0GQlIAVrMzck=' 'sha256-4ryYrf7Y5daLOBv0CpYtyBIcJPZkRD2eBPdfqsN3r1M=' 'sha256-sVKX08+SqOmnWhiySYk3xC7RDUgKyAkmbXV2GWts4fo=' www.google.com apis.google.com www.gstatic.com gstatic.com support.google.com www.googletagmanager.com www.google-analytics.com ssl.google-analytics.com tagmanager.google.com ; style-src 'self' 'unsafe-inline' fonts.googleapis.com feedback.googleusercontent.com www.gstatic.com gstatic.com tagmanager.google.com ;"}, {"t": "out", "text": "Content-Type: text/html; charset=utf-8"}, {"t": "out", "text": "Date: Fri, 01 Sep 2023 19:12:13 GMT"}, {"t": "out", "text": "Server: Google Frontend"}, {"t": "out", "text": "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"}, {"t": "out", "text": "Vary: Accept-Encoding"}, {"t": "out", "text": "X-Cloud-Trace-Context: 63a0ba25023e0ff4d5b5ccb87ef286bc"}, {"t": "note", "text": "# the header dump (httputil.DumpResponse with body=false) as"}, {"t": "note", "text": "# printed in the book, wrap-joined"}, {"t": "out", "text": "Character Set: utf-8"}, {"t": "out", "text": "ContentLength is unknown!"}, {"t": "out", "text": "EOF"}, {"t": "out", "text": "Calculated response data length: 61870"}], "c9_errgroup": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://www.mtsoukalos.eu/ is OK."}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "out", "text": "Everything went fine!"}, {"t": "note", "text": "# the macOS run of the book"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "err", "text": "Error: Get \"https://www.mtsoukalos.eu/\": tls: failed to verify certificate: x509: certificate signed by unknown authority"}, {"t": "note", "text": "# the Arch Linux run — different output; the closured"}, {"t": "note", "text": "# 'url := url' makes each goroutine process the correct URL"}], "c9_clientrun": [{"t": "cmd", "text": "go run main.go list"}, {"t": "out", "text": "List of entries:"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "v1    5    3.000000    1.414214"}, {"t": "out", "text": "v2    7    1.000000    3.422614"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go status"}, {"t": "out", "text": "Total entries: 5"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d v1"}, {"t": "out", "text": "v1 5 3.000000 1.414214"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d notThere"}, {"t": "out", "text": "Status code: 404"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go delete -d v1"}, {"t": "out", "text": "v1 deleted!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go insert -d n1 -v 1,2,3,-4,0,0"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting the same dataset name more than once gives"}, {"t": "note", "text": "# Status code: 304 from the server"}], "c9_withdeadline": [{"t": "cmd", "text": "go run withDeadline.go http://www.golang.org"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "..."}, {"t": "note", "text": "# successful — took less than 1 second, no timeout"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run withDeadline.go http://localhost:80"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "err", "text": "Get \"http://localhost:80\": read tcp 127.0.0.1:52492->127.0.0.1:80: i/o timeout"}, {"t": "note", "text": "# this time a timeout — the server took too long to answer"}], "c9_timeoutclient": [{"t": "cmd", "text": "go run timeoutClient.go http://localhost:1234 5"}, {"t": "out", "text": "Delay: 5"}, {"t": "err", "text": "Get \"http://localhost:1234\": context deadline exceeded"}, {"t": "note", "text": "# the context created with WithTimeout() expired before the"}, {"t": "note", "text": "# response arrived"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c10_tcpc": [{"t": "note", "text": "# the TCP server side is implemented with nc(1):  nc -l 1234"}, {"t": "cmd", "text": "go run tcpC.go localhost:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "->: Hi from nc -l 1234"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "->: Bye!"}, {"t": "out", "text": "TCP client exiting..."}, {"t": "note", "text": "# lines beginning with >> denote user input, lines beginning with ->"}, {"t": "note", "text": "# signify server messages; after STOP the client waits for the server"}, {"t": "note", "text": "# response before ending the TCP connection"}], "c10_otcpclient": [{"t": "cmd", "text": "go run otherTCPclient.go localhost:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "->: Thanks for connecting!"}, {"t": "out", "text": "TCP client exiting..."}, {"t": "note", "text": "# the interaction is the same as with tcpC.go — the book's recorded"}, {"t": "note", "text": "# output does not show the STOP input line"}], "c10_tcps": [{"t": "cmd", "text": "go run tcpS.go 1234"}, {"t": "out", "text": "-> Hello!"}, {"t": "out", "text": "-> Have to leave now!"}, {"t": "out", "text": "Exiting TCP server!"}, {"t": "note", "text": "# the server connection ended automatically with the client connection"}, {"t": "note", "text": "# because the for loop concluded when ReadString('\\n') had nothing"}, {"t": "note", "text": "# more to read"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the client was nc(1):"}, {"t": "cmd", "text": "nc localhost 1234"}, {"t": "out", "text": "Hello!"}, {"t": "out", "text": "2023-10-09T20:02:55+03:00"}, {"t": "out", "text": "Have to leave now!"}, {"t": "out", "text": "2023-10-09T20:03:01+03:00"}, {"t": "out", "text": "STOP"}, {"t": "note", "text": "# the connection was ended using the STOP keyword"}], "c10_otcpserver": [{"t": "cmd", "text": "go run otherTCPserver.go 1234"}, {"t": "out", "text": "> Hello from the client!"}, {"t": "out", "text": "Exiting TCP server!"}, {"t": "note", "text": "# the first line that begins with > is the client message; the server"}, {"t": "note", "text": "# exits when it gets the STOP message, which is the desired behavior"}], "c10_udpc": [{"t": "note", "text": "# the UDP server is implemented with nc(1):  nc -l -u 1234"}, {"t": "cmd", "text": "go run udpC.go localhost:1234"}, {"t": "out", "text": "The UDP server is 127.0.0.1:1234"}, {"t": "out", "text": ">> Hello!"}, {"t": "out", "text": "Reply: Hi from the server."}, {"t": "out", "text": ">> Have to leave now :)"}, {"t": "out", "text": "Reply: OK - bye from nc -l -u 1234"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "Exiting UDP client!"}, {"t": "note", "text": "# 127.0.0.1:1234 is the value of c.RemoteAddr().String()"}], "c10_udps": [{"t": "cmd", "text": "go run udpS.go 1234"}, {"t": "out", "text": "-> Hello from client!"}, {"t": "out", "text": "data: 403"}, {"t": "out", "text": "-> Going to terminate the connection now."}, {"t": "out", "text": "data: 154"}, {"t": "out", "text": "-> STOP"}, {"t": "out", "text": "Exiting UDP server!"}, {"t": "note", "text": "# lines beginning with -> show data coming from a client; lines"}, {"t": "note", "text": "# beginning with data: show the random numbers generated by the server"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# on the client side, which uses udpC.go:"}, {"t": "cmd", "text": "go run udpC.go localhost:1234"}, {"t": "out", "text": "The UDP server is 127.0.0.1:1234"}, {"t": "out", "text": ">> Hello from client!"}, {"t": "out", "text": "Reply: 403"}, {"t": "out", "text": ">> Going to terminate the connection now."}, {"t": "out", "text": "Reply: 154"}, {"t": "out", "text": ">> STOP"}, {"t": "out", "text": "Exiting UDP client!"}], "c10_conctcp": [{"t": "cmd", "text": "go run concTCP.go 1234"}, {"t": "out", "text": ".Hello"}, {"t": "out", "text": ".Hi from  nc localhost 1234"}, {"t": "note", "text": "# each dot means a new client has been connected (handleConnection()"}, {"t": "note", "text": "# prints it); the first line of output is from the first TCP client,"}, {"t": "note", "text": "# the second from the second TCP client — the concurrent server works"}, {"t": "note", "text": "# as expected. Use the two nc clients to produce this output."}], "c10_websocat": [{"t": "cmd", "text": "websocat ws://localhost:1234/ws"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "Bye!"}, {"t": "note", "text": "# what we type is echoed back by the echo service; the connection was"}, {"t": "note", "text": "# closed by pressing Ctrl + D on the websocat client"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# verbose output with the -v flag:"}, {"t": "cmd", "text": "websocat -v ws://localhost:1234/ws"}, {"t": "out", "text": "[INFO  websocat::lints] Auto-inserting the line mode"}, {"t": "out", "text": "[INFO  websocat::stdio_threaded_peer] get_stdio_peer (threaded)"}, {"t": "out", "text": "[INFO  websocat::ws_client_peer] get_ws_client_peer"}, {"t": "out", "text": "[INFO  websocat::ws_client_peer] Connected to ws"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Hello from websocat!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "Bye!"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Forward finished"}, {"t": "out", "text": "[INFO  websocat::ws_peer] Received WebSocket close message"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Reverse finished"}, {"t": "out", "text": "[INFO  websocat::sessionserve] Both directions finished"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# in both cases, the output from the WebSocket server:"}, {"t": "cmd", "text": "go run server.go"}, {"t": "out", "text": "2023/10/09 20:29:16 Listening to TCP Port :1234"}, {"t": "out", "text": "2023/10/09 20:29:24 Connection from: localhost:1234"}, {"t": "out", "text": "2023/10/09 20:29:31 Received: Hello from websocat!"}, {"t": "out", "text": "2023/10/09 20:29:53 Received: Bye!"}, {"t": "out", "text": "2023/10/09 20:30:01 From localhost:1234 read websocket: close 1005 (no status)"}], "c10_wsclient": [{"t": "cmd", "text": "cd client"}, {"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run client.go localhost:1234 ws"}, {"t": "out", "text": "Connecting to: localhost:1234 at ws"}, {"t": "out", "text": "Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:25 Received: Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:29 Please give me input! 0"}, {"t": "out", "text": "2023/10/09 20:36:33 Please give me input! 1"}, {"t": "out", "text": "2023/10/09 20:36:37 Please give me input! 2"}, {"t": "out", "text": "2023/10/09 20:36:41 Please give me input! 3"}, {"t": "out", "text": "2023/10/09 20:36:45 Please give me input! 4"}, {"t": "out", "text": "2023/10/09 20:36:49 Please give me input! 5"}, {"t": "out", "text": "2023/10/09 20:36:49 Caught interrupt signal - quitting!"}, {"t": "out", "text": "2023/10/09 20:36:49 ReadMessage() error: websocket: close 1000 (normal)"}, {"t": "note", "text": "# the last lines show how the automatic timeout process works: after"}, {"t": "note", "text": "# TIMESWAITMAX (5) empty periods the client sends SIGINT to itself and"}, {"t": "note", "text": "# closes the WebSocket connection with the server"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# the WebSocket server generated the following output for that interaction:"}, {"t": "out", "text": "2023/10/09 20:36:22 Connection from: localhost:1234"}, {"t": "out", "text": "2023/10/09 20:36:25 Received: Hello there!"}, {"t": "out", "text": "2023/10/09 20:36:49 From localhost:1234 read websocket: close 1000 (normal)"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# if a WebSocket server cannot be found at the given address:"}, {"t": "cmd", "text": "go run client.go localhost:1234 ws"}, {"t": "out", "text": "Connecting to: localhost:1234 at ws"}, {"t": "out", "text": "2023/10/09 08:11:20 Error: dial tcp [::1]:1234: connect: connection refused"}, {"t": "note", "text": "# the connection refused message indicates that there is no process"}, {"t": "note", "text": "# listening to port number 1234 on localhost"}], "c10_sendmq": [{"t": "cmd", "text": "go run sendMQ.go"}, {"t": "out", "text": "RabbitMQ producer"}, {"t": "out", "text": "Queue: {Go 0 0}"}, {"t": "out", "text": "Message published to Queue!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run sendMQ.go"}, {"t": "out", "text": "RabbitMQ producer"}, {"t": "out", "text": "Queue: {Go 1 0}"}, {"t": "out", "text": "Message published to Queue!"}, {"t": "note", "text": "# the {Go 1 0} output means that we currently have two messages in"}, {"t": "note", "text": "# the RabbitMQ queue — sendMQ.go writes one message and exits, so it"}, {"t": "note", "text": "# has to be executed multiple times to send multiple messages"}], "c10_readmq": [{"t": "cmd", "text": "go run readMQ.go"}, {"t": "out", "text": "RabbitMQ consumer"}, {"t": "out", "text": "Connected to the RabbitMQ server!"}, {"t": "out", "text": "Received: Writing to RabbitMQ!"}, {"t": "out", "text": "Received: Writing to RabbitMQ!"}, {"t": "note", "text": "# readMQ.go keeps running and waits for new messages — end it on your"}, {"t": "note", "text": "# own by pressing Ctrl + C"}], "c10_module": [{"t": "cmd", "text": "go get github.com/rabbitmq/amqp091-go@none"}, {"t": "out", "text": "go: removed github.com/rabbitmq/amqp091-go v1.8.1"}, {"t": "note", "text": "# after that, go.mod is going to look as follows:"}, {"t": "out", "text": "module github.com/mactsouk/mGo4th/ch10/MQ/consumer"}, {"t": "out", "text": "go 1.21.1"}, {"t": "note", "text": "# to bring go.mod back into its previous state, run go mod tidy"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
