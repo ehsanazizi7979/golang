@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, {
       ok: true,
       book: 'Mastering Go, 4th Edition (Packt, 2024)',
-      chapters: ['Chapter 1: A Quick Introduction to Go', 'Chapter 2: Basic Go Data Types', 'Chapter 3: Composite Data Types', 'Chapter 4: Go Generics', 'Chapter 5: Reflection and Interfaces', 'Chapter 6: Go Packages and Functions', 'Chapter 7: Telling a UNIX System What to Do', 'Chapter 8: Go Concurrency', 'Chapter 9: Building Web Services', 'Chapter 10: Working with TCP/IP and WebSocket', 'Chapter 11: Working with REST APIs'],
+      chapters: ['Chapter 1: A Quick Introduction to Go', 'Chapter 2: Basic Go Data Types', 'Chapter 3: Composite Data Types', 'Chapter 4: Go Generics', 'Chapter 5: Reflection and Interfaces', 'Chapter 6: Go Packages and Functions', 'Chapter 7: Telling a UNIX System What to Do', 'Chapter 8: Go Concurrency', 'Chapter 9: Building Web Services', 'Chapter 10: Working with TCP/IP and WebSocket', 'Chapter 11: Working with REST APIs', 'Chapter 12: Code Testing and Profiling'],
     });
   }
 
@@ -82,8 +82,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if ((pathname.startsWith('/ch01/') || pathname.startsWith('/ch02/') || pathname.startsWith('/ch03/') || pathname.startsWith('/ch04/') || pathname.startsWith('/ch05/') || pathname.startsWith('/ch06/') || pathname.startsWith('/ch07/') || pathname.startsWith('/ch08/') || pathname.startsWith('/ch09/') || pathname.startsWith('/ch10/') || pathname.startsWith('/ch11/')) && pathname.endsWith('.go')) {
-    const chapter = /^\/ch(0[1-9]|1[01])\//.exec(pathname)?.[1];
+  if ((pathname.startsWith('/ch01/') || pathname.startsWith('/ch02/') || pathname.startsWith('/ch03/') || pathname.startsWith('/ch04/') || pathname.startsWith('/ch05/') || pathname.startsWith('/ch06/') || pathname.startsWith('/ch07/') || pathname.startsWith('/ch08/') || pathname.startsWith('/ch09/') || pathname.startsWith('/ch10/') || pathname.startsWith('/ch11/') || pathname.startsWith('/ch12/')) && pathname.endsWith('.go')) {
+    const chapter = /^\/ch(0[1-9]|1[0-2])\//.exec(pathname)?.[1];
     const dir = `ch${chapter}`;
     const relative = pathname.slice(`/ch${chapter}/`.length);
     const goPath = path.resolve(ROOT, dir, relative);
