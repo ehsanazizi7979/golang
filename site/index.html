@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–6 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–7 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–6 · pp. 1–263</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–7 · pp. 1–318</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -323,18 +323,58 @@ footer{
   <a href="#ch6-workspaces">10 · Workspaces</a>
   <a href="#ch6-versioning">11 · Versioning utilities</a>
   <a href="#ch6-summary">12 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 7 · Telling a UNIX System What to Do</div>
+  <a href="#ch7-overview">Chapter at a glance</a>
+  <a href="#ch7-streams">1 · stdin, stdout, stderr</a>
+  <a href="#ch7-processes">2 · UNIX processes</a>
+  <a href="#ch7-fileio">3 · File I/O</a>
+  <a class="sub" href="#ch7-ioiface">io.Reader / io.Writer</a>
+  <a class="sub" href="#ch7-buffered">Buffered vs unbuffered</a>
+  <a href="#ch7-readtext">4 · Reading text files</a>
+  <a class="sub" href="#ch7-byline">Line by line</a>
+  <a class="sub" href="#ch7-byword">Word by word</a>
+  <a class="sub" href="#ch7-bychar">Character by character</a>
+  <a class="sub" href="#ch7-devrandom">/dev/random</a>
+  <a class="sub" href="#ch7-readsize">A specific amount</a>
+  <a href="#ch7-writefile">5 · Writing to a file</a>
+  <a href="#ch7-json">6 · Working with JSON</a>
+  <a class="sub" href="#ch7-jsonmarshal">Marshal / Unmarshal</a>
+  <a class="sub" href="#ch7-jsonstructs">Structures and JSON</a>
+  <a class="sub" href="#ch7-jsonstreams">JSON streams</a>
+  <a class="sub" href="#ch7-jsonpretty">Pretty printing</a>
+  <a href="#ch7-viper">7 · The viper package</a>
+  <a class="sub" href="#ch7-viperflags">Command line flags</a>
+  <a class="sub" href="#ch7-viperjson">JSON config files</a>
+  <a href="#ch7-cobra">8 · The cobra package</a>
+  <a class="sub" href="#ch7-cobrainst">Getting cobra</a>
+  <a class="sub" href="#ch7-cobraadd">Three commands</a>
+  <a class="sub" href="#ch7-cobraf">Command line flags</a>
+  <a class="sub" href="#ch7-cobraalias">Aliases</a>
+  <a class="sub" href="#ch7-cobrasub">Subcommands</a>
+  <a href="#ch7-go116">9 · Important Go features</a>
+  <a class="sub" href="#ch7-embed">Embedding files</a>
+  <a class="sub" href="#ch7-readdir">ReadDir &amp; DirEntry</a>
+  <a class="sub" href="#ch7-iofs">The io/fs package</a>
+  <a href="#ch7-stats">10 · Updating the statistics app</a>
+  <a class="sub" href="#ch7-slog">The slog package</a>
+  <a class="sub" href="#ch7-discard">io.Discard</a>
+  <a class="sub" href="#ch7-statscobra">Using cobra</a>
+  <a class="sub" href="#ch7-statsjson">Storing &amp; loading JSON</a>
+  <a class="sub" href="#ch7-statslist">The list command</a>
+  <a class="sub" href="#ch7-statsinsert">The insert command</a>
+  <a href="#ch7-summary">11 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–6 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–7 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">98 code listings</span>
+      <span class="badge">128 code listings</span>
       <span class="badge">11 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -7563,18 +7603,1789 @@ programming and file I/O in more detail.
   <li>golang.org moving to go.dev — <a href="https://go.dev/blog/tidy-web">go.dev/blog/tidy-web</a></li>
 </ul>
 
+</section>
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch7-top">
+  <div class="kicker">Chapter 7</div>
+  <h2>Telling a UNIX System What to Do</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 265–318</p>
+  <div class="meta">
+    <span class="badge">standard streams</span>
+    <span class="badge">File I/O</span>
+    <span class="badge">JSON · viper · cobra</span>
+    <span class="badge plain">30 code listings</span>
+  </div>
+</div>
+
+<!-- ================= 7.0 OVERVIEW ================= -->
+<section id="ch7-overview">
+<h2><span class="num">7.0</span>Chapter at a glance</h2>
+<p class="lead">This chapter is about <strong>systems programming in Go</strong> — working with
+files and directories, process control, signal handling, network programming, system files,
+configuration files, and file input and output (I/O). Go software is often executed in
+<strong>Docker environments</strong>, which use the Linux operating system, so system utilities
+are frequently developed with Linux in mind; because Go code is portable, most system utilities
+work on Windows machines without any changes or with minor modifications. The key idea:
+<strong>Go makes systems programming more portable</strong>. The chapter closes by radically
+updating the statistics application of the book with the cobra package.</p>
+<ul>
+  <li><strong>Go 1.16 changed the defaults:</strong> the GO111MODULE environment variable
+      defaults to <strong>on</strong> — this affects Go packages that do not belong to the
+      standard library. In practice, you must put your code under <code class="inl">~/go/src</code>.</li>
+  <li><strong>The chapter covers:</strong> stdin, stdout, and stderr · UNIX processes · File I/O ·
+      reading plain text files · writing to a file · working with JSON · the viper package ·
+      the cobra package · important Go features (embedding files, os.ReadDir(), os.DirEntry,
+      io/fs) · updating the statistics application.</li>
+</ul>
+</section>
+
+<!-- ================= 7.1 STREAMS ================= -->
+<section id="ch7-streams">
+<h2><span class="num">7.1</span>stdin, stdout, and stderr</h2>
+<p><strong>Every UNIX operating system has three files open all the time</strong> for its
+processes. UNIX considers everything — even a printer or a mouse — as a file, and uses
+<strong>file descriptors</strong> (positive integer values) as an internal representation to
+access open files, which is much prettier than using long paths. By default, all UNIX systems
+support three special and standard filenames:</p>
+<ul>
+  <li><code class="inl">/dev/stdin</code> — standard input, accessible via file descriptor <strong>0</strong>;</li>
+  <li><code class="inl">/dev/stdout</code> — standard output, file descriptor <strong>1</strong>;</li>
+  <li><code class="inl">/dev/stderr</code> — standard error, file descriptor <strong>2</strong>.</li>
+</ul>
+<p>File descriptor 0 can also be accessed as <code class="inl">/dev/fd/0</code> on macOS and as
+both <code class="inl">/dev/fd/0</code> and <code class="inl">/dev/pts/0</code> on Debian Linux.
+Go uses <code class="inl">os.Stdin</code>, <code class="inl">os.Stdout</code>, and
+<code class="inl">os.Stderr</code> to access the three streams. Although you can still use the
+/dev/std* paths or the related file descriptor values, it is <strong>better, safer, and more
+portable</strong> to stick with os.Stdin, os.Stdout, and os.Stderr.</p>
+</section>
+
+<!-- ================= 7.2 PROCESSES ================= -->
+<section id="ch7-processes">
+<h2><span class="num">7.2</span>UNIX processes</h2>
+<p>As Go servers, utilities, and Docker images are mainly executed on Linux, it is good to know
+about Linux processes and threads. Strictly speaking, a <strong>process</strong> is an execution
+environment that contains instructions, user data and system data parts, and other types of
+resources obtained during runtime. A <strong>program</strong>, on the other hand, is a binary
+file that contains the instructions and data used to initialize the instruction and user data
+parts of a process. Each running UNIX process is uniquely identified by an unsigned integer —
+the <strong>process ID</strong> (PID).</p>
+<p>There are three process categories:</p>
+<ul>
+  <li><strong>User processes</strong> — run in user space and usually have no special access rights.</li>
+  <li><strong>Daemon processes</strong> — programs found in user space that run in the background
+      without the need for a terminal.</li>
+  <li><strong>Kernel processes</strong> — executed in kernel space only; they can fully access all
+      kernel data structures.</li>
+</ul>
+<p>The C way of creating new processes involves calling the <code class="inl">fork(2)</code>
+system call; its return value lets the programmer differentiate between parent and child.
+Although you can fork a new process in Go using the exec package, <strong>Go does not allow you
+to control threads</strong> — Go offers goroutines, which you create on top of threads that are
+created and handled by the Go runtime, which is partially controlled by the operating system.</p>
+</section>
+
+<!-- ================= 7.3 FILE I/O ================= -->
+<section id="ch7-fileio">
+<h2><span class="num">7.3</span>File I/O</h2>
+<p>File I/O in Go includes the use of the <strong>io.Reader</strong> and <strong>io.Writer</strong>
+interfaces, buffered and unbuffered I/O, and the bufio package. Note that the
+<strong>io/ioutil package has been deprecated since Go 1.16</strong>: existing code that uses it
+will continue to work, but it is better to stop using that package.</p>
+
+<h3 id="ch7-ioiface">The io.Reader and io.Writer interfaces</h3>
+<p>These two interfaces are the basis of file I/O in Go — the former allows you to read from a
+file, the latter allows you to write to a file. Both require the implementation of a
+<strong>single method</strong>:</p>
+<ul>
+  <li><code class="inl">Read(p []byte) (n int, err error)</code> — takes a byte slice that will be
+      filled with data up to its length; returns the number of bytes read and an error variable.</li>
+  <li><code class="inl">Write(p []byte) (n int, err error)</code> — takes a byte slice with the
+      data you want to write; returns the number of bytes written and an error variable.</li>
+</ul>
+<p><strong>Using and misusing the interfaces:</strong> the book implements both interfaces for a
+structure named <strong>S1</strong> — its Read() method uses fmt.Scanln() to get user input from
+the terminal and its Write() method prints the contents of its buffer parameter as many times as
+the value of the F1 field (redundant, since fmt.Scanln() and fmt.Printf() already exist, but a
+good exercise in how versatile the interfaces are — in a different situation, io.Writer could
+write to a log service or keep a backup copy of the data). A second structure,
+<strong>S2</strong>, implements io.Reader in the traditional way: its Read() method reads the text
+field (a byte slice) byte by byte with the help of two helper methods — eof(), which declares
+that there is nothing more to read, and readByte(), which reads the text field one byte at a
+time. When there is nothing left to read, Read() returns the expected <strong>io.EOF</strong>
+error — which in reality is not an error but an expected situation. After Read() is done, the
+text field used as a buffer is emptied. With this implementation, the io.Reader for S2 can be
+used in a traditional way, with bufio.NewReader() and multiple Read() calls — the number of
+calls depends on the size of the buffer, here a byte slice with two places for data.</p>
+
+<div class="card" data-session="c7_iointerface">
+  <div class="card-head">
+    <span class="fname">📄 ioInterface.go — io.Reader and io.Writer for custom types S1 and S2</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;269–272</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+)
+
+type S1 struct {
+    F1 int
+    F2 string
+}
+
+type S2 struct {
+    F1   S1
+    text []byte
+}
+
+// Using pointer to S1 for changes to be persistent
+func (s *S1) Read(p []byte) (n int, err error) {
+    fmt.Print(&quot;Give me your name: &quot;)
+    fmt.Scanln(&amp;p)
+    s.F2 = string(p)
+    return len(p), nil
+}
+
+func (s *S1) Write(p []byte) (n int, err error) {
+    if s.F1 &lt; 0 {
+        return -1, nil
+    }
+    for i := 0; i &lt; s.F1; i++ {
+        fmt.Printf(&quot;%s &quot;, p)
+    }
+    fmt.Println()
+    return s.F1, nil
+}
+
+func (s S2) eof() bool {
+    return len(s.text) == 0
+}
+
+func (s *S2) readByte() byte {
+    // this function assumes that eof() check was done before
+    temp := s.text[0]
+    s.text = s.text[1:]
+    return temp
+}
+
+func (s *S2) Read(p []byte) (n int, err error) {
+    if s.eof() {
+        err = io.EOF
+        return 0, err
+    }
+    l := len(p)
+    if l &gt; 0 {
+        for n &lt; l {
+            p[n] = s.readByte()
+            n++
+            if s.eof() {
+                s.text = s.text[0:0]
+                break
+            }
+        }
+    }
+    return n, nil
+}
+
+func main() {
+    s1var := S1{4, &quot;Hello&quot;}
+    fmt.Println(s1var)
+    buf := make([]byte, 2)
+    _, err := s1var.Read(buf)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(&quot;Read:&quot;, s1var.F2)
+    _, _ = s1var.Write([]byte(&quot;Hello There!&quot;))
+
+    s2var := S2{F1: s1var, text: []byte(&quot;Hello world!!&quot;)}
+    // Read s2var.text
+    r := bufio.NewReader(&amp;s2var)
+    for {
+        n, err := r.Read(buf)
+        if err == io.EOF {
+            break
+        } else if err != nil {
+            fmt.Println(&quot;*&quot;, err)
+            break
+        }
+        fmt.Println(&quot;**&quot;, n, string(buf[:n]))
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p><strong>Naked returns:</strong> Go allows you to name the return values of a function — a
+return statement without arguments then automatically returns the current value of each named
+return variable in declaration order. The Read() method of S2 could have used that feature, but
+in general naked returns are considered bad practice.</p>
+
+<h3 id="ch7-buffered">Buffered and unbuffered file I/O</h3>
+<p><strong>Buffered file I/O</strong> happens when there is a buffer to temporarily store data
+before reading or writing — instead of reading a file byte by byte, you read many bytes at once,
+put the data in a buffer, and wait for someone to read it in the desired way.
+<strong>Unbuffered file I/O</strong> has no such buffer — this can affect the performance of
+your programs.</p>
+<p>When to use which? When dealing with <strong>critical data</strong>, unbuffered file I/O is
+generally a better choice: buffered reads might result in out-of-date data, and buffered writes
+might result in data loss when the power of your computer is interrupted. However, most of the
+time there is no definitive answer — use whatever makes your tasks easier to implement. Keep in
+mind that <strong>buffered readers can improve performance</strong> by reducing the number of
+system calls needed to read from a file or socket, so there can be a real performance impact on
+what the programmer decides to use.</p>
+<p>The <strong>bufio package</strong> is about buffered I/O: internally it implements the
+io.Reader and io.Writer interfaces, which it wraps to create the <code class="inl">bufio.Reader</code>
+and <code class="inl">bufio.Writer</code> types. It is very popular for working with plain text
+files — as you are about to see.</p>
+</section>
+
+<!-- ================= 7.4 READING TEXT FILES ================= -->
+<section id="ch7-readtext">
+<h2><span class="num">7.4</span>Reading text files</h2>
+<p>This section covers reading plain text files — line by line, word by word, and character by
+character — plus reading from the /dev/random UNIX device, which offers a way of getting random
+numbers, and reading a specific amount of data from a file.</p>
+
+<h3 id="ch7-byline">Reading a text file line by line</h3>
+<p>The technique for reading a plain text file line by line is also used for word-by-word and
+character-by-character reading, because you usually process plain text files line by line. The
+presented utility prints every line that it reads — a <strong>simplified version of the cat(1)
+utility</strong>. First you create a new reader for the desired file with
+<code class="inl">bufio.NewReader()</code>, then you use it with
+<code class="inl">bufio.ReadString()</code>. The trick is the parameter of ReadString(): a
+character that tells it to keep reading until that character is found — constantly calling
+ReadString() with the newline character (\n) results in reading the input file line by line.
+Note the use of <strong>fmt.Print() instead of fmt.Println()</strong> — the newline character is
+included in each input line.</p>
+
+<div class="card" data-session="c7_byline">
+  <div class="card-head">
+    <span class="fname">📄 byLine.go — lineByLine(): read a file line by line</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;273–274</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the book presents lineByLine() in full; main() passes a command line file name to it</div>
+  <pre class="code"><code data-lang="go">func lineByLine(file string) error {
+    f, err := os.Open(file)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    r := bufio.NewReader(f)
+    for {
+        line, err := r.ReadString(&#x27;\n&#x27;)
+        if err == io.EOF {
+            if len(line) != 0 {
+                fmt.Println(line)
+            }
+            break
+        }
+        if err != nil {
+            fmt.Printf(&quot;error reading file %s&quot;, err)
+            return err
+        }
+        fmt.Print(line)
+    }
+    return nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-byword">Reading a text file word by word</h3>
+<p>Reading a plain text file word by word is one of the most useful functions you want to perform
+on a file, because you usually want to process a file on a per-word basis. The wordByWord()
+function uses <strong>regular expressions</strong> to separate the words found in each line: the
+regular expression defined in <code class="inl">regexp.MustCompile("[^\\s]+")</code> states that
+whitespace characters separate one word from another. The tricky part: if we reach the end of a
+file having a line that does not end with a newline character, we must also process it — but
+after that, we must exit the for loop, as there is nothing more to read. If you want to know the
+number of words found in the input line, just use <code class="inl">len(words)</code>.</p>
+
+<div class="card" data-session="c7_byword">
+  <div class="card-head">
+    <span class="fname">📄 byWord.go — wordByWord(): split lines into words with a regexp</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;275–276</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — main() passes a command line file name to wordByWord()</div>
+  <pre class="code"><code data-lang="go">func wordByWord(file string) error {
+    f, err := os.Open(file)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    r := bufio.NewReader(f)
+    re := regexp.MustCompile(&quot;[^\\s]+&quot;)
+    for {
+        line, err := r.ReadString(&#x27;\n&#x27;)
+        if err == io.EOF {
+            if len(line) != 0 {
+                words := re.FindAllString(line, -1)
+                for i := 0; i &lt; len(words); i++ {
+                    fmt.Println(words[i])
+                }
+            }
+            break
+        } else if err != nil {
+            fmt.Printf(&quot;error reading file %s&quot;, err)
+            return err
+        }
+        words := re.FindAllString(line, -1)
+        for i := 0; i &lt; len(words); i++ {
+            fmt.Println(words[i])
+        }
+    }
+    return nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-bychar">Reading a text file character by character</h3>
+<p>Reading a text file character by character is a rare requirement — unless you want to develop
+a text editor. You take each line that you read and split it using a
+<code class="inl">for ... range</code> loop, which returns two values: you discard the first
+(the location of the current character in the line variable) and use the second — which is a
+<strong>rune</strong>, so you have to convert it into a character using
+<code class="inl">string()</code>. Due to <code class="inl">fmt.Println(string(x))</code>, each
+character is printed in a distinct line, so the output is going to be large — for a more
+compressed output, use fmt.Print() instead.</p>
+
+<div class="card" data-session="c7_bychar">
+  <div class="card-head">
+    <span class="fname">📄 byCharacter.go — charByChar(): one character per line</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;276–277</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — main() passes a command line file name to charByChar()</div>
+  <pre class="code"><code data-lang="go">func charByChar(file string) error {
+  f, err := os.Open(file)
+  if err != nil {
+    return err
+  }
+  defer f.Close()
+  r := bufio.NewReader(f)
+  for {
+    line, err := r.ReadString(&#x27;\n&#x27;)
+    if err == io.EOF {
+      if len(line) != 0 {
+        for _, x := range line {
+          fmt.Println(string(x))
+        }
+      }
+      break
+    } else if err != nil {
+      fmt.Printf(&quot;error reading file %s&quot;, err)
+      return err
+    }
+    for _, x := range line {
+      fmt.Println(string(x))
+    }
+  }
+  return nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-devrandom">Reading from /dev/random</h3>
+<p>The purpose of the <strong>/dev/random</strong> system device is to generate random data,
+which you might use to test your programs or — as here — as the <strong>seed for a random number
+generator</strong>. Getting data from /dev/random can be a little bit tricky, which is the main
+reason for discussing it specifically. The utility reads <strong>binary</strong> data from
+/dev/random with <code class="inl">binary.Read()</code> and converts it into an int64 value —
+hence the encoding/binary import. There are two representations that relate to the byte order in
+the internal representation: <strong>little endian</strong> and <strong>big endian</strong>. In a
+big endian representation, bytes are read from left to right, while little endian reads bytes
+from right to left: for the 0x01234567 value (4 bytes), big endian is
+<code class="inl">01 | 23 | 45 | 67</code> whereas little endian is
+<code class="inl">67 | 45 | 23 | 01</code>. A real-world example of endian-ness: European
+languages tend to be read from left to right, whereas Arabic texts are read from right to left.</p>
+
+<div class="card" data-session="c7_devrandom">
+  <div class="card-head">
+    <span class="fname">📄 devRandom.go — read a random seed from /dev/random</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;278–279</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;encoding/binary&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+)
+
+func main() {
+    f, err := os.Open(&quot;/dev/random&quot;)
+    defer f.Close()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    var seed int64
+    binary.Read(f, binary.LittleEndian, &amp;seed)
+    fmt.Println(&quot;Seed:&quot;, seed)
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-readsize">Reading a specific amount of data from a file</h3>
+<p>The presented utility can come in handy when you want to see a small part of a file. The
+numeric value given as a command line argument specifies the <strong>size of the buffer</strong>
+that is going to be used for reading: all the magic happens in the definition of the buffer
+variable, because this is where we define the maximum amount of data it can hold — each time
+readSize() is invoked, it reads from f <strong>at most size characters</strong>. io.EOF is a
+special and expected condition that should be treated separately: it returns nil, while the read
+characters are returned to the caller as a byte slice.</p>
+
+<div class="card" data-session="c7_readsize">
+  <div class="card-head">
+    <span class="fname">📄 readSize.go — readSize(): read at most N bytes</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;279–280</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the readSize() function; main() opens the file named by the second command line argument</div>
+  <pre class="code"><code data-lang="go">func readSize(f *os.File, size int) []byte {
+    buffer := make([]byte, size)
+    n, err := f.Read(buffer)
+    // io.EOF is a special case and is treated as such
+    if err == io.EOF {
+        return nil
+    }
+    if err != nil {
+        fmt.Println(err)
+        return nil
+    }
+    return buffer[0:n]
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 7.5 WRITING TO A FILE ================= -->
+<section id="ch7-writefile">
+<h2><span class="num">7.5</span>Writing to a file</h2>
+<p>So far we have seen ways to read files. This section shows how to write data to files in
+<strong>four different ways</strong> and how to <strong>append</strong> data to an existing
+file:</p>
+<ul>
+  <li><code class="inl">fmt.Fprintf(f1, ...)</code> — requires an io.Writer to write to; a valid
+      *os.File variable satisfies the io.Writer interface and does the job;</li>
+  <li><code class="inl">f2.WriteString(...)</code> — writes the contents of a string to a valid
+      *os.File variable;</li>
+  <li><code class="inl">bufio.NewWriter(f3)</code> + WriteString() + <strong>Flush()</strong> —
+      returns a bufio.Writer, which satisfies io.Writer;</li>
+  <li><code class="inl">io.WriteString(f4, ...)</code> — called in a loop, five times.</li>
+</ul>
+<p><code class="inl">os.Create()</code> returns an *os.File value associated with the file path
+that is passed as a parameter — note that <strong>if the file already exists, os.Create()
+truncates it</strong>. Go also offers <code class="inl">os.CreateTemp()</code> to create
+temporary files. To <strong>append</strong> to a file, use
+<code class="inl">os.OpenFile(f, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)</code>:
+O_APPEND says that if the file already exists you should append to it instead of truncating it;
+O_CREATE states that if the file does not exist it should be created; O_WRONLY says the program
+should open the file for writing only.</p>
+<p>The Write() method gets its input from a <strong>byte slice</strong>, which is the Go way of
+writing. All previous techniques used strings, which is not the best way — especially when
+working with binary data. However, using strings is more practical, as it is more convenient to
+manipulate string values than the elements of a byte slice — especially with Unicode characters.
+On the other hand, using string values <strong>increases allocation and can cause a lot of
+garbage collection pressure</strong>.</p>
+
+<div class="card" data-session="c7_writefile">
+  <div class="card-head">
+    <span class="fname">📄 writeFile.go — four ways to write, plus appending</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;280–283</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;os&quot;
+)
+
+func main() {
+    buffer := []byte(&quot;Data to write\n&quot;)
+    f1, err := os.Create(&quot;/tmp/f1.txt&quot;)
+    if err != nil {
+        fmt.Println(&quot;Cannot create file&quot;, err)
+        return
+    }
+    defer f1.Close()
+    fmt.Fprintf(f1, string(buffer))
+    f2, err := os.Create(&quot;/tmp/f2.txt&quot;)
+    if err != nil {
+        fmt.Println(&quot;Cannot create file&quot;, err)
+        return
+    }
+    defer f2.Close()
+    n, err := f2.WriteString(string(buffer))
+    fmt.Printf(&quot;wrote %d bytes\n&quot;, n)
+    f3, err := os.Create(&quot;/tmp/f3.txt&quot;)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    w := bufio.NewWriter(f3)
+    n, err = w.WriteString(string(buffer))
+    fmt.Printf(&quot;wrote %d bytes\n&quot;, n)
+    w.Flush()
+    f := &quot;/tmp/f4.txt&quot;
+    f4, err := os.Create(f)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer f4.Close()
+    for i := 0; i &lt; 5; i++ {
+        n, err = io.WriteString(f4, string(buffer))
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        fmt.Printf(&quot;wrote %d bytes\n&quot;, n)
+    }
+    // Append to a file
+    f4, err = os.OpenFile(f, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer f4.Close()
+    // Write() needs a byte slice
+    n, err = f4.Write([]byte(&quot;Put some more data at the end.\n&quot;))
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Printf(&quot;wrote %d bytes\n&quot;, n)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The recorded output shows that the same amount of information (14 bytes) has been written in
+f1.txt, f2.txt, and f3.txt — <strong>the presented writing techniques are equivalent</strong>.</p>
+</section>
+
+<!-- ================= 7.6 WORKING WITH JSON ================= -->
+<section id="ch7-json">
+<h2><span class="num">7.6</span>Working with JSON</h2>
+<p>The Go standard library includes <strong>encoding/json</strong>, which is for working with
+JSON data. Go also allows you to add support for JSON fields in Go structures using
+<strong>tags</strong>, which control the encoding and decoding of JSON records to and from Go
+structures. <strong>Marshaling</strong> is the process of converting a Go structure into a JSON
+record — you usually want that for transferring JSON data via computer networks or for saving it
+on disk. <strong>Unmarshaling</strong> is the reverse: converting a JSON record given as a byte
+slice into a Go structure — when receiving JSON data via networks or loading it from disk
+files.</p>
+
+<h3 id="ch7-jsonmarshal">Using Marshal() and Unmarshal()</h3>
+<p><code class="inl">json.Marshal()</code> requires a <strong>pointer</strong> to a structure
+variable — its real data type is an empty interface variable — and returns a byte slice with the
+encoded information and an error variable. <code class="inl">json.Unmarshal()</code> requires the
+byte slice with the JSON record and a pointer to the Go structure variable that will store the
+result, returning an error variable. JSON data usually comes as a string, so you need to convert
+that string into a byte slice before passing it to Unmarshal(). The json tags translate field
+names: the Name field of the UseAll structure is translated to username in the JSON record, and
+vice versa.</p>
+<p><strong>The number one bug</strong> when converting JSON records into Go structures, and vice
+versa, is not making the required fields of your Go structures <strong>exported</strong> — that
+is, having their first letter in uppercase. When you have issues with marshaling and
+unmarshaling, begin your debugging process from there.</p>
+
+<div class="card" data-session="c7_jsonmarshal">
+  <div class="card-head">
+    <span class="fname">📄 encodeDecode.go — marshal and unmarshal a UseAll structure</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;284–285</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+)
+
+type UseAll struct {
+    Name    string `json:&quot;username&quot;`
+    Surname string `json:&quot;surname&quot;`
+    Year    int    `json:&quot;created&quot;`
+}
+
+func main() {
+    useall := UseAll{Name: &quot;Mike&quot;, Surname: &quot;Tsoukalos&quot;, Year: 2023}
+    // Encoding JSON data: Convert Structure to JSON record with fields
+    t, err := json.Marshal(&amp;useall)
+    if err != nil {
+        fmt.Println(err)
+    } else {
+        fmt.Printf(&quot;Value %s\n&quot;, t)
+    }
+    // Decoding JSON data given as a string
+    str := `{&quot;username&quot;: &quot;M.&quot;, &quot;surname&quot;: &quot;Ts&quot;, &quot;created&quot;:2024}`
+    // Convert string into a byte slice
+    jsonRecord := []byte(str)
+    // Create a structure variable to store the result
+    temp := UseAll{}
+    err = json.Unmarshal(jsonRecord, &amp;temp)
+    if err != nil {
+        fmt.Println(err)
+    } else {
+        fmt.Printf(&quot;Data type: %T with value %v\n&quot;, temp, temp)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-jsonstructs">Structures and JSON</h3>
+<p>Imagine that you have a Go structure that you want to convert into a JSON record
+<strong>without including any empty fields</strong> — that is what the
+<code class="inl">omitempty</code> tag does. Now imagine that you have some
+<strong>sensitive data</strong> on some of the fields that you do not want to include in the
+JSON records: you can do that by including the <code class="inl">-</code> special value in the
+desired json: structure tags — the Pass field is going to be ignored when converting a Password
+structure into a JSON record using json.Marshal().</p>
+
+<div class="card" data-session="c7_jsontags">
+  <div class="card-head">
+    <span class="fname">📄 tagsJSON.go — the omitempty tag and the json dash tag</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;285–286</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the two structures; the book prints the recorded output in the session below</div>
+  <pre class="code"><code data-lang="go">// Ignoring empty fields in JSON
+type NoEmpty struct {
+    Name    string `json:&quot;username&quot;`
+    Surname string `json:&quot;surname&quot;`
+    Year    int    `json:&quot;creationyear,omitempty&quot;`
+}
+
+// Removing private fields and ignoring empty fields
+type Password struct {
+    Name     string `json:&quot;username&quot;`
+    Surname  string `json:&quot;surname,omitempty&quot;`
+    Year     int    `json:&quot;creationyear,omitempty&quot;`
+    Pass     string `json:&quot;-&quot;`
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>In the recorded output: the value of noEmpty is NoEmpty{Name: "Mihalis"}, with default values
+for Surname and Year — json.Marshal() ignores the Year field because it has the omitempty tag but
+does not ignore the Surname field, which has an empty string value but not the omitempty tag. For
+the second line, the value of password is Password{Name: "Mihalis", Pass: "myPassword"} — the
+Pass field is not included in the output, and the remaining two fields are omitted because of
+omitempty, so what is left is the username field along with its value.</p>
+
+<h3 id="ch7-jsonstreams">Reading and writing JSON data as streams</h3>
+<p>So far we have seen working with single JSON records. But what happens when we have
+<strong>multiple records</strong> to process? Should we process them one by one? It can be done,
+but does it look efficient? The good thing is that Go supports the processing of multiple JSON
+records <strong>as streams</strong> instead of individual records — using json.Decoder and
+json.Encoder:</p>
+
+<div class="card" data-session="c7_jsonstreams">
+  <div class="card-head">
+    <span class="fname">📄 JSONstreams.go — DeSerialize() and Serialize()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;287</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the two stream helpers; main() generates random data, serializes it, and deserializes it back</div>
+  <pre class="code"><code data-lang="go">// DeSerialize decodes a serialized slice with JSON records
+func DeSerialize(e *json.Decoder, slice interface{}) error {
+    return e.Decode(slice)
+}
+
+// Serialize serializes a slice with JSON records
+func Serialize(e *json.Encoder, slice interface{}) error {
+    return e.Encode(slice)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>Both functions work with any type of JSON record due to the use of
+<code class="inl">interface{}</code>. The *json.Decoder and *json.Encoder parameters, along with
+their buffers, are defined in main() <strong>to avoid allocating them all the time</strong>, and
+therefore losing the performance gains and efficiency of using this type. You can replace both
+functions with direct json.NewEncoder(buf).Encode(DataRecords) calls — the author prefers using
+separate functions, but your taste might differ.</p>
+
+<h3 id="ch7-jsonpretty">Pretty printing JSON records</h3>
+<p>Pretty printing means printing JSON records in a pleasant and readable format
+<strong>without knowing the internals of the Go structure</strong> that holds the records. As
+there exist two ways to read JSON records — individually and as a stream — there exist two ways
+to pretty print JSON data, implemented as two separate functions. All the work of PrettyPrint()
+is done by <code class="inl">json.MarshalIndent()</code>, which applies indentation to format the
+output: although both MarshalIndent() and Marshal() produce a JSON text result (byte slice), only
+MarshalIndent() allows applying customizable indentation, whereas Marshal() generates a more
+compact output. For streams, use <code class="inl">json.NewEncoder()</code> — an encoder writes
+JSON values to an output stream — together with its <code class="inl">SetIndent()</code> method.</p>
+
+<div class="card" data-session="c7_jsonpretty">
+  <div class="card-head">
+    <span class="fname">📄 prettyPrint.go — PrettyPrint() and JSONstream()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;288–289</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the two pretty-printing functions of prettyPrint.go</div>
+  <pre class="code"><code data-lang="go">func PrettyPrint(v interface{}) (err error) {
+    b, err := json.MarshalIndent(v, &quot;&quot;, &quot;\t&quot;)
+    if err == nil {
+        fmt.Println(string(b))
+    }
+    return err
+}
+
+func JSONstream(data interface{}) (string, error) {
+  buffer := new(bytes.Buffer)
+  encoder := json.NewEncoder(buffer)
+  encoder.SetIndent(&quot;&quot;, &quot;\t&quot;)
+  err := encoder.Encode(data)
+  if err != nil {
+    return &quot;&quot;, err
+  }
+  return buffer.String(), nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The recorded output shows the beautified output of a single JSON record followed by the
+beautified output of a slice with two JSON records — all JSON records are represented as Go
+structures. And now, we are going to deal with something completely different: the development
+of a powerful command line utility — Go is really good at it.</p>
+</section>
+
+<!-- ================= 7.7 VIPER ================= -->
+<section id="ch7-viper">
+<h2><span class="num">7.7</span>The viper package</h2>
+<p><strong>Flags</strong> are specially formatted strings that are passed into a program to
+control its behavior. Dealing with flags on your own might become very frustrating if you want
+to support multiple flags and options. Go offers the <strong>flag</strong> package to work with
+command line options, parameters, and flags — although flag can do many things, it is not as
+capable as other external Go packages. For simple UNIX command line utilities it is very
+interesting and useful — but you are not reading this book to create simple command line
+utilities! So the book skips flag and introduces <strong><a href="https://github.com/spf13/viper">viper</a></strong>,
+a powerful Go package that supports a plethora of options — using the
+<strong>pflag</strong> package instead of flag.</p>
+<p>All viper projects follow a pattern: first you <strong>initialize viper</strong>, then you
+<strong>define the elements</strong> that interest you, and after that you <strong>get these
+elements and read their values</strong> in order to use them. The desired values can be taken
+either directly (as with the flag package) or indirectly using <strong>configuration
+files</strong>. When using formatted configuration files in the JSON, YAML, TOML, HCL, or Java
+properties format, viper does all the parsing for you — saving you from writing and debugging
+lots of Go code. viper also allows you to <strong>extract and save values in Go
+structures</strong> — this requires that the fields of the Go structure match the keys of the
+configuration file. You are not obliged to use every capability of viper — just the features you
+want. However, if your command line utility requires too many command line parameters and flags,
+then it would be better to use a configuration file instead.</p>
+
+<h3 id="ch7-viperflags">Using command line flags</h3>
+<p>The first example is a simple utility that accepts two values as command line parameters and
+prints them on screen for verification — so we need two command line flags. The code lives in
+~/go/src/github.com/mactsouk/mGo4th/ch07/useViper; after useViper.go is ready with all required
+external packages, run <code class="inl">go mod init</code> and
+<code class="inl">go mod tidy</code>. Key points:</p>
+<ul>
+  <li><code class="inl">pflag.StringP("name", "n", "Mike", "Name parameter")</code> creates a new
+      flag called name, also accessible as -n, with a default value and a usage description;</li>
+  <li><code class="inl">aliasNormalizeFunc()</code> creates additional aliases for a flag — here,
+      --password can be accessed as either --pass or --ps;</li>
+  <li><code class="inl">pflag.Parse()</code> should be used after all flags are defined — it
+      parses the command line flags into the predefined flags;</li>
+  <li><code class="inl">viper.BindPFlags(pflag.CommandLine)</code> binds an existing set of pflag
+      flags to viper, making all flags available to it;</li>
+  <li><code class="inl">viper.GetString()</code> reads the values of the string flags;</li>
+  <li>viper also works with <strong>environment variables</strong>:
+      <code class="inl">viper.BindEnv("GOMAXPROCS")</code> tells viper which environment variable
+      interests us, then <code class="inl">viper.Get()</code> reads its value (nil means it is not
+      set), and <code class="inl">viper.Set()</code> changes it.</li>
+</ul>
+<p>The good thing is that viper <strong>automatically provides usage information</strong>:</p>
+
+<div class="card" data-session="c7_useviper">
+  <div class="card-head">
+    <span class="fname">📄 useViper.go — flags, aliases, and environment variables with viper</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;291–293</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;github.com/spf13/pflag&quot;
+    &quot;github.com/spf13/viper&quot;
+)
+
+func aliasNormalizeFunc(f *pflag.FlagSet, n string) pflag.NormalizedName {
+    switch n {
+    case &quot;pass&quot;:
+        n = &quot;password&quot;
+        break
+    case &quot;ps&quot;:
+        n = &quot;password&quot;
+        break
+    }
+    return pflag.NormalizedName(n)
+}
+
+func main() {
+    pflag.StringP(&quot;name&quot;, &quot;n&quot;, &quot;Mike&quot;, &quot;Name parameter&quot;)
+    pflag.StringP(&quot;password&quot;, &quot;p&quot;, &quot;hardToGuess&quot;, &quot;Password&quot;)
+    pflag.CommandLine.SetNormalizeFunc(aliasNormalizeFunc)
+    pflag.Parse()
+    viper.BindPFlags(pflag.CommandLine)
+    name := viper.GetString(&quot;name&quot;)
+    password := viper.GetString(&quot;password&quot;)
+    fmt.Println(name, password)
+    // Reading an Environment variable
+    viper.BindEnv(&quot;GOMAXPROCS&quot;)
+    val := viper.Get(&quot;GOMAXPROCS&quot;)
+    if val != nil {
+        fmt.Println(&quot;GOMAXPROCS:&quot;, val)
+    }
+    // Setting an Environment variable
+    viper.Set(&quot;GOMAXPROCS&quot;, 16)
+    val = viper.Get(&quot;GOMAXPROCS&quot;)
+    fmt.Println(&quot;GOMAXPROCS:&quot;, val)
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-viperjson">Reading JSON configuration files</h3>
+<p>Using text files to store configuration details can be very helpful when writing complex
+applications that require lots of data and setup — illustrated in jsonViper.go, which must also
+live inside ~/go/src. <strong>An important point:</strong> although we are using a JSON file to
+store the configuration, the Go structure uses <code class="inl">mapstructure</code> instead of
+json for the fields of the JSON configuration file. The setup is four statements:
+<code class="inl">viper.SetConfigType("json")</code> declares that we are using a JSON file,
+<code class="inl">viper.SetConfigFile(CONFIG)</code> lets viper know the path to the configuration
+file, <code class="inl">viper.ConfigFileUsed()</code> prints the configuration file used, and
+<code class="inl">viper.ReadInConfig()</code> reads and parses it.</p>
+<p><strong>Keep in mind:</strong> viper does not check whether the configuration file actually
+exists and is readable — if the file cannot be found or read, viper.ReadInConfig() acts like it
+is processing an <strong>empty configuration file</strong>. <code class="inl">viper.IsSet()</code>
+checks whether a key can be found in the configuration; <code class="inl">viper.GetBool()</code>
+reads Boolean values; and <code class="inl">viper.Unmarshal()</code> puts the information from the
+JSON configuration file into a properly defined Go structure — optional but handy.</p>
+
+<div class="card" data-session="c7_jsonviper">
+  <div class="card-head">
+    <span class="fname">📄 jsonViper.go — read configuration from a JSON file</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;294–296</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — PrettyPrint() is the function presented earlier in prettyPrint.go</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+    &quot;github.com/spf13/viper&quot;
+)
+
+type ConfigStructure struct {
+    MacPass     string `mapstructure:&quot;macos&quot;`
+    LinuxPass   string `mapstructure:&quot;linux&quot;`
+    WindowsPass string `mapstructure:&quot;windows&quot;`
+    PostHost    string `mapstructure:&quot;postgres&quot;`
+    MySQLHost   string `mapstructure:&quot;mysql&quot;`
+    MongoHost   string `mapstructure:&quot;mongodb&quot;`
+}
+
+var CONFIG = &quot;.config.json&quot;
+
+func main() {
+    if len(os.Args) == 1 {
+        fmt.Println(&quot;Using default file&quot;, CONFIG)
+    } else {
+        CONFIG = os.Args[1]
+    }
+    viper.SetConfigType(&quot;json&quot;)
+    viper.SetConfigFile(CONFIG)
+    fmt.Printf(&quot;Using config: %s\n&quot;, viper.ConfigFileUsed())
+    viper.ReadInConfig()
+    if viper.IsSet(&quot;macos&quot;) {
+        fmt.Println(&quot;macos:&quot;, viper.Get(&quot;macos&quot;))
+    } else {
+        fmt.Println(&quot;macos not set!&quot;)
+    }
+    if viper.IsSet(&quot;active&quot;) {
+        value := viper.GetBool(&quot;active&quot;)
+        if value {
+            postgres := viper.Get(&quot;postgres&quot;)
+            mysql := viper.Get(&quot;mysql&quot;)
+            mongo := viper.Get(&quot;mongodb&quot;)
+            fmt.Println(&quot;P:&quot;, postgres, &quot;My:&quot;, mysql, &quot;Mo:&quot;, mongo)
+        }
+    } else {
+        fmt.Println(&quot;active is not set!&quot;)
+    }
+    if !viper.IsSet(&quot;DoesNotExist&quot;) {
+        fmt.Println(&quot;DoesNotExist is not set!&quot;)
+    }
+    var t ConfigStructure
+    err := viper.Unmarshal(&amp;t)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    PrettyPrint(t)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The contents of the myConfig.json file used for testing:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 myConfig.json — the test configuration file</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;296</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="json">{
+    &quot;macos&quot;: &quot;pass_macos&quot;,
+    &quot;linux&quot;: &quot;pass_linux&quot;,
+    &quot;windows&quot;: &quot;pass_windows&quot;,
+    &quot;active&quot;: true,
+    &quot;postgres&quot;: &quot;machine1&quot;,
+    &quot;mysql&quot;: &quot;machine2&quot;,
+    &quot;mongodb&quot;: &quot;machine3&quot;
+}</code></pre>
+  
+</div>
+</section>
+
+<!-- ================= 7.8 COBRA ================= -->
+<section id="ch7-cobra">
+<h2><span class="num">7.8</span>The cobra package</h2>
+<p><a href="https://github.com/spf13/cobra"><strong>cobra</strong></a> is a very handy and
+popular Go package that allows you to develop command line utilities with <strong>commands,
+subcommands, and aliases</strong>. If you have ever used hugo, docker, or kubectl, you are going
+to realize immediately what cobra does — all these tools are developed using cobra. Commands can
+have one or more aliases, which is very handy when you want to please both amateur and
+experienced users. cobra also supports <strong>persistent flags</strong> (available to all
+commands) and <strong>local flags</strong> (available to given commands only), and by default it
+uses <strong>viper</strong> for parsing its command line arguments.</p>
+<p>All Cobra projects follow the same development pattern: you use the Cobra command line
+utility, you create commands, and then you make the desired changes to the generated Go source
+code files in order to implement the desired functionality. Depending on the complexity of your
+utility, you might need to make lots of changes to the created files. Although cobra saves you
+lots of time, you still have to write the code that implements the desired functionality for each
+command.</p>
+
+<h3 id="ch7-cobrainst">Getting cobra and initializing a project</h3>
+<p>You need to take some extra steps in order to download the cobra binary the right way. The
+command below downloads the <strong>cobra-cli</strong> binary — the new name for the cobra binary
+executable. It is not necessary to know about all of the supported environment variables such as
+GO111MODULE, but sometimes they can help you resolve tricky problems with your Go installation —
+use <code class="inl">go env</code> to learn about your current Go environment. The book renames
+cobra-cli to cobra for shorter utility names — otherwise replace ~/go/bin/cobra with
+~/go/bin/cobra-cli in all commands:</p>
+
+<div class="card" data-session="c7_cobrainst">
+  <div class="card-head">
+    <span class="fname">📄 Installing cobra-cli and initializing the go-cobra project</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;297–298</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="sh">$ GO111MODULE=on go install github.com/spf13/cobra-cli@latest
+
+$ cd ~/go/src/github.com/mactsouk/mGo4th/ch07/
+$ mkdir go-cobra
+$ cd go-cobra
+$ go mod init
+go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/go-cobra
+$ ~/go/bin/cobra init
+Using config file: /Users/mtsouk/.cobra.yaml
+Your Cobra application is ready at
+/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra
+$ go mod tidy
+go: finding module for package github.com/spf13/viper
+go: finding module for package github.com/spf13/cobra
+go: downloading github.com/spf13/cobra v1.7.0
+...
+go: downloading github.com/rogpeppe/go-internal v1.9.0
+go: downloading github.com/kr/text v0.2.0
+
+$ go run main.go
+A longer description that spans multiple lines and likely contains
+examples and usage of using your application. For example:
+Cobra is a CLI library for Go that empowers applications.
+This application is a tool to generate the needed files
+to quickly create a Cobra application.</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-cobraadd">A utility with three commands</h3>
+<p>The <strong>cobra add</strong> command is used to add new commands to an existing cobra
+project. The commands here are named one, two, and three — they create three new files in the cmd
+folder, named one.go, two.go, and three.go, which are the initial naïve implementations of the
+three commands. The first thing you should usually do is delete any unwanted code from root.go
+and change the messages of the utility and each command, as described in the Short and Long
+fields — however, if you want, you can leave the source files unchanged:</p>
+
+<div class="card" data-session="c7_cobraadd">
+  <div class="card-head">
+    <span class="fname">📄 cobra add — creating the one, two, and three commands</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;299</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="sh">$ ~/go/bin/cobra add one
+Using config file: /Users/mtsouk/.cobra.yaml
+one created at /Users/mtsouk/go/src/github.com/mactsouk/go-cobra
+
+$ ~/go/bin/cobra add two
+$ ~/go/bin/cobra add three</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-cobraf">Adding command line flags</h3>
+<p>We are going to create <strong>two global command line flags</strong> and one command line
+flag that is attached to a given command (two) and not supported by the other two. Global command
+line flags are defined in the init() function of ./cmd/root.go using
+<code class="inl">rootCmd.PersistentFlags()</code>, followed by the data type of the flag: the
+first flag is named directory with shortcut d, the second is depth (unsigned integer, no shortcut
+— use UintP() if you want one). After defining the flags, we pass their control to viper by
+calling <code class="inl">viper.BindPFlag()</code>; since both are available in the cobra
+project, we read them with <code class="inl">viper.GetString("directory")</code> and
+<code class="inl">viper.GetUint("depth")</code> — although that is not the only way. The local
+flag username is defined in ./cmd/two.go and can be read with
+<code class="inl">cmd.Flags().GetString("username")</code> inside ./cmd/two.go only:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 Global (PersistentFlags) vs local (Flags) cobra flags</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;299–300</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — the flag definitions as printed in the book</div>
+  <pre class="code"><code data-lang="go">// ./cmd/root.go — two global (persistent) flags, defined in init()
+rootCmd.PersistentFlags().StringP(&quot;directory&quot;, &quot;d&quot;, &quot;/tmp&quot;, &quot;Path&quot;)
+rootCmd.PersistentFlags().Uint(&quot;depth&quot;, 2, &quot;Depth of search&quot;)
+viper.BindPFlag(&quot;directory&quot;, rootCmd.PersistentFlags().
+Lookup(&quot;directory&quot;))
+viper.BindPFlag(&quot;depth&quot;, rootCmd.PersistentFlags().Lookup(&quot;depth&quot;))
+
+// ./cmd/two.go — a local flag, available to the two command only
+twoCmd.Flags().StringP(&quot;username&quot;, &quot;u&quot;, &quot;Mike&quot;, &quot;Username&quot;)</code></pre>
+  
+</div>
+
+<h3 id="ch7-cobraalias">Creating command aliases</h3>
+<p>The commands one, two, and three will also be accessible as cmd1, cmd2, and cmd3,
+respectively. To do that, add an extra field named <strong>Aliases</strong> to the
+cobra.Command structure of each command — its data type is a string slice:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 The Aliases field of the cobra.Command structure</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;300</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — make similar changes to ./cmd/two.go and ./cmd/three.go; the internal name of the one command (oneCmd) continues to be</div>
+  <pre class="code"><code data-lang="go">var oneCmd = &amp;cobra.Command{
+    Use:     &quot;one&quot;,
+    Aliases: []string{&quot;cmd1&quot;},
+    Short:   &quot;Command one&quot;,
+    ...
+}</code></pre>
+  
+</div>
+<p>Keep in mind: if you accidentally put the cmd1 alias — or any other alias — in multiple
+commands, the Go compiler will not complain. However, <strong>only its first occurrence gets
+executed</strong>.</p>
+
+<h3 id="ch7-cobrasub">Creating subcommands</h3>
+<p>Two subcommands — named <strong>list</strong> and <strong>delete</strong> — are created for
+the command named three, using the -p flag followed by the internal name of the command you want
+to associate the subcommands with (the internal name of the three command is threeCmd). The
+commands create two new files inside ./cmd, named delete.go and list.go. Running
+<code class="inl">go run main.go three delete</code> prints "delete called" — but
+<code class="inl">go run main.go two list</code> makes Go consider list as a command line
+argument of two, and it will not execute the code in ./cmd/list.go.</p>
+
+<div class="card" data-session="c7_cobrasub">
+  <div class="card-head">
+    <span class="fname">📄 The final structure of the go-cobra project (tree)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;301–302</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="sh">$ tree
+.
+├── LICENSE
+├── cmd
+│   ├── delete.go
+│   ├── list.go
+│   ├── one.go
+│   ├── root.go
+│   ├── three.go
+│   └── two.go
+├── go.mod
+├── go.sum
+└── main.go
+
+2 directories, 10 files</code></pre>
+  <div class="term"></div>
+</div>
+<p>At this point you might wonder what happens when you want to create <strong>two subcommands
+with the same name for two different commands</strong>: in that case, you create the first
+subcommand and <strong>rename its file</strong> before creating the second one. The use of cobra
+is also illustrated in the final section, where we radically update the statistics
+application.</p>
+</section>
+
+<!-- ================= 7.9 IMPORTANT GO FEATURES ================= -->
+<section id="ch7-go116">
+<h2><span class="num">7.9</span>Important Go features</h2>
+<p>Go 1.16 came with some new features, including <strong>embedding files in Go binaries</strong>
+as well as the introduction of the <strong>os.ReadDir()</strong> function, the
+<strong>os.DirEntry</strong> type, and the <strong>io/fs</strong> package. As these features are
+related to systems programming, they are included and explored in this chapter.</p>
+
+<h3 id="ch7-embed">Embedding files</h3>
+<p>This feature allows you to <strong>embed static assets into Go binaries</strong>. The allowed
+data types to keep an embedded file are <code class="inl">string</code>,
+<code class="inl">[]byte</code>, and <code class="inl">embed.FS</code> — a Go binary may contain
+a file that you do not have to manually download when you execute the Go binary! You need the
+<strong>embed package</strong> — since it is not used directly, you put <code class="inl">_</code>
+in front of it so that the Go compiler will not complain. A line must begin with
+<code class="inl">//go:embed</code> — which denotes a Go comment but is treated in a special way —
+followed by the path to the file you want to embed. The next line defines the variable that will
+hold the data of the embedded file:</p>
+<ul>
+  <li><strong>byte slices</strong> are recommended for <strong>binary files</strong>, because we
+      are going to directly use that byte slice to save the binary file (static/image.png → f1);</li>
+  <li><strong>strings</strong> suit plain text files (static/textfile → f2).</li>
+</ul>
+<p>The writeToFile() helper function stores a byte slice in a file and can be used in other cases
+as well. The switch block in main() is responsible for returning the desired file to the user —
+for static/textfile the contents are printed on screen; for the binary file we store it as
+/tmp/temporary.png. This time we compile embedFiles.go with go build, as it is the executable
+binary file that holds the embedded files:</p>
+
+<div class="card" data-session="c7_embed">
+  <div class="card-head">
+    <span class="fname">📄 embedFiles.go — embed a binary file and a text file</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;302–304</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    _ &quot;embed&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+)
+
+//go:embed static/image.png
+var f1 []byte
+
+//go:embed static/textfile
+var f2 string
+
+func writeToFile(s []byte, path string) error {
+    fd, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY, 0644)
+    if err != nil {
+        return err
+    }
+    defer fd.Close()
+    n, err := fd.Write(s)
+    if err != nil {
+        return err
+    }
+    fmt.Printf(&quot;wrote %d bytes\n&quot;, n)
+    return nil
+}
+
+func main() {
+    arguments := os.Args
+    if len(arguments) == 1 {
+        fmt.Println(&quot;Print select 1|2&quot;)
+        return
+    }
+    fmt.Println(&quot;f1:&quot;, len(f1), &quot;f2:&quot;, len(f2))
+    switch arguments[1] {
+    case &quot;1&quot;:
+        filename := &quot;/tmp/temporary.png&quot;
+        err := writeToFile(f1, filename)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+    case &quot;2&quot;:
+        fmt.Print(f2)
+    default:
+        fmt.Println(&quot;Not a valid option!&quot;)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>Using the embedding functionality, we can create a utility that <strong>embeds its own source
+code</strong> and prints it on screen when it gets executed — a fun way of using embedded files:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 printSource.go — a program that embeds and prints itself</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;305</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    _ &quot;embed&quot;
+    &quot;fmt&quot;
+)
+
+//go:embed printSource.go
+var src string
+
+func main() {
+    fmt.Print(src)
+}</code></pre>
+  
+</div>
+
+<h3 id="ch7-readdir">ReadDir and DirEntry</h3>
+<p>This section discusses os.ReadDir() and os.DirEntry — but it begins with the deprecation of
+the io/ioutil package, whose functionality has been transferred to other packages:</p>
+<ul>
+  <li><strong>os.ReadDir()</strong> — a new function that returns []DirEntry, so it cannot
+      directly replace ioutil.ReadDir(), which returns []FileInfo. Although neither os.ReadDir()
+      nor os.DirEntry offer any new functionality, they make things <strong>faster and
+      simpler</strong>, which is important.</li>
+  <li><strong>os.ReadFile()</strong> directly replaces ioutil.ReadFile().</li>
+  <li><strong>os.WriteFile()</strong> can directly replace ioutil.WriteFile().</li>
+  <li><strong>os.MkdirTemp()</strong> can replace ioutil.TempDir() without changes — the new name
+      is different because os.TempDir() was already taken.</li>
+  <li><strong>os.CreateTemp()</strong> is the same as ioutil.TempFile() — although the name
+      os.TempFile() was not taken, the Go people decided to name it os.CreateTemp() in order to
+      be on a par with os.MkdirTemp().</li>
+  <li>Both os.ReadDir() and os.DirEntry can be found as <strong>fs.ReadDir()</strong> and
+      <strong>fs.DirEntry</strong> in the io/fs package.</li>
+</ul>
+<p>The ReadDirEntry.go utility calculates the <strong>size of a directory tree</strong> using
+os.ReadDir(): for each entry, if entry.IsDir() is true we keep digging with a recursive call;
+otherwise we call Info() to get general information about the file and then Size() to get its
+size. Both fs.WalkDir() and filepath.WalkDir() use DirEntry instead of FileInfo — this means
+that in order to see any performance improvements when walking directory trees, you need to
+change filepath.Walk() calls to filepath.WalkDir() calls. Last, keep in mind that both ReadDir
+and DirEntry are <strong>copied from the Python programming language</strong>.</p>
+
+<div class="card" data-session="c7_readdir">
+  <div class="card-head">
+    <span class="fname">📄 ReadDirEntry.go — GetSize(): the size of a directory tree</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;306–307</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the GetSize() function of ReadDirEntry.go</div>
+  <pre class="code"><code data-lang="go">func GetSize(path string) (int64, error) {
+    contents, err := os.ReadDir(path)
+    if err != nil {
+        return -1, err
+    }
+    var total int64
+    for _, entry := range contents {
+        // Visit directory entries
+        if entry.IsDir() {
+            temp, err := GetSize(filepath.Join(path, entry.Name()))
+            if err != nil {
+                return -1, err
+            }
+            total += temp
+            // Get size of each non-directory entry
+        } else {
+            info, err := entry.Info()
+            if err != nil {
+                return -1, err
+            }
+            // Returns an int64 value
+            total += info.Size()
+        }
+    }
+    return total, nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-iofs">The io/fs package</h3>
+<p>The io/fs package, also introduced in Go 1.16, offers a <strong>read-only file system
+interface named FS</strong>. Note that <strong>embed.FS implements the fs.FS interface</strong>,
+which means that embed.FS can take advantage of some of the functionality offered by io/fs —
+your applications can create their own internal file systems and work with their files. The
+ioFS.go utility creates a file system using embed by putting all the files of the ./static folder
+in there, and supports three pieces of functionality — list all files, search for a filename,
+and extract a file — implemented as list(), search(), and extract() respectively.</p>
+<ul>
+  <li><strong>list()</strong> begins with the given directory of a file system (the root
+      directory is defined as ".") and visits its contents with
+      <code class="inl">fs.WalkDir(f, ".", walkFunction)</code> — the walkFunction() is
+      automatically called by fs.WalkDir() to visit each file or directory, and prints
+      <code class="inl">Path=%q, isDir=%v</code> for every entry.</li>
+  <li><strong>extract()</strong> uses <code class="inl">fs.ReadFile()</code> to retrieve a file,
+      identified by its file path, from the embed.FS file system as a byte slice.</li>
+  <li><strong>search()</strong> is based on walkSearch(): when a match with the global
+      searchString variable is found, a call to <code class="inl">fs.Stat()</code> gets more
+      details about the matching path before it is printed on screen. fs.WalkDir() works with
+      regular file systems as well as embed.FS file systems — see
+      <code class="inl">go doc fs.WalkDirFunc</code> for the signature.</li>
+</ul>
+
+<div class="card" data-session="c7_iofs">
+  <div class="card-head">
+    <span class="fname">📄 ioFS.go — list, search, and extract over an embed.FS</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;307–308</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the four functions of ioFS.go; main() specifically calls list(), search(), and extract()</div>
+  <pre class="code"><code data-lang="go">func list(f embed.FS) error {
+    return fs.WalkDir(f, &quot;.&quot;, walkFunction)
+}
+
+func walkFunction(path string, d fs.DirEntry, err error) error {
+    if err != nil {
+        return err
+    }
+    fmt.Printf(&quot;Path=%q, isDir=%v\n&quot;, path, d.IsDir())
+    return nil
+}
+
+func extract(f embed.FS, filepath string) ([]byte, error) {
+    s, err := fs.ReadFile(f, filepath)
+    if err != nil {
+        return nil, err
+    }
+    return s, nil
+}
+
+func walkSearch(path string, d fs.DirEntry, err error) error {
+    if err != nil {
+        return err
+    }
+    if d.Name() == searchString {
+        fileInfo, err := fs.Stat(f, path)
+        if err != nil {
+            return err
+        }
+        fmt.Println(&quot;Found&quot;, path, &quot;with size&quot;, fileInfo.Size())
+        return nil
+    }
+    return nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The recorded output: initially the utility lists all files in the file system (lines beginning
+with Path), then it verifies that static/file.txt can be found, and last it verifies that the
+writing of 14 bytes into a new file was successful. So it turns out that Go version 1.16
+introduced important functionality.</p>
+</section>
+
+<!-- ================= 7.10 UPDATING THE STATISTICS APPLICATION ================= -->
+<section id="ch7-stats">
+<h2><span class="num">7.10</span>Updating the statistics application</h2>
+<p>In this section we change the format that the statistics application uses to store its data:
+this time it uses the <strong>JSON format</strong>, and it uses the <strong>cobra</strong>
+package to implement the supported commands. But before continuing with the statistics
+application, we learn more about the slog package.</p>
+
+<h3 id="ch7-slog">The slog package</h3>
+<p>The <strong>log/slog</strong> package was added to the standard Go library with
+<strong>Go 1.21</strong> in order to improve the original log package. The main reason for
+including it in this chapter is that it can create <strong>log entries in the JSON
+format</strong> — handy when you want to further process log entries. When using the default
+logger, we can send messages using <code class="inl">Error()</code>,
+<code class="inl">Debug()</code>, <code class="inl">Info()</code>, and
+<code class="inl">Warn()</code> — the simplest way of using the functionality of slog. To get
+DEBUG messages, create a <code class="inl">slog.LevelVar</code>, pass it through
+<code class="inl">slog.HandlerOptions</code> to a <code class="inl">slog.NewTextHandler</code>,
+and change the level with <code class="inl">logLevel.Set(slog.LevelDebug)</code> — the default
+logging level is INFO. A <code class="inl">slog.NewJSONHandler</code> creates a logger that
+writes <strong>JSON records</strong> — very handy if we want to store log entries in a regular or
+a time series database for further processing, visualization, or data analysis.</p>
+
+<div class="card" data-session="c7_slog">
+  <div class="card-head">
+    <span class="fname">📄 useSLog.go — the log/slog package: text and JSON handlers</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;310–311</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;log/slog&quot;
+    &quot;os&quot;
+)
+
+func main() {
+    slog.Error(&quot;This is an ERROR message&quot;)
+    slog.Debug(&quot;This is a DEBUG message&quot;)
+    slog.Info(&quot;This ia an INFO message&quot;)
+    slog.Warn(&quot;This is a WARNING message&quot;)
+    logLevel := &amp;slog.LevelVar{}
+    fmt.Println(&quot;Log level:&quot;, logLevel)
+    // Text Handler
+    opts := &amp;slog.HandlerOptions{
+        Level: logLevel,
+    }
+    handler := slog.NewTextHandler(os.Stdout, opts)
+    logger := slog.New(handler)
+    logLevel.Set(slog.LevelDebug)
+    logger.Debug(&quot;This is a DEBUG message&quot;)
+    // JSON Handler
+    logJSON := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+    logJSON.Error(&quot;ERROR message in JSON&quot;)
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-discard">Sending logs to io.Discard</h3>
+<p>A trick that involves the use of <strong>io.Discard</strong> — it discards all Write() calls
+without doing anything! Although we apply the trick to log files, it can also be used in other
+cases where writing data is involved. The condition that enables or disables writing is
+simplistic: when there is a single command line argument, logging is enabled; otherwise, it is
+disabled. The statement that disables logging is
+<code class="inl">log.SetOutput(io.Discard)</code> — however, before logging is disabled, we
+print a log entry stating so.</p>
+
+<div class="card" data-session="c7_discard">
+  <div class="card-head">
+    <span class="fname">📄 discard.go — disable logging with io.Discard</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;312</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">key excerpt — the main() function of discard.go</div>
+  <pre class="code"><code data-lang="go">func main() {
+    if len(os.Args) == 1 {
+        log.Println(&quot;Enabling logging!&quot;)
+        log.SetOutput(os.Stderr)
+    } else {
+        log.SetOutput(os.Stderr)
+        log.Println(&quot;Disabling logging!&quot;)
+        log.SetOutput(io.Discard)
+        log.Println(&quot;NOT GOING TO GET THAT!&quot;)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch7-statscobra">Using cobra</h3>
+<p>First, we create a place to host the cobra version of the statistics application: all relevant
+code is going to reside at ~/go/src/github.com/mactsouk/mGo4th/ch07/stats. We declare that we
+want to use Go modules (go mod init), run the cobra init command, execute go mod tidy, and then
+create the structure of the application using the cobra (or cobra-cli) binary — the structure is
+based on the supported commands and functionality: <strong>list, delete, insert, and
+search</strong>. Once we have the structure, it is easy to know what we have to implement. At
+this point, executing go run main.go is going to download any missing packages and generate the
+default cobra output.</p>
+<p>We need a command line flag to <strong>enable and disable logging</strong>. The flag is called
+--log and is going to be a Boolean variable, defined in root.go and supported by a global
+variable — although disableLogging is global, you have to <strong>define a separate logger
+variable in each one of the commands</strong>:</p>
+
+<div class="card" data-session="c7_statscobra">
+  <div class="card-head">
+    <span class="fname">📄 Scaffolding the cobra statistics application</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;313</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="sh">$ cd ~/go/src/github.com/mactsouk/mGo4th/ch07/stats
+$ go mod init
+go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/stats
+$ ~/go/bin/cobra init
+Using config file: /Users/mtsouk/.cobra.yaml
+Your Cobra application is ready at
+/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/stats
+$ go mod tidy
+$ ~/go/bin/cobra add list
+$ ~/go/bin/cobra add delete
+$ ~/go/bin/cobra add insert
+$ ~/go/bin/cobra add search</code></pre>
+  <div class="term"></div>
+</div>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 The --log/-l flag and the disableLogging global</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;313–314</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — the relevant statement located in root.go, with its supporting global variable</div>
+  <pre class="code"><code data-lang="go">// ./cmd/root.go — the --log flag that enables/disables logging
+rootCmd.PersistentFlags().BoolVarP(&amp;disableLogging, &quot;log&quot;, &quot;l&quot;, false,
+&quot;Logging information&quot;)
+
+// the supporting global variable
+var disableLogging bool</code></pre>
+  
+</div>
+
+<h3 id="ch7-statsjson">Storing and loading JSON data</h3>
+<p>The saveJSONFile() helper function is implemented in ./cmd/root.go: basically, all we have to
+do is <strong>serialize the slice of structures using Serialize() and save the result in a
+file</strong>. Next, we need to be able to load the JSON data from that file — the loading
+functionality is also implemented in ./cmd/root.go, using the readJSONFile() helper function:
+all we have to do is read the data file with the JSON data and put that data into a slice of
+structures by <strong>deserializing</strong> it. (This is a different approach regarding the use
+of command line flags than what we did in the go-cobra project.)</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 The saveJSONFile() and readJSONFile() helpers of ./cmd/root.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;314–315</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — the two JSON storage helpers; Serialize()/DeSerialize() are from the JSON streams section</div>
+  <pre class="code"><code data-lang="go">func saveJSONFile(filepath string) error {
+    f, err := os.Create(filepath)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    err = Serialize(&amp;data, f)
+    return err
+}
+
+func readJSONFile(filepath string) error {
+    _, err := os.Stat(filepath)
+    if err != nil {
+        return err
+    }
+    f, err := os.Open(filepath)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    err = DeSerialize(&amp;data, f)
+    if err != nil {
+        return err
+    }
+    return nil
+}</code></pre>
+  
+</div>
+
+<h3 id="ch7-statslist">Implementing the list command</h3>
+<p>The important code of ./cmd/list.go is in the implementation of the list() function: it
+<strong>sorts the data slice</strong> (with sort.Sort(DFslice(data))) and <strong>pretty prints
+the JSON records</strong> using PrettyPrintJSONstream(data). The remaining code deals with
+<strong>logging based on the value of disableLogging</strong>, which is based on the --log flag:
+a JSON handler on os.Stderr is the default, and if disableLogging is false the handler writes to
+io.Discard instead — then slog.SetDefault() makes it the default logger for the
+command.</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 The list() function of ./cmd/list.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;315–316</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — the core functionality of the list command; the other two commands (delete and search) have similar implementations</div>
+  <pre class="code"><code data-lang="go">func list() {
+    sort.Sort(DFslice(data))
+    text, err := PrettyPrintJSONstream(data)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(text)
+    logger = slog.New(slog.NewJSONHandler(os.Stderr, nil))
+    if disableLogging == false {
+        logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
+    }
+    slog.SetDefault(logger)
+    s := fmt.Sprintf(&quot;%d records in total.&quot;, len(data))
+    logger.Info(s)
+}</code></pre>
+  
+</div>
+
+<h3 id="ch7-statsinsert">Implementing the insert command</h3>
+<p>The insert command is a cobra.Command whose Run function first defines a separate logger based
+on the value of disableLogging. Then it makes sure that the <strong>file variable</strong> — the
+path to the file that contains the data — is not empty. Additionally, if file is a key of the
+<strong>index map</strong>, it means that we have processed that file previously — we assume that
+no two datasets have the same filename, as for us the filename is what <strong>uniquely
+identifies the datasets</strong>. In that case, we delete it from the data slice (with
+slices.Delete) and the index map, and we process it again — this is similar to the update
+functionality, which is not directly supported by the application. The last part of the
+implementation is about <strong>processing the given file</strong>, using ProcessFile(), and
+<strong>saving the updated version of the data slice</strong>, using saveJSONFile().</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 The insert command of ./cmd/insert.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;316–317</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">key excerpt — the full cobra.Command definition of the insert command</div>
+  <pre class="code"><code data-lang="go">var insertCmd = &amp;cobra.Command{
+    Use:   &quot;insert&quot;,
+    Short: &quot;Insert command&quot;,
+    Long: `The insert command reads a datafile and stores
+    its data into the application in JSON format.`,
+    Run: func(cmd *cobra.Command, args []string) {
+        logger = slog.New(slog.NewJSONHandler(os.Stderr, nil))
+        // Work with logger
+        if disableLogging == false {
+            logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
+        }
+        slog.SetDefault(logger)
+        if file == &quot;&quot; {
+            logger.Info(&quot;Need a file to read!&quot;)
+            return
+        }
+        _, ok := index[file]
+        if ok {
+            fmt.Println(&quot;Found key:&quot;, file)
+            delete(index, file)
+        }
+        // Now, delete it from data
+        if ok {
+            for i, k := range data {
+                if k.Filename == file {
+                    data = slices.Delete(data, i, i+1)
+                    break
+                }
+            }
+        }
+        err := ProcessFile(file)
+        if err != nil {
+            s := fmt.Sprintf(&quot;Error processing: %s&quot;, err)
+            logger.Warn(s)
+        }
+        err = saveJSONFile(JSONFILE)
+        if err != nil {
+            s := fmt.Sprintf(&quot;Error saving data: %s&quot;, err)
+            logger.Info(s)
+        }
+    },
+}</code></pre>
+  
+</div>
+</section>
+
+<!-- ================= 7.11 SUMMARY ================= -->
+<section id="ch7-summary">
+<h2><span class="num">7.11</span>Summary &amp; exercises</h2>
+<p class="lead">This chapter was about working with <strong>environment variables, command line
+arguments, reading and writing plain text files, traversing file systems, working with JSON
+data, and creating powerful command line utilities using cobra</strong>. This is one of the most
+important chapters of the book, because you cannot create any real-world utility without
+interacting with the operating system as well as the file system, and without reading and saving
+data.</p>
+<p>The next chapter is about <strong>concurrency in Go</strong>, with the main subjects being
+goroutines, channels, and data sharing with safety — plus UNIX signal handling, as Go uses
+channels and goroutines for this purpose.</p>
+<h3>Exercises</h3>
+<ul>
+  <li>Use the functionality of byCharacter.go, byLine.go, and byWord.go in order to create a
+      simplified version of the wc(1) UNIX utility.</li>
+  <li>Create a full version of the wc(1) UNIX utility, using the viper package to process command
+      line options.</li>
+  <li>Create a full version of the wc(1) UNIX utility, using commands instead of command line
+      options, with the help of the cobra package.</li>
+  <li>Go offers bufio.Scanner to read files line by line — try to rewrite byLine.go using
+      bufio.Scanner.</li>
+  <li>The bufio.Scanner in Go is designed to read input line by line, splitting it into tokens.
+      If you need to read a file character by character, a common approach is to use
+      bufio.NewReader in conjunction with Read() or ReadRune() — implement the functionality of
+      byCharacter.go this way.</li>
+  <li>Make ioFS.go a cobra project.</li>
+  <li>Update the statistics application cobra project in order to also store the normalized
+      version of the dataset in data.json.</li>
+  <li>The byLine.go utility uses ReadString to read the input file — modify the code to use
+      Scanner for reading.</li>
+  <li>Similarly, byWord.go uses ReadString to read the input file — modify the code to use
+      Scanner instead.</li>
+</ul>
+<h3>Additional resources</h3>
+<ul>
+  <li>The viper package — <a href="https://github.com/spf13/viper">github.com/spf13/viper</a></li>
+  <li>The cobra package — <a href="https://github.com/spf13/cobra">github.com/spf13/cobra</a></li>
+  <li>The documentation for encoding/json — <a href="https://pkg.go.dev/encoding/json">pkg.go.dev/encoding/json</a></li>
+  <li>The documentation for io/fs — <a href="https://pkg.go.dev/io/fs">pkg.go.dev/io/fs</a></li>
+  <li>Go slog package — <a href="http://gopherguides.com/articles/golang-slog-package">gopherguides.com/articles/golang-slog-package</a></li>
+  <li>A comprehensive guide to logging in Go with slog — <a href="https://betterstack.com/community/guides/logging/logging-in-go/">betterstack.com</a></li>
+  <li>Endian-ness — <a href="https://en.wikipedia.org/wiki/Endianness">en.wikipedia.org/wiki/Endianness</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
   2024 — Chapter 1: "A Quick Introduction to Go" (pp. 1–44), Chapter 2: "Basic Go Data Types"
   (pp. 47–104), Chapter 3: "Composite Data Types" (pp. 105–131), Chapter 4: "Go Generics"
-  (pp. 133–152), Chapter 5: "Reflection and Interfaces" (pp. 153–199), and Chapter 6: "Go Packages
-  and Functions" (pp. 201–263), taken from the PDF stored in this repository.</p>
+  (pp. 133–152), Chapter 5: "Reflection and Interfaces" (pp. 153–199), Chapter 6: "Go Packages
+  and Functions" (pp. 201–263), and Chapter 7: "Telling a UNIX System What to Do"
+  (pp. 265–318), taken from the PDF stored in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" or "combined" are partial or fragmented code shown by the book
-  itself — complete files live in the book's GitHub repository (ch01–ch06). Generated as a single
+  itself — complete files live in the book's GitHub repository (ch01–ch07). Generated as a single
   self-contained HTML file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -7589,6 +9400,7 @@ programming and file I/O in more detail.
 <script>Object.assign(window.SESSIONS, {"c4_hw": [{"t": "cmd", "text": "go run hw.go"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "a b c"}, {"t": "out", "text": "1.2 -2.33 4.55"}, {"t": "note", "text": "# the compiler executes the code as if we had three separate functions,"}], "c4_allowed": [{"t": "cmd", "text": "go run allowed.go"}, {"t": "out", "text": "4 = 3 is false"}, {"t": "out", "text": "aa = aa is true"}, {"t": "out", "text": "4.1 = 4.15 is false"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# but comparing two slices does not compile (two arrays CAN be compared):"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./allowed.go:19:10: []int does not satisfy comparable"}], "c4_numeric": [{"t": "cmd", "text": "go run numeric.go"}, {"t": "out", "text": "4 + 3 = 7"}, {"t": "out", "text": "4.1 + 3.2 = 7.3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# Add(4.1, 3) fails to compile — the two arguments must be the same type:"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./numeric.go:19:15: default type int of 3 does not match inferred type "}, {"t": "err", "text": "float64 for T"}], "c4_supertypes": [{"t": "cmd", "text": "go run supertypes.go"}, {"t": "out", "text": "3"}, {"t": "note", "text": "# the ~int supertype makes AddElements() accept AnotherInt, a distinct"}], "c4_newdt": [{"t": "cmd", "text": "go run newDT.go"}, {"t": "out", "text": "[aa bb]"}, {"t": "out", "text": "[aa cc]"}, {"t": "out", "text": "[12 -3]"}, {"t": "out", "text": "[12 0]"}, {"t": "note", "text": "# TreeLast works with both string and int values without any issues"}], "c4_structures": [{"t": "cmd", "text": "go run structures.go"}, {"t": "out", "text": "{<nil>}"}, {"t": "out", "text": "* &{12 0x14000096240}"}, {"t": "out", "text": "* &{9 0x14000096260}"}, {"t": "out", "text": "* &{3 0x14000096290}"}, {"t": "out", "text": "* &{9 <nil>}"}, {"t": "out", "text": "* <nil>"}, {"t": "note", "text": "# each node prints its value plus the address of the next node; the loop"}], "c4_cmp": [{"t": "cmd", "text": "go run cmpPackage.go"}, {"t": "out", "text": "1"}, {"t": "out", "text": "-1"}, {"t": "out", "text": "true"}, {"t": "note", "text": "# the int 4 is converted to float64 so it can be compared with 5.1"}], "c4_slices": [{"t": "cmd", "text": "go run slicesPackage.go"}, {"t": "out", "text": "-1 -1 -1"}, {"t": "out", "text": "0 -1 -1"}, {"t": "out", "text": "s1 (compact): [1 2 0]"}, {"t": "out", "text": "true false"}, {"t": "out", "text": "Len: 10 Cap: 100"}, {"t": "out", "text": "Len: 10 Cap: 10"}, {"t": "out", "text": "Min: 0 Max: 2"}, {"t": "out", "text": "s2 (replaced): [1 100 200 -2]"}, {"t": "out", "text": "s2 (sorted): [-2 1 100 200]"}], "c4_maps": [{"t": "cmd", "text": "go run mapsPackage.go"}, {"t": "out", "text": "map[four:4 two:2]"}, {"t": "out", "text": "Equal!"}, {"t": "out", "text": "Before n: map[four:4 three:3 two:22] m: map[four:4 two:2]"}, {"t": "out", "text": "After n: map[four:4 three:3 two:22] m: map[four:4 three:3 two:22]"}, {"t": "out", "text": "Is t equal to mFloat? true"}, {"t": "note", "text": "# maps.Copy(m, n) changed m[\"two\"] to 22 and added the \"three\" key"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c5_reflection": [{"t": "cmd", "text": "go run reflection.go"}, {"t": "out", "text": "String value: <main.Record Value>"}, {"t": "out", "text": "i Type: main.Record"}, {"t": "out", "text": "The 3 fields of main.Record are"}, {"t": "out", "text": "\tField1 \twith type: string \tand value _String value_"}, {"t": "out", "text": "\tField2 \twith type: float64 \tand value _-12.123_"}, {"t": "out", "text": "\tField3 \twith type: main.Secret \tand value _{Mihalis Tsoukalos}_"}, {"t": "out", "text": "main.Secret"}, {"t": "out", "text": "main.Secret"}, {"t": "note", "text": "# main.Record is the full unique name of the structure as defined"}], "c5_setvalues": [{"t": "cmd", "text": "go run setValues.go"}, {"t": "out", "text": "A: {1 F2 3}"}, {"t": "out", "text": "String value: <main.T Value>"}, {"t": "out", "text": "0: F1 int = 1"}, {"t": "out", "text": "1: F2 string = F2"}, {"t": "out", "text": "2: F3 float64 = 3"}, {"t": "out", "text": "A: {-100 Changed! 3}"}, {"t": "note", "text": "# SetInt() set F1 to -100 and SetString() set F2 to Changed!"}], "c5_methods": [{"t": "cmd", "text": "go run methods.go 1 2 0 0 2 1 1 1"}, {"t": "out", "text": "Traditional a+b: [[3 3] [1 1]]"}, {"t": "out", "text": "a+b: [[3 3] [1 1]]"}, {"t": "out", "text": "a-a: [[0 0] [0 0]]"}, {"t": "out", "text": "a*b: [[4 6] [0 0]]"}, {"t": "out", "text": "b*a: [[2 4] [1 2]]"}, {"t": "note", "text": "# a*b != b*a — the commutative property does not apply to matrix"}], "c5_sort": [{"t": "cmd", "text": "go run sort.go"}, {"t": "out", "text": "Before: [{1 One {1 Person_1 10}} {2 Two {2 Person_2 20}} {-1 Two {-1 "}, {"t": "out", "text": "Person_3 -20}}]"}, {"t": "out", "text": "After: [{-1 Two {-1 Person_3 -20}} {1 One {1 Person_1 10}} {2 Two {2 "}, {"t": "out", "text": "Person_2 20}}]"}, {"t": "out", "text": "Reverse: [{2 Two {2 Person_2 20}} {1 One {1 Person_1 10}} {-1 Two {-1 "}, {"t": "out", "text": "Person_3 -20}}]"}, {"t": "note", "text": "# sorting is by the embedded Size.F1 field; sort.Reverse() works"}], "c5_empty": [{"t": "cmd", "text": "go run empty.go"}, {"t": "out", "text": "{10 Hello}"}, {"t": "out", "text": "{-1 {10 Hello}}"}, {"t": "out", "text": "123"}, {"t": "out", "text": "Go is the best!"}, {"t": "note", "text": "# Print() accepts S1, S2, int and string values — all via interface{}"}], "c5_typeswitch": [{"t": "cmd", "text": "go run typeSwitch.go"}, {"t": "out", "text": "Entry type"}, {"t": "out", "text": "Secret type"}, {"t": "out", "text": "Not supported type: string"}, {"t": "out", "text": "Data type: float64"}, {"t": "out", "text": "Data type: int32"}, {"t": "note", "text": "# '€' is a rune constant — in Go a rune is an alias for int32"}], "c5_assertions": [{"t": "cmd", "text": "go run assertions.go"}, {"t": "out", "text": "13"}, {"t": "out", "text": "Type assertion failed!"}, {"t": "out", "text": "i: 12"}, {"t": "err", "text": "panic: interface conversion: interface {} is int, not bool"}, {"t": "err", "text": "goroutine 1 [running]:"}, {"t": "err", "text": "main.main()"}, {"t": "err", "text": "\t/Users/mtsouk/mGo4th/code/ch05/assertions.go:39 +0x130"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# the book's code and output are shown exactly as printed; see the"}], "c5_mapempty": [{"t": "cmd", "text": "go run mapEmpty.go"}, {"t": "out", "text": "*** Using default JSON record."}, {"t": "out", "text": "Flag: true"}, {"t": "out", "text": "Array: [a b c]"}, {"t": "out", "text": "{\"Entity\":"}, {"t": "out", "text": "a2: b2"}, {"t": "out", "text": "Value: -456"}, {"t": "out", "text": "Null: <nil>"}, {"t": "out", "text": "a1: b1"}, {"t": "out", "text": "}"}, {"t": "out", "text": "Message: Hello Go!"}, {"t": "out", "text": "...Is Array: []interface {}!"}, {"t": "out", "text": "Is a map! Entity map[Null:<nil> Value:-456 a1:b1 a2:b2]"}, {"t": "out", "text": "Is a float64! Value -456"}, {"t": "out", "text": "...Is Null: <nil>!"}, {"t": "out", "text": "Is a string! a1 b1"}, {"t": "out", "text": "Is a string! a2 b2"}, {"t": "out", "text": "Is a string! Message Hello Go!"}, {"t": "out", "text": "Is a Boolean! Flag true"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run mapEmpty.go '{\"Array\": [3, 4], \"Null\": null, \"String\": \"Hello Go!\"}'"}, {"t": "out", "text": "Array: [3 4]"}, {"t": "out", "text": "Null: <nil>"}, {"t": "out", "text": "String: Hello Go!"}, {"t": "out", "text": "...Is Array: []interface {}!"}, {"t": "out", "text": "...Is Null: <nil>!"}, {"t": "out", "text": "Is a string! String Hello Go!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run mapEmpty.go '{\"Array\":\"Error\"'"}, {"t": "err", "text": "unexpected end of JSON input"}, {"t": "note", "text": "# map iteration order is random — the book warns the output"}], "c5_errorint": [{"t": "cmd", "text": "go run errorInt.go /etc/hosts /tmp/doesNotExist /tmp/empty /tmp /tmp/Empty.txt"}, {"t": "out", "text": "/etc/hosts is OK."}, {"t": "out", "text": "/tmp/doesNotExist open /tmp/doesNotExist: no such file or directory"}, {"t": "out", "text": "/tmp/empty open /tmp/empty: permission denied"}, {"t": "out", "text": "/tmp read /tmp: is a directory"}, {"t": "out", "text": "/tmp/Empty.txt Ended with io.EOF (true) but read (0) bytes"}, {"t": "note", "text": "# the last file is the empty-file error condition the program was"}], "c5_shape2d": [{"t": "cmd", "text": "go run Shape2D.go"}, {"t": "out", "text": "R 1.50 -> Perimeter 9.425 "}, {"t": "out", "text": "a is a Shape2D!"}, {"t": "note", "text": "# int 12 does NOT satisfy Shape2D, so only 'a is a Shape2D!'"}], "c5_objo": [{"t": "cmd", "text": "go run objO.go"}, {"t": "out", "text": "Function A() for A"}, {"t": "out", "text": "Function A() for B"}, {"t": "out", "text": "456 789 123"}, {"t": "out", "text": "Bar Processing {{120 12} {-12 -12}}"}, {"t": "out", "text": "main.c"}, {"t": "note", "text": "# processA() wants an IntA but receives an IntC — IntC satisfies IntA"}], "c5_gi": [{"t": "cmd", "text": "go run genericsInterfaces.go"}, {"t": "out", "text": "13"}, {"t": "out", "text": "-0.22999999999999998"}, {"t": "out", "text": "Unknown data type!"}, {"t": "out", "text": "1"}, {"t": "out", "text": "a"}, {"t": "out", "text": "-2.33"}, {"t": "out", "text": "2"}, {"t": "out", "text": "-1.33"}, {"t": "note", "text": "# -1.23 + 1 shows classic float64 precision: -0.22999999999999998"}], "c5_gr": [{"t": "cmd", "text": "go run genericsReflection.go"}, {"t": "out", "text": "** Generics"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "** Generics"}, {"t": "out", "text": "a b c"}, {"t": "out", "text": "** Generics"}, {"t": "out", "text": "1.2 -2.33 4.55"}, {"t": "out", "text": "** Reflection"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "** Reflection"}, {"t": "out", "text": "a b c"}, {"t": "out", "text": "** Reflection"}, {"t": "out", "text": "1.2 -2.33 4.55"}, {"t": "note", "text": "# identical output — the differences are only in the implementations"}], "c5_stats": [{"t": "cmd", "text": "go run stats.go d1.txt d2.txt d3.txt"}, {"t": "out", "text": "Mean value: 3.00000"}, {"t": "out", "text": "Mean value: 18.20000"}, {"t": "out", "text": "Mean value: 0.75000"}, {"t": "out", "text": "d3.txt : 4 0.75 102 -300"}, {"t": "out", "text": "d1.txt : 5 3 5 1"}, {"t": "out", "text": "d2.txt : 5 18.2 100 -4"}, {"t": "note", "text": "# files sorted by mean: d3.txt (0.75), d1.txt (3), d2.txt (18.2)"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c6_runpkg": [{"t": "cmd", "text": "go run aPackage.go"}, {"t": "err", "text": "go run: cannot run non-main package"}, {"t": "note", "text": "# apart from main, Go packages are not autonomous programs"}], "c6_functions": [{"t": "cmd", "text": "go run functions.go"}, {"t": "out", "text": "Double of 10 is 20"}, {"t": "out", "text": "Square of 10 is 100"}, {"t": "out", "text": "anF of 10 is 100"}, {"t": "out", "text": "-3 1"}, {"t": "out", "text": "-1 0"}], "c6_namedreturn": [{"t": "cmd", "text": "go run namedReturn.go 1 -2"}, {"t": "out", "text": "-2 1"}, {"t": "out", "text": "-2 1"}, {"t": "note", "text": "# the bare return in minMax() returns min, max in declaration order"}], "c6_sorting": [{"t": "cmd", "text": "go run sorting.go"}, {"t": "out", "text": "It is NOT sorted!"}, {"t": "out", "text": "By Grade: [{M. Tsoukalos 7} {D. Tsoukalos 8} {J. Lewis 9} {J. Lewis 10}]"}], "c6_returnfn": [{"t": "cmd", "text": "go run returnFunction.go"}, {"t": "out", "text": "func(int) int"}, {"t": "out", "text": "func(int) int 0x100d446c0"}, {"t": "out", "text": "j 0x100d446c0 10"}, {"t": "out", "text": "100"}, {"t": "out", "text": "-20"}, {"t": "note", "text": "# i and j hold DIFFERENT anonymous functions — same input 10,"}], "c6_variadic": [{"t": "cmd", "text": "go run variadic.go"}, {"t": "out", "text": "Adding numbers..."}, {"t": "out", "text": "Sum: 24.36"}, {"t": "out", "text": "Adding numbers..."}, {"t": "out", "text": "Sum: 6.36"}, {"t": "out", "text": "[[-1000 2.12 3.14]]"}, {"t": "out", "text": "[]"}, {"t": "out", "text": "[]"}, {"t": "out", "text": "[[One Two Three] [One Two Three] [One Two Three]]"}, {"t": "note", "text": "# addFloats() set s[0] = -1000; everything(s) passes the whole"}], "c6_defer": [{"t": "cmd", "text": "go run defer.go"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "0 0 0"}, {"t": "out", "text": "1 2 3"}, {"t": "note", "text": "# d1: LIFO order; d2: the closure sees i = 0 after the loop;"}], "c6_build": [{"t": "cmd", "text": "go build -o sqlite06.a sqlite06.go"}, {"t": "cmd", "text": "file sqlite06.a"}, {"t": "out", "text": "sqlite06.a: current ar archive"}, {"t": "note", "text": "# the manual way to compile a package and check it for errors"}], "c6_testsqlite": [{"t": "cmd", "text": "go run testSQLite.go"}, {"t": "out", "text": "SQLite3 version: 3.42.0"}, {"t": "note", "text": "# remember: go mod init and go mod tidy before the first run"}], "c6_connect": [{"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch06/"}, {"t": "out", "text": "connectSQLite3"}, {"t": "out", "text": "go: to add module requirements and sums:"}, {"t": "out", "text": "    go mod tidy"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package github.com/mattn/go-sqlite3"}, {"t": "out", "text": "go: found github.com/mattn/go-sqlite3 in github.com/mattn/go-sqlite3 "}, {"t": "out", "text": "v1.14.17"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run connectSQLite3.go"}, {"t": "out", "text": "6 2023-08-16 21:12:00 +0300 EEST Description: 6"}, {"t": "out", "text": "7 2023-08-16 21:12:00 +0300 EEST Description: 7"}, {"t": "out", "text": "8 2023-08-16 21:12:00 +0300 EEST Description: 8"}, {"t": "out", "text": "9 2023-08-16 21:12:00 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:00 +0300 EEST Description: 10"}, {"t": "out", "text": "9 2023-08-16 21:12:01 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:01 +0300 EEST Description: 10"}, {"t": "out", "text": "9 2023-08-16 21:12:01 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:01 +0300 EEST Description: 10"}, {"t": "out", "text": "count(*): 9"}, {"t": "note", "text": "# the book's recorded output — your timestamps will differ"}], "c6_createtables": [{"t": "cmd", "text": "sqlite3 ch06.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .read createTables.sql"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "sqlite3 ch06.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .tables"}, {"t": "out", "text": "Userdata  Users"}, {"t": "out", "text": "sqlite> .schema"}, {"t": "out", "text": "CREATE TABLE Users ("}, {"t": "out", "text": "    ID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "    Username TEXT"}, {"t": "out", "text": ");"}, {"t": "out", "text": "CREATE TABLE Userdata ("}, {"t": "out", "text": "    UserID INTEGER NOT NULL,"}, {"t": "out", "text": "    Name TEXT,"}, {"t": "out", "text": "    Surname TEXT,"}, {"t": "out", "text": "    Description TEXT"}, {"t": "out", "text": ");"}], "c6_sqlitego": [{"t": "cmd", "text": "go run sqliteGo.go"}, {"t": "out", "text": "Adding username: yzpon"}, {"t": "out", "text": "User with ID 1 deleted!"}, {"t": "out", "text": "User with ID 1 does not exist"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run sqliteGo.go"}, {"t": "out", "text": "{1 vjyps AWJTWCI YIXXXQHSQA Thu, 17 Aug 2023 23:26:40 EEST}"}, {"t": "out", "text": "Adding username: cqrxf"}, {"t": "out", "text": "User with ID 2 deleted!"}, {"t": "out", "text": "User with ID 2 does not exist"}, {"t": "note", "text": "# the second run lists the user added by the first — more runs,"}], "c6_godoc": [{"t": "cmd", "text": "go doc document.go"}, {"t": "out", "text": "package document // import \"command-line-arguments\""}, {"t": "out", "text": "The package works on 2 tables on an SQLite database."}, {"t": "out", "text": "The names of the tables are:"}, {"t": "out", "text": "  - Users"}, {"t": "out", "text": "  - Userdata"}, {"t": "out", "text": "The definitions of the tables are:"}, {"t": "out", "text": "        CREATE TABLE Users ("}, {"t": "out", "text": "            ID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "            Username TEXT"}, {"t": "out", "text": "        );"}, {"t": "out", "text": "        CREATE TABLE Userdata ("}, {"t": "out", "text": "            UserID INTEGER NOT NULL,"}, {"t": "out", "text": "            Name TEXT,"}, {"t": "out", "text": "            Surname TEXT,"}, {"t": "out", "text": "            Description TEXT"}, {"t": "out", "text": "        );"}, {"t": "out", "text": "        This is rendered as code"}, {"t": "out", "text": "This is not rendered as code"}, {"t": "out", "text": "var Filename = \"\""}, {"t": "out", "text": "func AddUser(d Userdata) int"}, {"t": "out", "text": "func DeleteUser(id int) error"}, {"t": "out", "text": "func UpdateUser(d Userdata) error"}, {"t": "out", "text": "type Userdata struct{ ... }"}, {"t": "out", "text": "    func ListUsers() ([]Userdata, error)"}, {"t": "out", "text": "BUG: Function ListUsers() not working as expected"}, {"t": "out", "text": "BUG: Function AddUser() is too slow"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go doc document.go ListUsers"}, {"t": "out", "text": "package document // import \"command-line-arguments\""}, {"t": "out", "text": "func ListUsers() ([]Userdata, error)"}, {"t": "out", "text": "    ListUsers() lists all users in the database."}, {"t": "out", "text": "    Returns a slice of Userdata to the calling function."}, {"t": "note", "text": "# only the documentation of public elements is displayed"}], "c6_work": [{"t": "cmd", "text": "go work use ./util"}, {"t": "cmd", "text": "cat go.work"}, {"t": "out", "text": "go 1.21.0"}, {"t": "out", "text": "use ./util"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go work use ./sqlite06"}, {"t": "cmd", "text": "cat go.work"}, {"t": "out", "text": "go 1.21.0"}, {"t": "out", "text": "use ("}, {"t": "out", "text": "    ./sqlite06"}, {"t": "out", "text": "    ./util"}, {"t": "out", "text": ")"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# go.work still needs the replace directive:"}, {"t": "out", "text": "replace github.com/mactsouk/sqlite06 => ./sqlite06"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run ./util/sqliteGo.go"}, {"t": "out", "text": "Connection string: &{{{} {} 0} {ch06.db 0x14000072020} {{} {} 0} {0 "}, {"t": "out", "text": "0} [] map[] 0 0 0x1400001c120 false map[] map[] 0 0 0 0 0x1001512d0}"}, {"t": "note", "text": "# the local, modified version of the sqlite06 module ran!"}], "c6_version": [{"t": "cmd", "text": "export VERSION=$(git rev-list -1 HEAD)"}, {"t": "cmd", "text": "go build -ldflags \"-X main.VERSION=$VERSION\" gitVersion.go"}, {"t": "cmd", "text": "./gitVersion version"}, {"t": "out", "text": "Version: 4dc3d6b5fd030bf7075ed26f9ab471e8835a8a77"}, {"t": "note", "text": "# GitHub generates random, unique values — you will never get the"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c7_iointerface": [{"t": "cmd", "text": "go run ioInterface.go"}, {"t": "out", "text": "{4 Hello}"}, {"t": "note", "text": "# the first line of output shows the contents of s1var"}, {"t": "out", "text": "Give me your name: Mike"}, {"t": "note", "text": "# Read() gets the value from the terminal — we are misusing"}, {"t": "note", "text": "# the Go interfaces here on purpose!"}, {"t": "out", "text": "Read: Mike"}, {"t": "out", "text": "Hello There! Hello There! Hello There! Hello There!"}, {"t": "note", "text": "# Write() prints its buffer parameter F1 = 4 times"}, {"t": "out", "text": "** 2 He"}, {"t": "out", "text": "** 2 ll"}, {"t": "out", "text": "** 2 o "}, {"t": "out", "text": "** 2 wo"}, {"t": "out", "text": "** 2 rl"}, {"t": "out", "text": "** 2 d!"}, {"t": "out", "text": "** 1 !"}, {"t": "note", "text": "# reading s2var.text with a two-byte buffer — the last Read()"}, {"t": "note", "text": "# returns 1 byte because only one character is left"}], "c7_byline": [{"t": "cmd", "text": "go run byLine.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# a simplified version of cat(1) — use your own plain text file"}], "c7_byword": [{"t": "cmd", "text": "go run byWord.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# ~/csv.data contains no whitespace, so each line is one word"}], "c7_bychar": [{"t": "cmd", "text": "go run byCharacter.go ~/csv.data | head"}, {"t": "out", "text": "D"}, {"t": "out", "text": "..."}, {"t": "out", "text": ","}, {"t": "out", "text": "T"}, {"t": "note", "text": "# filtered with head(1) — each character is printed in a"}, {"t": "note", "text": "# distinct line; use fmt.Print() for a compressed output"}], "c7_devrandom": [{"t": "cmd", "text": "go run devRandom.go"}, {"t": "out", "text": "Seed: 422907465220227415"}, {"t": "note", "text": "# /dev/random generates random data — a good place to get the"}, {"t": "note", "text": "# seed for your random number generator; yours will differ"}], "c7_readsize": [{"t": "cmd", "text": "go run readSize.go 12 readSize.go"}, {"t": "out", "text": "package main"}, {"t": "note", "text": "# 12 characters read from readSize.go itself, because of the 12"}], "c7_writefile": [{"t": "cmd", "text": "ls -l /tmp/f?.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f1.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f2.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f3.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel  101 Aug  5 11:30 /tmp/f4.txt"}, {"t": "note", "text": "# after running writeFile.go — the same 14 bytes in f1, f2, f3:"}, {"t": "note", "text": "# the writing techniques are equivalent; f4 got 5 x 14 + 31 = 101"}], "c7_jsonmarshal": [{"t": "cmd", "text": "go run encodeDecode.go"}, {"t": "out", "text": "Value {\"username\":\"Mike\",\"surname\":\"Tsoukalos\",\"created\":2023}"}, {"t": "out", "text": "Data type: main.UseAll with value {M. Ts 2024}"}, {"t": "note", "text": "# the number one JSON bug: not exporting the structure fields"}, {"t": "note", "text": "# (uppercase first letter) — start debugging from there"}], "c7_jsontags": [{"t": "cmd", "text": "go run tagsJSON.go"}, {"t": "out", "text": "noEmptyVar decoded with value {username\":\"Mihalis\",\"surname\":\"\"}"}, {"t": "out", "text": "password decoded with value {\"username\":\"Mihalis\"}"}, {"t": "note", "text": "# output exactly as printed in the book. Year is dropped by"}, {"t": "note", "text": "# omitempty; Surname (no omitempty) is kept even when empty;"}, {"t": "note", "text": "# Pass is dropped entirely by the json:\"-\" tag"}], "c7_jsonstreams": [{"t": "cmd", "text": "go run JSONstreams.go"}, {"t": "out", "text": "After Serialize:[{\"key\":\"RESZD\",\"value\":63},{\"key\":\"XUEYA\",\"value\":13}]"}, {"t": "out", "text": "After DeSerialize:"}, {"t": "out", "text": "0 {RESZD 63}"}, {"t": "out", "text": "1 {XUEYA 13}"}, {"t": "note", "text": "# the utility generates random data — yours will differ"}], "c7_jsonpretty": [{"t": "cmd", "text": "go run prettyPrint.go"}, {"t": "out", "text": "Last record: {YJOML 63}"}, {"t": "out", "text": "{"}, {"t": "out", "text": "    \"key\": \"YJOML\","}, {"t": "out", "text": "    \"value\": 63"}, {"t": "out", "text": "}"}, {"t": "out", "text": "["}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"HXNIG\","}, {"t": "out", "text": "        \"value\": 79"}, {"t": "out", "text": "    },"}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"YJOML\","}, {"t": "out", "text": "        \"value\": 63"}, {"t": "out", "text": "    }"}, {"t": "out", "text": "]"}, {"t": "note", "text": "# a single record via MarshalIndent, then a stream via SetIndent"}], "c7_useviper": [{"t": "cmd", "text": "go build useViper.go"}, {"t": "cmd", "text": "./useViper.go --help"}, {"t": "out", "text": "Usage of ./useViper:"}, {"t": "out", "text": "  -n, --name string       Name parameter (default \"Mike\")"}, {"t": "out", "text": "  -p, --password string   Password (default \"hardToGuess\")"}, {"t": "out", "text": "pflag: help requested"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go"}, {"t": "out", "text": "Mike hardToGuess"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go -n mtsouk -p d1ff1cultPAssw0rd"}, {"t": "out", "text": "mtsouk d1ff1cultPAssw0rd"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "note", "text": "# --pass and --ps work too — aliasNormalizeFunc() maps them to"}, {"t": "note", "text": "# --password; GOMAXPROCS: 16 comes from viper.Set()"}], "c7_jsonviper": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run jsonViper.go myConfig.json"}, {"t": "out", "text": "Using config: myConfig.json"}, {"t": "out", "text": "macos: pass_macos"}, {"t": "out", "text": "P: machine1 My: machine2 Mo: machine3"}, {"t": "out", "text": "DoesNotExist is not set!"}, {"t": "out", "text": "{"}, {"t": "out", "text": "  \"MacPass\": \"pass_macos\","}, {"t": "out", "text": "  \"LinuxPass\": \"pass_linux\","}, {"t": "out", "text": "  \"WindowsPass\": \"pass_windows\","}, {"t": "out", "text": "  \"PostHost\": \"machine1\","}, {"t": "out", "text": "  \"MySQLHost\": \"machine2\","}, {"t": "out", "text": "  \"MongoHost\": \"machine3\""}, {"t": "out", "text": "}"}, {"t": "note", "text": "# mapstructure tags (not json!) map the config keys onto the"}, {"t": "note", "text": "# fields of ConfigStructure; PrettyPrint() is from earlier"}], "c7_cobrainst": [{"t": "cmd", "text": "GO111MODULE=on go install github.com/spf13/cobra-cli@latest"}, {"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/"}, {"t": "cmd", "text": "mkdir go-cobra"}, {"t": "cmd", "text": "cd go-cobra"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package github.com/spf13/viper"}, {"t": "out", "text": "go: finding module for package github.com/spf13/cobra"}, {"t": "out", "text": "go: downloading github.com/spf13/cobra v1.7.0"}, {"t": "out", "text": "..."}, {"t": "out", "text": "go: downloading github.com/rogpeppe/go-internal v1.9.0"}, {"t": "out", "text": "go: downloading github.com/kr/text v0.2.0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go"}, {"t": "out", "text": "A longer description that spans multiple lines and likely contains"}, {"t": "out", "text": "examples and usage of using your application. For example:"}, {"t": "out", "text": "Cobra is a CLI library for Go that empowers applications."}, {"t": "out", "text": "This application is a tool to generate the needed files"}, {"t": "out", "text": "to quickly create a Cobra application."}, {"t": "note", "text": "# the book renamed cobra-cli to cobra — otherwise use"}, {"t": "note", "text": "# ~/go/bin/cobra-cli in every command"}], "c7_cobraadd": [{"t": "cmd", "text": "~/go/bin/cobra add one"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "one created at /Users/mtsouk/go/src/github.com/mactsouk/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add two"}, {"t": "cmd", "text": "~/go/bin/cobra add three"}, {"t": "note", "text": "# three new files in the cmd folder: one.go, two.go, three.go —"}, {"t": "note", "text": "# the initial, naive implementations of the three commands"}], "c7_cobrasub": [{"t": "cmd", "text": "~/go/bin/cobra add list -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "list created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add delete -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "delete created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go three delete"}, {"t": "out", "text": "delete called"}, {"t": "cmd", "text": "go run main.go three list"}, {"t": "out", "text": "list called"}, {"t": "note", "text": "# go run main.go two list treats list as an argument of two —"}, {"t": "note", "text": "# ./cmd/list.go is not executed"}], "c7_embed": [{"t": "cmd", "text": "go build embedFiles.go"}, {"t": "cmd", "text": "./embedFiles 2"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "Data to write"}, {"t": "cmd", "text": "./embedFiles 1"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "wrote 75072 bytes"}, {"t": "cmd", "text": "ls -l /tmp/temporary.png"}, {"t": "out", "text": "-rw-r--r--  1 mtsouk  wheel  75072 Feb 25 15:20 /tmp/temporary.png"}, {"t": "note", "text": "# the compiled binary carries both embedded files — no manual"}, {"t": "note", "text": "# download is needed when the binary is executed"}], "c7_readdir": [{"t": "cmd", "text": "go run ReadDirEntry.go /usr/bin"}, {"t": "out", "text": "Total Size: 240527817"}, {"t": "note", "text": "# recursive directory-tree size with os.ReadDir() and entry.Info()"}], "c7_iofs": [{"t": "cmd", "text": "go run ioFS.go"}, {"t": "out", "text": "Path=\".\", isDir=true"}, {"t": "out", "text": "Path=\"static\", isDir=true"}, {"t": "out", "text": "Path=\"static/file.txt\", isDir=false"}, {"t": "out", "text": "Path=\"static/image.png\", isDir=false"}, {"t": "out", "text": "Path=\"static/textfile\", isDir=false"}, {"t": "out", "text": "Found static/file.txt with size 14"}, {"t": "out", "text": "wrote 14 bytes"}, {"t": "note", "text": "# list() -> search() -> extract() over an embed.FS file system"}], "c7_slog": [{"t": "cmd", "text": "go run useSLog.go"}, {"t": "out", "text": "2023-08-22 21:49:18 ERROR This is an ERROR message"}, {"t": "out", "text": "2023-08-22 21:49:18 INFO This ia an INFO message"}, {"t": "out", "text": "2023-08-22 21:49:18 WARN This is a WARNING message"}, {"t": "note", "text": "# the slog.Debug() statement generated no output — the DEBUG"}, {"t": "note", "text": "# level is not printed by default (and 'ia an INFO' is the book's"}, {"t": "note", "text": "# own typo, reproduced exactly)"}, {"t": "out", "text": "Log level: LevelVar(INFO)"}, {"t": "out", "text": "time=2023-08-22T21:49:18.474+03:00 level=DEBUG msg=\"This is a DEBUG message\""}, {"t": "out", "text": "{\"time\":\"2023-08-22T21:49:18.474392+03:00\",\"level\":\"ERROR\",\"msg\":\"ERROR message in JSON\"}"}, {"t": "note", "text": "# the book wraps these two long lines across pages; joined here"}], "c7_discard": [{"t": "cmd", "text": "go run discard.go"}, {"t": "out", "text": "2023-08-22 21:35:17 Enabling logging!"}, {"t": "cmd", "text": "go run discard.go 1"}, {"t": "out", "text": "2023-08-22 21:35:21 Disabling logging!"}, {"t": "note", "text": "# 'NOT GOING TO GET THAT!' generates no output — it went to"}, {"t": "note", "text": "# io.Discard, which drops all Write() calls"}], "c7_statscobra": [{"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "cmd", "text": "~/go/bin/cobra add list"}, {"t": "cmd", "text": "~/go/bin/cobra add delete"}, {"t": "cmd", "text": "~/go/bin/cobra add insert"}, {"t": "cmd", "text": "~/go/bin/cobra add search"}, {"t": "note", "text": "# four commands — list, delete, insert, search — plus the"}, {"t": "note", "text": "# --log/-l Boolean flag defined in root.go"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
