@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<title>Mastering Go · Chapters 1–15 + GC appendix</title>
+<style>
+:root{--ink:#172238;--muted:#58677d;--paper:#f4f6f8;--card:#fff;--navy:#101b2d;--mint:#b7f0d3;--lime:#c8fa73;--blue:#7eb8ff;--line:#dce3eb;--shadow:0 18px 60px #18253b12}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}button,input{font:inherit}.wrap{max-width:1160px;margin:auto;padding:0 28px}.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff22;color:#dce8f5}.brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}.mark{width:25px;height:25px;border-radius:8px;background:var(--lime);color:#152238;display:grid;place-items:center;font-weight:950;font-size:14px}.topnote{font-size:12px;color:#a9b9cb}.hero{background:radial-gradient(ellipse at 80% 10%,#214463 0,transparent 35%),linear-gradient(135deg,#101b2d,#14273a 78%);color:#fff;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:66px 0 74px}.eyebrow{font-size:12px;letter-spacing:.17em;text-transform:uppercase;color:var(--mint);font-weight:800}.hero h1{font-size:clamp(42px,6vw,74px);line-height:.99;letter-spacing:-.065em;margin:18px 0 22px;max-width:740px}.hero h1 span{color:var(--lime)}.hero p{max-width:625px;color:#c6d2df;font-size:17px}.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.pill{border:1px solid #ffffff2c;border-radius:999px;padding:7px 12px;color:#d9e7f4;font-size:12px}.hero-art{width:100%;max-width:490px;justify-self:end}.hero-art svg{width:100%;height:auto;filter:drop-shadow(0 24px 36px #0004)}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:54px;padding-top:55px}.toc{position:sticky;top:20px;align-self:start;padding:18px 0}.toc h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#7d8b9d;margin:0 0 14px}.toc a{display:block;text-decoration:none;color:#58677d;font-size:13px;padding:7px 10px;border-left:2px solid transparent}.toc a:hover{color:#142238;border-color:#53ad86}.main{min-width:0}.intro{font-size:19px;line-height:1.6;color:#3f4e63;max-width:780px;margin:0 0 34px}.section{margin:0 0 54px;scroll-margin-top:30px}.kicker{color:#478d6e;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:850}.section h2{font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.045em;margin:8px 0 14px}.section p{color:#4f5d70}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px;box-shadow:0 4px 16px #17223808}.card .icon{font-size:21px}.card h3{font-size:15px;margin:8px 0 5px}.card p{font-size:13px;margin:0;color:#647287}.callout{border-left:3px solid #53ad86;padding:12px 17px;background:#e9f5ef;border-radius:0 12px 12px 0;color:#3d5c4b;margin:22px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;margin:22px 0}.mini{border-radius:17px;padding:20px;border:1px solid var(--line);background:#fff}.mini h3{margin:0 0 10px;font-size:16px}.mini ul{margin:0;padding-left:18px;color:#57667b;font-size:14px}.mini li+li{margin-top:6px}.flow{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:24px 0}.flow svg{display:block;width:100%;height:auto}.flow-caption{text-align:center;font-size:12px;color:#77859a;margin:10px 0 0}.codebox{margin:20px 0;background:#101b2d;color:#e5edf7;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}.codehead{padding:10px 16px;border-bottom:1px solid #ffffff19;display:flex;justify-content:space-between;color:#a9b9cb;font-size:11px;letter-spacing:.07em;text-transform:uppercase}.codehead button{color:#b7f0d3;border:0;background:transparent;cursor:pointer;font-size:11px}.codebox pre{margin:0;padding:18px 20px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}.kw{color:#b7f0d3}.str{color:#f6c875}.fn{color:#89bcff}.comment{color:#8292a6}.demo{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);margin:22px 0}.demo h3{font-size:18px;margin:0 0 4px}.demo p{font-size:13px;margin:0 0 16px;color:#68768b}.controls{display:flex;gap:9px;align-items:center}.controls input,.controls select{min-width:0;flex:1;border:1px solid #cdd7e2;border-radius:10px;padding:11px 13px;color:var(--ink);outline:none;background:#fff}.controls input:focus,.controls select:focus{border-color:#438f6e;box-shadow:0 0 0 3px #53ad8622}.controls button{border:0;border-radius:10px;background:#173a32;color:white;font-weight:750;padding:11px 16px;cursor:pointer}.controls button:hover{background:#245748}.result{margin-top:16px;min-height:68px;padding:15px;border-radius:12px;background:#f2f6f4;color:#344b40;font:13px/1.7 ui-monospace,monospace;white-space:pre-wrap}.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#textStats{grid-template-columns:repeat(3,1fr)}.stat{border:1px solid #e2e9e5;border-radius:10px;padding:10px}.stat small{display:block;color:#788879;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.stat b{font-size:15px}.note{font-size:12px!important;color:#758398!important}.steps{counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}.step{background:#e9edf3;border-radius:15px;padding:17px}.step:before{counter-increment:step;content:"0" counter(step);display:block;color:#478d6e;font-size:11px;font-weight:850;letter-spacing:.1em}.step h3{margin:7px 0;font-size:15px}.step p{margin:0;font-size:13px}.takeaway{background:#14273a;color:#e5eef6;padding:24px 25px;border-radius:18px}.takeaway h3{color:var(--lime);margin:0 0 10px}.takeaway p{color:#c3d0dc;margin:0}.footer{margin-top:60px;padding:24px 0 42px;border-top:1px solid var(--line);color:#718095;font-size:12px}.footer strong{color:#39485c}.footer p{margin:6px 0}.references{color:#6d798b}.mobile-toc{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:10px}.toc{display:none}.mobile-toc{display:block;margin:20px 0 25px}.mobile-toc select{padding:10px;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}.hero-grid{grid-template-columns:1fr;gap:24px;padding:48px 0}.hero-art{max-width:340px;justify-self:center}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.split{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:0 18px}.topnote{display:none}.hero h1{font-size:48px}.hero-grid{padding:42px 0}.controls{align-items:stretch;flex-direction:column}.controls button{width:100%}.statrow{grid-template-columns:repeat(2,1fr)}.demo{padding:18px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar"><div class="brand"><span class="mark">g</span> Field notes <span style="color:#9fb0c2">/ Go</span></div><div class="topnote">A concise, hands-on chapter guide</div></div>
+    <div class="hero-grid">
+      <div><div class="eyebrow">Mastering Go · Chapters 1–15 + Appendix</div><h1>A quick introduction <span>to Go.</span></h1><p>A practical guide to Go’s foundations, services, testing, and performance, rounded out with the book’s garbage-collector appendix.</p><div class="hero-meta"><span class="pill">4th edition · 2024</span><span class="pill">Fifteen chapters + GC appendix</span><span class="pill">Interactive browser demos</span></div></div>
+      <div class="hero-art" aria-label="Original illustration of Go building blocks"><svg viewBox="0 0 500 390" role="img"><defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c8fa73"/><stop offset="1" stop-color="#7ce1b4"/></linearGradient></defs><circle cx="264" cy="190" r="147" fill="#ffffff08" stroke="#ffffff25"/><circle cx="264" cy="190" r="112" fill="#ffffff08" stroke="#ffffff1c"/><path d="M109 223c0-36 29-65 65-65h7a34 34 0 1 1 0 68h-7c-36 0-65-29-65-65" fill="none" stroke="url(#g1)" stroke-width="17" stroke-linecap="round"/><text x="244" y="209" font-family="system-ui" font-size="112" font-weight="800" fill="#f5f8fc">Go</text><g font-family="ui-monospace,monospace" font-size="12"><rect x="277" y="40" width="145" height="43" rx="12" fill="#20364a" stroke="#ffffff24"/><text x="296" y="66" fill="#b7f0d3">go build</text><rect x="36" y="291" width="147" height="43" rx="12" fill="#20364a" stroke="#ffffff24"/><text x="56" y="317" fill="#89bcff">goroutines</text><rect x="339" y="290" width="124" height="43" rx="12" fill="#20364a" stroke="#ffffff24"/><text x="360" y="317" fill="#f6c875">packages</text></g><path d="M296 84l-16 33M157 252l-20 37M348 252l20 37" stroke="#ffffff40" stroke-dasharray="4 6"/></svg></div>
+    </div>
+  </div>
+</header>
+<div class="wrap layout">
+  <nav class="toc" aria-label="Contents"><h2>On this page</h2><a href="#overview">Chapters 1–15 + GC appendix overview</a><a href="#fit">Why Go, and when</a><a href="#workflow">Tools & workflow</a><a href="#language">Language essentials</a><a href="#concurrency">Concurrency</a><a href="#practice">From basics to utilities</a><a href="#demo">Chapter 1 demo</a><a href="#chapter-two">Chapter 2 · data types</a><a href="#errors-types">Errors & numeric types</a><a href="#text-time">Text, Unicode & time</a><a href="#collections">Arrays, slices & pointers</a><a href="#randomness">Randomness & application</a><a href="#demo-two">Chapter 2 demo</a><a href="#chapter-three">Chapter 3 · composite types</a><a href="#maps-structs">Maps & structs</a><a href="#patterns-csv">Regex & CSV</a><a href="#demo-three">Chapter 3 demo</a><a href="#chapter-four">Chapter 4 · generics</a><a href="#generic-basics">Type parameters & constraints</a><a href="#generic-types">Generic data types</a><a href="#generic-libraries">cmp, slices & maps</a><a href="#demo-four">Chapter 4 demo</a><a href="#chapter-five">Chapter 5 · reflection & interfaces</a><a href="#methods-interfaces">Methods & interfaces</a><a href="#reflection">Reflection</a><a href="#abstractions">Interfaces vs generics vs reflection</a><a href="#demo-five">Chapter 5 demo</a><a href="#chapter-six">Chapter 6 · packages & functions</a><a href="#functions">Functions & defer</a><a href="#package-design">Packages, modules & workspaces</a><a href="#demo-six">Chapter 6 demo</a><a href="#chapter-seven">Chapter 7 · systems & I/O</a><a href="#io-files">Streams & files</a><a href="#json-config">JSON & configuration</a><a href="#cli-filesystem">CLI, filesystem & logs</a><a href="#demo-seven">Chapter 7 demo</a><a href="#chapter-eight">Chapter 8 · concurrency</a><a href="#goroutines">Goroutines & coordination</a><a href="#channels">Channels, select & timeouts</a><a href="#synchronization">Races & synchronization</a><a href="#cancellation">Context, signals & worker pools</a><a href="#demo-eight">Chapter 8 demo</a><a href="#chapter-nine">Chapter 9 · web services</a><a href="#http-basics">HTTP & net/http</a><a href="#server-api">Servers & API handlers</a><a href="#http-client">Clients, errgroup & timeouts</a><a href="#demo-nine">Chapter 9 demo</a><a href="#chapter-ten">Chapter 10 · TCP/IP & WebSocket</a><a href="#tcp-udp">TCP & UDP</a><a href="#websocket">WebSocket</a><a href="#rabbitmq">RabbitMQ messaging</a><a href="#demo-ten">Chapter 10 demo</a><a href="#chapter-eleven">Chapter 11 · REST APIs</a><a href="#rest-design">REST & API design</a><a href="#rest-server">Routers, handlers & database</a><a href="#rest-tests-client">Tests, clients & versions</a><a href="#demo-eleven">Chapter 11 demo</a><a href="#chapter-twelve">Chapter 12 · testing & profiling</a><a href="#profiling">Profiles & traces</a><a href="#testing">Tests & coverage</a><a href="#release-checks">Security & release tools</a><a href="#demo-twelve">Chapter 12 demo</a><a href="#chapter-thirteen">Chapter 13 · fuzzing & observability</a><a href="#fuzz-testing">Fuzz testing</a><a href="#observability">Metrics & instrumentation</a><a href="#prometheus">Prometheus & Grafana</a><a href="#demo-thirteen">Chapter 13 demo</a><a href="#chapter-fourteen">Chapter 14 · efficiency & performance</a><a href="#benchmarking">Benchmarks & allocations</a><a href="#memory">Memory & leaks</a><a href="#ebpf">eBPF & systems visibility</a><a href="#demo-fourteen">Chapter 14 demo</a><a href="#chapter-fifteen">Chapter 15 · recent Go changes</a><a href="#rand-seed">Randomness & seeding</a><a href="#go121">Go 1.21 updates</a><a href="#go122">Go 1.22 updates</a><a href="#demo-fifteen">Chapter 15 demo</a><a href="#gc-appendix">Appendix · Go garbage collector</a><a href="#gc-basics">GC & reachability</a><a href="#tri-color">Tri-color marking</a><a href="#gc-data-structures">Slices, maps & allocation</a><a href="#demo-gc">Reachability demo</a><a href="#recap">Key takeaways</a></nav>
+  <main class="main">
+    <div class="mobile-toc"><select aria-label="Jump to section" onchange="location.hash=this.value"><option value="#overview">Jump to a section…</option><option value="#fit">Why Go, and when</option><option value="#workflow">Tools & workflow</option><option value="#language">Language essentials</option><option value="#concurrency">Concurrency</option><option value="#practice">Practical utilities</option><option value="#demo">Chapter 1 demo</option><option value="#chapter-two">Chapter 2 · data types</option><option value="#errors-types">Errors & numeric types</option><option value="#text-time">Text, Unicode & time</option><option value="#collections">Arrays, slices & pointers</option><option value="#randomness">Randomness & application</option><option value="#demo-two">Chapter 2 demo</option><option value="#chapter-three">Chapter 3 · composite types</option><option value="#maps-structs">Maps & structs</option><option value="#patterns-csv">Regex & CSV</option><option value="#demo-three">Chapter 3 demo</option><option value="#chapter-four">Chapter 4 · generics</option><option value="#generic-basics">Type parameters & constraints</option><option value="#generic-types">Generic data types</option><option value="#generic-libraries">cmp, slices & maps</option><option value="#demo-four">Chapter 4 demo</option><option value="#chapter-five">Chapter 5 · interfaces & reflection</option><option value="#methods-interfaces">Methods & interfaces</option><option value="#reflection">Reflection</option><option value="#abstractions">Choose an abstraction</option><option value="#demo-five">Chapter 5 demo</option><option value="#chapter-six">Chapter 6 · packages & functions</option><option value="#functions">Functions & defer</option><option value="#package-design">Packages, modules & workspaces</option><option value="#demo-six">Chapter 6 demo</option><option value="#chapter-seven">Chapter 7 · systems & I/O</option><option value="#io-files">Streams & files</option><option value="#json-config">JSON & configuration</option><option value="#cli-filesystem">CLI, filesystem & logs</option><option value="#demo-seven">Chapter 7 demo</option><option value="#chapter-eight">Chapter 8 · concurrency</option><option value="#goroutines">Goroutines & coordination</option><option value="#channels">Channels, select & timeouts</option><option value="#synchronization">Races & synchronization</option><option value="#cancellation">Context, signals & worker pools</option><option value="#demo-eight">Chapter 8 demo</option><option value="#chapter-nine">Chapter 9 · web services</option><option value="#http-basics">HTTP & net/http</option><option value="#server-api">Servers & API handlers</option><option value="#http-client">Clients, errgroup & timeouts</option><option value="#demo-nine">Chapter 9 demo</option><option value="#chapter-ten">Chapter 10 · TCP/IP & WebSocket</option><option value="#tcp-udp">TCP & UDP</option><option value="#websocket">WebSocket</option><option value="#rabbitmq">RabbitMQ messaging</option><option value="#demo-ten">Chapter 10 demo</option><option value="#chapter-eleven">Chapter 11 · REST APIs</option><option value="#rest-design">REST & API design</option><option value="#rest-server">Routers, handlers & database</option><option value="#rest-tests-client">Tests, clients & versions</option><option value="#demo-eleven">Chapter 11 demo</option><option value="#chapter-twelve">Chapter 12 · testing & profiling</option><option value="#profiling">Profiles & traces</option><option value="#testing">Tests & coverage</option><option value="#release-checks">Security & release tools</option><option value="#demo-twelve">Chapter 12 demo</option><option value="#chapter-thirteen">Chapter 13 · fuzzing & observability</option><option value="#fuzz-testing">Fuzz testing</option><option value="#observability">Metrics & instrumentation</option><option value="#prometheus">Prometheus & Grafana</option><option value="#demo-thirteen">Chapter 13 demo</option><option value="#chapter-fourteen">Chapter 14 · efficiency & performance</option><option value="#benchmarking">Benchmarks & allocations</option><option value="#memory">Memory & leaks</option><option value="#ebpf">eBPF & systems visibility</option><option value="#demo-fourteen">Chapter 14 demo</option><option value="#chapter-fifteen">Chapter 15 · recent Go changes</option><option value="#rand-seed">Randomness & seeding</option><option value="#go121">Go 1.21 updates</option><option value="#go122">Go 1.22 updates</option><option value="#demo-fifteen">Chapter 15 demo</option><option value="#gc-appendix">Appendix · Go garbage collector</option><option value="#gc-basics">GC & reachability</option><option value="#tri-color">Tri-color marking</option><option value="#gc-data-structures">Slices, maps & allocation</option><option value="#demo-gc">Reachability demo</option></select></div>
+    <p class="intro" id="overview">Chapters 1–15 build Go foundations from syntax and data through services, testing, and performance, then review the Go 1.21 and 1.22 changes covered in the book. The concluding appendix explains garbage collection, reachability, and how data structures affect memory work.</p>
+    <section class="section" id="fit"><div class="kicker">01 · The language and its fit</div><h2>Designed for practical software.</h2><p>Go began as an internal Google project in 2007 and was made public in 2009. Robert Griesemer, Rob Pike, and Ken Thompson led its creation. The language draws on earlier systems-language ideas, but emphasizes a compact syntax, fast compilation, straightforward tooling, and a standard library that covers a lot of common work.</p>
+      <div class="cards"><article class="card"><div class="icon">⚡</div><h3>Small surface area</h3><p>Few core constructs and consistent formatting help teams read and maintain code.</p></article><article class="card"><div class="icon">🧰</div><h3>Useful by default</h3><p>The compiler, formatter, documentation tools, and standard library are part of the normal workflow.</p></article><article class="card"><div class="icon">🌐</div><h3>Built for services</h3><p>Networking, command-line tools, web backends, and concurrent systems are natural use cases.</p></article></div>
+      <div class="split"><div class="mini"><h3>Where it tends to shine</h3><ul><li>Network services and APIs</li><li>Cloud, infrastructure, and system tools</li><li>Portable command-line programs</li><li>Programs that benefit from simple concurrency</li></ul></div><div class="mini"><h3>Trade-offs to keep in mind</h3><ul><li>Its simplicity can mean more explicit, repetitive code.</li><li>Garbage collection is convenient, but not manual memory control.</li><li>It is not the best fit for every domain, runtime, or specialized ecosystem.</li></ul></div></div>
+      <div class="callout"><strong>Core idea:</strong> Go favors clarity and dependable tooling over a large, highly expressive language feature set. Pick it for the engineering constraints and team needs—not just because it is fashionable.</div>
+    </section>
+    <section class="section" id="workflow"><div class="kicker">02 · Get oriented</div><h2>Read docs, run code, build binaries.</h2><p>The chapter introduces <code>go doc</code> for terminal documentation and the <code>godoc</code> web interface. A Go program is organized into packages. Executable programs use <code>package main</code> and an entry-point function named <code>main</code>; imported packages provide reusable functionality.</p>
+      <div class="flow"><svg viewBox="0 0 800 170" role="img" aria-label="Go source flows through build or run into an executable"><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5 0 9" fill="#5a9d7e"/></marker></defs><rect x="15" y="43" width="205" height="84" rx="17" fill="#edf2f8" stroke="#d6e0ea"/><text x="117" y="75" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">source files</text><text x="117" y="101" text-anchor="middle" font-family="ui-monospace" font-size="13" fill="#59687b">.go · packages</text><path d="M230 85h98" stroke="#5a9d7e" stroke-width="3" marker-end="url(#arrow)"/><rect x="342" y="43" width="205" height="84" rx="17" fill="#e7f5ee" stroke="#cae7d6"/><text x="444" y="75" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">Go toolchain</text><text x="444" y="101" text-anchor="middle" font-family="ui-monospace" font-size="13" fill="#59687b">fmt · test · build</text><path d="M558 85h98" stroke="#5a9d7e" stroke-width="3" marker-end="url(#arrow)"/><rect x="670" y="43" width="115" height="84" rx="17" fill="#edf2f8" stroke="#d6e0ea"/><text x="727" y="75" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">run</text><text x="727" y="101" text-anchor="middle" font-family="ui-monospace" font-size="13" fill="#59687b">program</text></svg><div class="flow-caption">An original illustration of the basic Go development loop.</div></div>
+      <div class="steps"><div class="step"><h3>Explore</h3><p><code>go doc fmt.Println</code> opens concise docs from the terminal.</p></div><div class="step"><h3>Run quickly</h3><p><code>go run .</code> compiles and runs the current package.</p></div><div class="step"><h3>Build to ship</h3><p><code>go build -o app .</code> produces an executable binary.</p></div></div>
+      <p>Go’s formatting convention is intentionally strict: <code>gofmt</code> gives code a consistent layout. The compiler also catches issues such as unused imports and variables. Prefer conventional formatting and explicit, readable code.</p>
+    </section>
+    <section class="section" id="language"><div class="kicker">03 · Language essentials</div><h2>Explicit types, simple control flow.</h2><p>Variables can be declared with <code>var</code> or, inside functions, the concise <code>:=</code> form. Constants represent fixed values. Go does not silently convert between distinct numeric types, so convert deliberately. Functions can return multiple values; a common pattern returns a result and an error, which the caller checks explicitly.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · explicit error handling</span><button class="copy">Copy</button></div><pre><code>package main
+
+import (
+    <span class="str">"fmt"</span>
+    <span class="str">"strconv"</span>
+)
+
+func main() {
+    raw := <span class="str">"42"</span>
+    value, err := strconv.Atoi(raw)
+    <span class="kw">if</span> err != nil {
+        fmt.Println(<span class="str">"could not parse:"</span>, err)
+        <span class="kw">return</span>
+    }
+    fmt.Println(<span class="str">"value doubled:"</span>, value*2)
+}</code></pre></div>
+      <div class="split"><div class="mini"><h3>Control & iteration</h3><ul><li><code>if</code> and <code>switch</code> express branches.</li><li><code>for</code> is Go’s loop construct.</li><li><code>range</code> iterates over slices, maps, strings, and other values.</li><li><code>break</code> and <code>continue</code> make loop control explicit.</li></ul></div><div class="mini"><h3>Inputs & slices</h3><ul><li><code>os.Args</code> exposes command-line arguments.</li><li><code>strconv</code> converts text to numeric values.</li><li>Slices are flexible views over sequences; <code>append</code> grows them.</li><li>Use <code>flag</code> for standard flag parsing as programs grow.</li></ul></div></div>
+      <div class="codebox"><div class="codehead"><span>Original example · range and accumulation</span><button class="copy">Copy</button></div><pre><code>scores := []int{8, 12, 7}
+total := 0
+<span class="kw">for</span> _, score := <span class="kw">range</span> scores {
+    total += score
+}
+fmt.Println(<span class="str">"average:"</span>, float64(total)/float64(len(scores)))</code></pre></div>
+      <p>These snippets are freshly written illustrations of the chapter’s ideas; they are not transcriptions of the book’s source code.</p>
+    </section>
+    <section class="section" id="concurrency"><div class="kicker">04 · Concurrent work</div><h2>Goroutines do the work; channels coordinate it.</h2><p>A goroutine is a lightweight execution path, started with the <code>go</code> keyword. Channels let goroutines exchange values and coordinate progress. Concurrency can simplify independent tasks, but shared state and lifecycle management still need deliberate design. The chapter’s introductory examples illustrate the mechanism; production code should use explicit synchronization and cancellation rather than relying on arbitrary sleeps.</p>
+      <div class="flow"><svg viewBox="0 0 800 230" role="img" aria-label="Two goroutines send results to a coordinating main goroutine through a channel"><defs><marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5 0 9" fill="#5a9d7e"/></marker></defs><rect x="28" y="25" width="182" height="65" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="119" y="52" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">goroutine A</text><text x="119" y="73" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">work independently</text><rect x="28" y="140" width="182" height="65" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="119" y="167" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">goroutine B</text><text x="119" y="188" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">work independently</text><rect x="306" y="79" width="174" height="70" rx="17" fill="#e7f5ee" stroke="#cae7d6"/><text x="393" y="108" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">channel</text><text x="393" y="130" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">deliver results</text><rect x="592" y="79" width="180" height="70" rx="17" fill="#edf2f8" stroke="#d6e0ea"/><text x="682" y="108" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">main goroutine</text><text x="682" y="130" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">receive and combine</text><path d="M215 58C260 58 253 92 297 102M215 173C260 173 253 138 297 127M486 114h94" stroke="#5a9d7e" stroke-width="3" fill="none" marker-end="url(#arrow2)"/></svg><div class="flow-caption">Conceptual model: channel communication provides a coordination point.</div></div>
+      <div class="codebox"><div class="codehead"><span>Original example · receive one result</span><button class="copy">Copy</button></div><pre><code>result := make(chan int)
+<span class="kw">go func</span>() {
+    result &lt;- 6 * 7
+}()
+answer := &lt;-result
+fmt.Println(answer) <span class="comment">// 42</span></code></pre></div>
+    </section>
+    <section class="section" id="practice"><div class="kicker">05 · Put the pieces together</div><h2>Learn by building a small utility.</h2><p>The chapter makes its concepts concrete through increasingly practical programs: a simple executable lookup utility, logging examples, and a command-line statistics tool. The common thread is to read input, validate and convert it, handle failures, then produce useful output. These are useful habits for real CLI tools as well as learning exercises.</p>
+      <div class="cards"><article class="card"><div class="icon">⌕</div><h3>Command-line lookup</h3><p>Inspect the arguments and environment, search directories, and report a match.</p></article><article class="card"><div class="icon">▤</div><h3>Logging</h3><p>Use the standard logger and choose useful context, destinations, and severity.</p></article><article class="card"><div class="icon">∑</div><h3>Statistics</h3><p>Parse numeric inputs, reject invalid values, and calculate count, range, mean, and spread.</p></article></div>
+      <div class="callout"><strong>Useful habits:</strong> check errors near where they occur, avoid pretending bad input is valid, and use standard-library packages before reaching for dependencies.</div>
+    </section>
+    <section class="section" id="demo"><div class="kicker">06 · Live in-page demo</div><h2>Try the statistics idea.</h2><p>Enter numbers separated by spaces or commas. This browser-only mini demo parses valid numbers and calculates a few of the same kinds of summaries that the chapter’s sample program explores.</p>
+      <div class="demo"><h3>Quick stats</h3><p>Try: <code>1, 2, 3, 4, 5</code> or mix in a word to see invalid entries handled.</p><div class="controls"><input id="nums" value="1, 2, 3, 4, 5" aria-label="Numbers to analyze"><button id="calculate">Calculate</button></div><div class="result" id="result" aria-live="polite">Ready. Choose Calculate to summarize your values.</div><div class="statrow" id="statrow" hidden></div><p class="note">This interactive demo runs locally in your browser; no input is sent anywhere.</p></div>
+    </section>
+    <section class="section" id="chapter-two"><div class="kicker">07 · Chapter 2 · Basic Go Data Types</div><h2>Choose the right shape for your data.</h2><p>Chapter 2 moves from the language tour to the values Go programs manipulate. It covers errors; numeric, text, and time values; constants; arrays and slices; pointers; and random data. The key lesson is that similar-looking values can have different representation, ownership, and conversion behavior—know what your type means before you operate on it.</p>
+      <div class="cards"><article class="card"><div class="icon">#</div><h3>Numbers & constants</h3><p>Pick numeric types deliberately, convert explicitly, and account for overflow and precision.</p></article><article class="card"><div class="icon">文</div><h3>Text & time</h3><p>Distinguish UTF-8 bytes from Unicode code points; handle dates with explicit locations.</p></article><article class="card"><div class="icon">[ ]</div><h3>Collections & pointers</h3><p>Understand the fixed-size array versus a slice’s length, capacity, and shared backing storage.</p></article></div>
+    </section>
+    <section class="section" id="errors-types"><div class="kicker">08 · Values, conversions, errors</div><h2>Types make assumptions visible.</h2><p>Errors are values: functions commonly return an <code>error</code> alongside a result, and callers should check it rather than ignore it. The standard library provides tools for creating and formatting errors. In larger programs, compare or wrap errors with the standard error-inspection helpers instead of relying on matching display text.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · parse without losing the error</span><button class="copy">Copy</button></div><pre><code>func parsePort(text string) (int, error) {
+    port, err := strconv.Atoi(text)
+    <span class="kw">if</span> err != nil {
+        <span class="kw">return</span> 0, fmt.Errorf(<span class="str">"invalid port %q: %w"</span>, text, err)
+    }
+    <span class="kw">if</span> port &lt; 1 || port &gt; 65535 {
+        <span class="kw">return</span> 0, fmt.Errorf(<span class="str">"port out of range: %d"</span>, port)
+    }
+    <span class="kw">return</span> port, nil
+}</code></pre></div>
+      <p>Go’s numeric types include signed and unsigned integers, floating-point numbers, and complex numbers. The width of <code>int</code> depends on the target architecture, so use a fixed-width type when the representation is part of a file format or protocol. Integer overflow wraps according to the type’s fixed-width arithmetic; floating-point values have finite precision. Convert explicitly when combining types, and choose <code>strconv.Itoa</code> or <code>strconv.FormatInt</code> when you mean a decimal number as text—converting an integer directly to <code>string</code> instead produces a character for that code point.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · named constants with iota</span><button class="copy">Copy</button></div><pre><code>type Phase uint8
+
+const (
+    waiting Phase = iota
+    active
+    finished
+)
+
+label := strconv.Itoa(42) <span class="comment">// decimal text: "42"</span></code></pre></div>
+      <p><code>iota</code> provides a convenient sequence of constant values within a constant declaration. Constants can be typed or untyped; untyped constants remain flexible until a context supplies their type, while typed constants are constrained from the start.</p>
+    </section>
+    <section class="section" id="text-time"><div class="kicker">09 · Text, Unicode & time</div><h2>A string is bytes; a rune is a code point.</h2><p>Go strings are immutable byte sequences, conventionally UTF-8. Their <code>len</code> is a byte count—not necessarily the number of visible characters. A <code>rune</code> represents a Unicode code point; ranging over a string decodes its runes. Even rune count is not always the count of user-perceived characters, because some displayed symbols combine multiple code points. The <code>strings</code> and <code>unicode</code> packages supply common searching, transforming, and character-class operations.</p>
+      <div class="flow"><svg viewBox="0 0 800 170" role="img" aria-label="A Unicode string is encoded as UTF-8 bytes, decoded as runes, then rendered as text"><defs><marker id="arrow3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5 0 9" fill="#5a9d7e"/></marker></defs><rect x="18" y="42" width="190" height="82" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="113" y="73" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">Go string</text><text x="113" y="99" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">UTF-8 bytes</text><path d="M217 83h73" stroke="#5a9d7e" stroke-width="3" marker-end="url(#arrow3)"/><rect x="303" y="42" width="190" height="82" rx="16" fill="#e7f5ee" stroke="#cae7d6"/><text x="398" y="73" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">decode / range</text><text x="398" y="99" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">Unicode runes</text><path d="M502 83h73" stroke="#5a9d7e" stroke-width="3" marker-end="url(#arrow3)"/><rect x="588" y="42" width="194" height="82" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="685" y="73" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">rendered text</text><text x="685" y="99" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">grapheme clusters</text></svg><div class="flow-caption">Illustrative model: bytes, code points, and visible characters are related but not interchangeable counts.</div></div>
+      <div class="codebox"><div class="codehead"><span>Original example · inspect encoded text</span><button class="copy">Copy</button></div><pre><code>message := <span class="str">"Go café 🌱"</span>
+fmt.Println(<span class="str">"bytes:"</span>, len(message))
+fmt.Println(<span class="str">"runes:"</span>, utf8.RuneCountInString(message))
+<span class="kw">for</span> _, r := <span class="kw">range</span> message {
+    fmt.Printf(<span class="str">"%c "</span>, r)
+}</code></pre></div>
+      <p>Use <code>time.Time</code> and the <code>time</code> package for timestamps and durations. Time zones affect how a timestamp is displayed and interpreted; specify a location or UTC where that context matters rather than assuming the machine’s local zone.</p>
+    </section>
+    <section class="section" id="collections"><div class="kicker">10 · Arrays, slices & pointers</div><h2>Slices are convenient—and share storage.</h2><p>An array has a fixed length that is part of its type and is copied when assigned. A slice is a descriptor over an underlying array: its length is the visible element count and its capacity is how far it can extend within that storage. Slicing a slice can create aliases, so writes may be visible through other slices. Appending may reuse the same array or allocate a new one; don’t depend on which without reasoning about capacity.</p>
+      <div class="split"><div class="mini"><h3>Slice mental model</h3><ul><li><code>len(s)</code> counts visible elements.</li><li><code>cap(s)</code> counts available space from its start.</li><li>Sub-slices can share a backing array.</li><li><code>copy</code> copies up to the shorter length.</li></ul></div><div class="mini"><h3>Pointer mental model</h3><ul><li><code>&amp;x</code> obtains a variable’s address.</li><li><code>*p</code> accesses the value at that address.</li><li>Go has pointers, but no pointer arithmetic.</li><li>Use <code>unsafe</code> only for specialized interoperability or low-level needs.</li></ul></div></div>
+      <div class="codebox"><div class="codehead"><span>Original example · a view into an array</span><button class="copy">Copy</button></div><pre><code>base := [4]string{<span class="str">"red"</span>, <span class="str">"green"</span>, <span class="str">"blue"</span>, <span class="str">"gold"</span>}
+view := base[1:3]
+view[0] = <span class="str">"lime"</span>
+fmt.Println(base) <span class="comment">// [red lime blue gold]</span>
+fmt.Println(len(view), cap(view))</code></pre></div>
+      <p>Bounds checks make invalid slice indexing fail at runtime rather than silently reading arbitrary memory. The chapter also explores slicing, deletion, copying, sorting, conversion between slices and arrays, and how slice capacity changes the effects of append.</p>
+    </section>
+    <section class="section" id="randomness"><div class="kicker">11 · Randomness & application</div><h2>Match the tool to the job.</h2><p>The chapter distinguishes ordinary pseudo-random data for simulations or examples from cryptographically secure randomness for secrets and security-sensitive values. Use <code>math/rand</code> for non-security use cases and <code>crypto/rand</code> when unpredictability is a security requirement. Random strings can be assembled from generated values, but a security token needs a secure source and enough entropy.</p>
+      <p>It finishes by revisiting the statistics utility: storing valid values makes it possible to calculate additional measures, normalize data, and generate sample values. This revisiting approach shows how the concepts build on one another—parse safely, store data in slices, use numeric operations carefully, and separate invalid input from valid results.</p>
+      <div class="callout"><strong>Practical checklist:</strong> use decimal conversion helpers for numbers-as-text; make byte-versus-rune choices explicit; check error values; inspect slice length and capacity; and never use a non-cryptographic generator for passwords, tokens, or keys.</div>
+    </section>
+    <section class="section" id="demo-two"><div class="kicker">12 · Live in-page demo</div><h2>See bytes and runes differ.</h2><p>Type any text to compare its UTF-8 byte length with its Unicode code-point count. This mirrors the distinction Go developers should keep in mind when processing strings.</p>
+      <div class="demo"><h3>Text inspector</h3><p>Example: <code>Go café 🌱</code> contains multi-byte characters.</p><div class="controls"><input id="textInput" value="Go café 🌱" aria-label="Text to inspect"><button id="inspectText">Inspect text</button></div><div class="statrow" id="textStats" aria-live="polite"></div><p class="note">Code points are not always the same as visible characters. For example, an accented letter can be composed from a base letter plus a combining mark.</p></div>
+    </section>
+    <section class="section" id="chapter-three"><div class="kicker">13 · Chapter 3 · Composite Data Types</div><h2>Give related information a useful shape.</h2><p>Chapter 3 introduces maps and structs, then uses regular expressions and CSV files to build a more realistic data-processing workflow. Maps associate keys with values; structs bundle related fields, potentially of different types, into a named record. Together they turn disconnected values into domain-shaped data.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="Maps connect keys to values while structs group named fields into a record"><rect x="20" y="27" width="352" height="136" rx="17" fill="#edf2f8" stroke="#d6e0ea"/><text x="196" y="54" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">map · lookup by key</text><rect x="46" y="77" width="115" height="54" rx="10" fill="#fff" stroke="#d6e0ea"/><text x="103" y="99" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">"port"</text><text x="103" y="117" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">"mode"</text><path d="M169 91h56M169 117h56" stroke="#5a9d7e" stroke-width="2"/><rect x="233" y="77" width="111" height="54" rx="10" fill="#e7f5ee" stroke="#cae7d6"/><text x="288" y="99" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">8080</text><text x="288" y="117" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">"safe"</text><rect x="428" y="27" width="352" height="136" rx="17" fill="#edf2f8" stroke="#d6e0ea"/><text x="604" y="54" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">struct · named fields</text><rect x="461" y="69" width="286" height="78" rx="11" fill="#fff" stroke="#d6e0ea"/><text x="484" y="94" font-family="ui-monospace" font-size="12" fill="#478d6e">Name</text><text x="560" y="94" font-family="ui-monospace" font-size="12" fill="#59687b">"Mira"</text><text x="484" y="119" font-family="ui-monospace" font-size="12" fill="#478d6e">Visits</text><text x="560" y="119" font-family="ui-monospace" font-size="12" fill="#59687b">3</text></svg><div class="flow-caption">Original diagram: maps associate keys with values; structs bundle named, typed fields.</div></div>
+    </section>
+    <section class="section" id="maps-structs"><div class="kicker">14 · Maps & structs</div><h2>Look things up; model a record.</h2><p>A map is a built-in key/value data structure. Keys must be comparable, and map values are retrieved by key. A missing key returns the value type’s zero value, so when absence matters use the two-result form <code>value, ok := m[key]</code>. A nil map is readable but cannot accept assignments—initialize it with <code>make</code> or a map literal. Map iteration order is unspecified; sort keys if the output needs a stable order.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · distinguish missing keys from zero</span><button class="copy">Copy</button></div><pre><code>counts := map[string]int{<span class="str">"apples"</span>: 3, <span class="str">"pears"</span>: 0}
+count, found := counts[<span class="str">"pears"</span>]
+fmt.Println(count, found) <span class="comment">// 0 true</span>
+_, found = counts[<span class="str">"plums"</span>]
+fmt.Println(found) <span class="comment">// false</span></code></pre></div>
+      <p>A struct defines a new record type with named fields. Keyed struct literals make field intent clear, and omitted fields get their zero values. Uppercase field names are exported from their package; lowercase names are package-private. Structs can be nested, stored in slices, or referenced through pointers.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · a named data model</span><button class="copy">Copy</button></div><pre><code>type Visit struct {
+    Name   string
+    Count  int
+    Active bool
+}
+
+visits := []Visit{
+    {Name: <span class="str">"Mira"</span>, Count: 3, Active: true},
+    {Name: <span class="str">"Noah"</span>, Count: 0, Active: false},
+}
+visits[0].Count++</code></pre></div>
+      <p>Use a map for lookup by a key; use a struct when fields have distinct meaning and belong together. Ordinary Go maps are not safe for concurrent reads and writes without synchronization.</p>
+      <div class="callout"><strong>Important map habit:</strong> if “not present” differs from a legitimate zero value, always check the <code>ok</code> result. A missing key and a key whose value is <code>0</code> otherwise look identical.</div>
+    </section>
+    <section class="section" id="patterns-csv"><div class="kicker">15 · Patterns & persistence</div><h2>Validate input, then store structured records.</h2><p>Regular expressions can recognize text patterns, but they should be kept small and compiled once when reused. Use <code>regexp.Compile</code> when a pattern can fail at runtime and you need to handle that error. <code>regexp.MustCompile</code> is convenient for fixed, developer-authored patterns that should be valid; it panics if the pattern is malformed. Prefer simpler string operations when they explain the validation more clearly.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · compile a simple pattern once</span><button class="copy">Copy</button></div><pre><code>var codePattern = regexp.MustCompile(`^[A-Z]{2}-[0-9]{4}$`)
+
+func validCode(s string) bool {
+    return codePattern.MatchString(s)
+}</code></pre></div>
+      <p>For CSV, use Go’s <code>encoding/csv</code> reader and writer instead of splitting lines on commas: quoted fields may contain commas, quotes, and line breaks. The chapter applies maps and structs to parse records and improve the statistics program by reading tabular data, validating field values, and keeping valid records in a meaningful structure.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · read CSV records safely</span><button class="copy">Copy</button></div><pre><code>reader := csv.NewReader(input) <span class="comment">// input implements io.Reader</span>
+<span class="kw">for</span> {
+    record, err := reader.Read()
+    <span class="kw">if</span> err == io.EOF {
+        <span class="kw">break</span>
+    }
+    <span class="kw">if</span> err != nil {
+        <span class="kw">return</span> err
+    }
+    fmt.Println(record)
+}</code></pre></div>
+      <div class="steps"><div class="step"><h3>Parse</h3><p>Use a format-aware reader and handle malformed input.</p></div><div class="step"><h3>Validate</h3><p>Check field count, conversions, and domain rules.</p></div><div class="step"><h3>Model</h3><p>Turn valid rows into structs and choose maps for keyed lookup.</p></div></div>
+    </section>
+    <section class="section" id="demo-three"><div class="kicker">16 · Live in-page demo</div><h2>Try a map lookup.</h2><p>Check a value and its presence separately. This shows why Go’s two-result map lookup matters when a valid stored value can itself be zero.</p>
+      <div class="demo"><h3>Map lookup explorer</h3><p>Sample entries: <code>port → 8080</code>, <code>retries → 0</code>, <code>mode → safe</code>.</p><div class="controls"><input id="mapKey" value="retries" aria-label="Map key to look up"><button id="lookupKey">Look up key</button></div><div class="result" id="mapResult" aria-live="polite">Enter a key and select Look up key.</div><p class="note">Try <code>retries</code> (present with a zero value), then <code>missing</code> (not present).</p></div>
+    </section>
+    <section class="section" id="chapter-four"><div class="kicker">17 · Chapter 4 · Go Generics</div><h2>Write one algorithm for a family of types.</h2><p>Generics let a function or data structure accept type parameters, so you can reuse logic across compatible types without duplicating an implementation for each concrete type. Go introduced generics in version 1.18. This chapter builds from generic functions to constraints, generic named types, and the standard-library <code>cmp</code>, <code>slices</code>, and <code>maps</code> packages.</p>
+      <div class="flow"><svg viewBox="0 0 800 186" role="img" aria-label="One generic function parameterized by T can be instantiated for integer or string slices"><rect x="18" y="54" width="190" height="78" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="113" y="84" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">one function</text><text x="113" y="109" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">First[T any]</text><path d="M216 93h83M299 93v-38h51M299 93v38h51" stroke="#5a9d7e" stroke-width="3" fill="none"/><path d="M340 55h12M340 131h12" stroke="#5a9d7e" stroke-width="3"/><rect x="369" y="18" width="190" height="70" rx="15" fill="#e7f5ee" stroke="#cae7d6"/><text x="464" y="46" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">First[int]</text><text x="464" y="69" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">[]int → int</text><rect x="369" y="98" width="190" height="70" rx="15" fill="#e7f5ee" stroke="#cae7d6"/><text x="464" y="126" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">First[string]</text><text x="464" y="149" text-anchor="middle" font-family="ui-monospace" font-size="12" fill="#59687b">[]string → string</text><path d="M568 53h54M568 133h54" stroke="#5a9d7e" stroke-width="3"/><rect x="632" y="38" width="150" height="110" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="707" y="72" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">same logic</text><text x="707" y="98" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">type checked</text><text x="707" y="119" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">at compile time</text></svg><div class="flow-caption">Original diagram: type parameters reuse an implementation while preserving concrete types.</div></div>
+    </section>
+    <section class="section" id="generic-basics"><div class="kicker">18 · Type parameters & constraints</div><h2>Parameters say “which type”; constraints say “what it can do.”</h2><p>A generic function declares type parameters in square brackets. The compiler infers them from ordinary arguments in many calls, or you can specify them explicitly. A constraint describes the types that are allowed and, importantly, which operations are valid for those types. <code>any</code> is an alias for the empty interface constraint: it permits any type, but does not grant operations like addition or ordering.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · a generic first-element helper</span><button class="copy">Copy</button></div><pre><code>func First[T any](values []T) (T, bool) {
+    <span class="kw">if</span> len(values) == 0 {
+        <span class="kw">var</span> zero T
+        <span class="kw">return</span> zero, false
+    }
+    <span class="kw">return</span> values[0], true
+}
+
+number, ok := First([]int{8, 13})
+word, found := First([]string{<span class="str">"Go"</span>, <span class="str">"types"</span>})</code></pre></div>
+      <p>Constraints can be interfaces that list methods, or type sets that list permitted types. The <code>~</code> term includes user-defined types whose underlying type matches; unions combine alternatives. For example, an addition constraint can allow several numeric underlying types, but it should not include types for which addition is meaningless.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · constrain an operation</span><button class="copy">Copy</button></div><pre><code>type Number interface {
+    ~int | ~int64 | ~float64
+}
+
+func Sum[T Number](values []T) T {
+    <span class="kw">var</span> total T
+    <span class="kw">for</span> _, value := <span class="kw">range</span> values {
+        total += value
+    }
+    <span class="kw">return</span> total
+}</code></pre></div>
+      <p>Constraints can also require capabilities such as comparability or a method set. Use the narrowest useful constraint: it documents what the algorithm needs and prevents invalid type arguments at compile time.</p>
+    </section>
+    <section class="section" id="generic-types"><div class="kicker">19 · Generic data types</div><h2>Parameterize reusable containers too.</h2><p>Type parameters can define named types as well as functions. A generic stack, tree, list, or collection can store any permitted element type while retaining type safety at its call sites. The book illustrates this idea with generic sequence types and a linked list; the core linked-list mechanics remain ordinary Go, while the node and list types carry the same element type parameter.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · a small generic stack</span><button class="copy">Copy</button></div><pre><code>type Stack[T any] []T
+
+func (s *Stack[T]) Push(value T) {
+    *s = append(*s, value)
+}
+
+func (s *Stack[T]) Pop() (T, bool) {
+    <span class="kw">if</span> len(*s) == 0 {
+        <span class="kw">var</span> zero T
+        <span class="kw">return</span> zero, false
+    }
+    last := len(*s) - 1
+    value := (*s)[last]
+    *s = (*s)[:last]
+    <span class="kw">return</span> value, true
+}</code></pre></div>
+      <p>The type parameter is part of the resulting type: <code>Stack[int]</code> and <code>Stack[string]</code> are distinct, statically checked types. A generic type can have methods whose receiver uses the same parameters; the caller still works with concrete instances.</p>
+    </section>
+    <section class="section" id="generic-libraries"><div class="kicker">20 · Standard library helpers</div><h2>Use the generic tools Go already ships.</h2><p>Chapter 4 surveys the standard-library packages <code>cmp</code>, <code>slices</code>, and <code>maps</code> (introduced in Go 1.21). <code>cmp</code> provides comparisons for ordered values. <code>slices</code> offers helpers for sorting, searching, cloning, comparing, compacting, and modifying slices. <code>maps</code> provides operations such as cloning, copying, deletion by predicate, and equality checks.</p>
+      <div class="cards"><article class="card"><div class="icon">↕</div><h3><code>cmp</code></h3><p>Compare ordered values with reusable comparison helpers such as <code>cmp.Compare</code>.</p></article><article class="card"><div class="icon">[ ]</div><h3><code>slices</code></h3><p>Sort, search, clone, compare, clip, replace, or compact common slice types.</p></article><article class="card"><div class="icon">{ }</div><h3><code>maps</code></h3><p>Clone, copy, compare, or delete map entries through standard helpers.</p></article></div>
+      <div class="callout"><strong>Copying nuance:</strong> a clone of a slice or map is shallow. The outer container is new, but values that contain pointers, maps, slices, or other references can still refer to shared underlying data. Clone nested values separately when you need independent ownership.</div>
+      <p>Generics are most helpful when one algorithm or container genuinely applies to many types. They are optional: for one concrete type, ordinary code may be simpler; for behavior abstraction, an interface may be a better fit. As with any abstraction, consider readability, compile time, and runtime behavior in context—and benchmark performance-sensitive code rather than assuming a cost or benefit.</p>
+    </section>
+    <section class="section" id="demo-four"><div class="kicker">21 · Live in-page demo</div><h2>Try the same typed helper two ways.</h2><p>The Go example uses one <code>First[T any]</code> function for multiple concrete slice types. Choose a type and values below to see the analogous result; this small browser demo illustrates the idea but does not compile Go code.</p>
+      <div class="demo"><h3>Generic helper playground</h3><p>One algorithm, with the element type selected for this invocation.</p><div class="controls"><select id="genericType" aria-label="Select element type"><option value="int">int</option><option value="string">string</option></select><input id="genericValues" value="8, 13, 21" aria-label="Values to pass to First"><button id="runGeneric">Run helper</button></div><div class="result" id="genericResult" aria-live="polite">Ready.</div><p class="note">Switch to <code>string</code> and enter words to use the same conceptual helper on a different type.</p></div>
+    </section>
+    <section class="section" id="chapter-five"><div class="kicker">22 · Chapter 5 · Reflection and Interfaces</div><h2>Express behavior, inspect values only when needed.</h2><p>Chapter 5 connects Go’s type methods, interfaces, and reflection. Methods attach behavior to a receiver; interfaces describe behavior that other types satisfy implicitly; reflection lets a program inspect types and values at runtime. The chapter compares these tools with generics and applies interfaces to sorting richer statistics records.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="Different concrete types implement one interface behavior and can be used by a shared function"><rect x="22" y="26" width="190" height="62" rx="14" fill="#edf2f8" stroke="#d6e0ea"/><text x="117" y="52" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Circle</text><text x="117" y="72" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">Area() float64</text><rect x="22" y="104" width="190" height="62" rx="14" fill="#edf2f8" stroke="#d6e0ea"/><text x="117" y="130" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Rectangle</text><text x="117" y="150" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">Area() float64</text><path d="M218 57C267 57 257 80 305 88M218 135C267 135 257 111 305 102" stroke="#5a9d7e" stroke-width="3" fill="none"/><rect x="315" y="60" width="205" height="75" rx="16" fill="#e7f5ee" stroke="#cae7d6"/><text x="417" y="89" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Measurer</text><text x="417" y="113" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">interface contract</text><path d="M527 97h75" stroke="#5a9d7e" stroke-width="3"/><rect x="612" y="60" width="170" height="75" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="697" y="89" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">TotalArea</text><text x="697" y="113" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">works with both</text></svg><div class="flow-caption">Original diagram: interface satisfaction is implicit—the method set is the contract.</div></div>
+    </section>
+    <section class="section" id="methods-interfaces"><div class="kicker">23 · Methods & interfaces</div><h2>Attach behavior; depend on what a type can do.</h2><p>A method is a function with a receiver. A value receiver works on a copy; a pointer receiver can modify the original and can avoid copying larger values. Receiver choice also affects method sets and whether a value or pointer satisfies an interface. Keep a consistent receiver style for a type unless there is a clear reason to mix them.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · implicit interface satisfaction</span><button class="copy">Copy</button></div><pre><code>type Measurer interface {
+    Area() float64
+}
+
+type Circle struct{ Radius float64 }
+
+func (c Circle) Area() float64 {
+    return math.Pi * c.Radius * c.Radius
+}
+
+func TotalArea(items []Measurer) float64 {
+    var total float64
+    <span class="kw">for</span> _, item := <span class="kw">range</span> items {
+        total += item.Area()
+    }
+    <span class="kw">return</span> total
+}</code></pre></div>
+      <p>Go types do not declare that they implement an interface. Implement its required methods and the type satisfies it. Small interfaces describe focused behaviors; they can be composed from other interfaces. This is Go’s practical form of polymorphism and supports composition rather than class inheritance.</p>
+      <p>The standard <code>sort.Interface</code> is a classic example: implement <code>Len</code>, <code>Less</code>, and <code>Swap</code> for a slice-like type, and the sorting package can order the records by a domain-specific field. The chapter uses this technique to sort dataset summaries by their mean.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · a safe type assertion</span><button class="copy">Copy</button></div><pre><code>var value any = <span class="str">"hello"</span>
+text, ok := value.(string)
+<span class="kw">if</span> ok {
+    fmt.Println(text)
+}
+
+<span class="kw">switch</span> item := value.(type) {
+<span class="kw">case</span> string:
+    fmt.Println(<span class="str">"text:"</span>, item)
+<span class="kw">default</span>:
+    fmt.Printf(<span class="str">"other type: %T\n"</span>, item)
+}</code></pre></div>
+      <p>The empty interface (now commonly written <code>any</code>) can hold a value of any type. Use a comma-ok type assertion or a type switch when you need to recover the dynamic type safely. The predeclared <code>error</code> type is itself an interface requiring an <code>Error() string</code> method, which is why custom error types can carry structured context.</p>
+    </section>
+    <section class="section" id="reflection"><div class="kicker">24 · Reflection</div><h2>Runtime introspection is powerful—and sharp-edged.</h2><p>The <code>reflect</code> package exposes a value’s runtime type and value through <code>reflect.TypeOf</code> and <code>reflect.ValueOf</code>. It can inspect fields and methods when the concrete type is not known until runtime, and can modify a value only when that value is settable—usually by reflecting on a pointer and dereferencing it. Unexported fields cannot be modified this way.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · check before setting a field</span><button class="copy">Copy</button></div><pre><code>type Record struct{ Label string }
+
+record := Record{Label: <span class="str">"initial"</span>}
+value := reflect.ValueOf(&amp;record).Elem()
+field := value.FieldByName(<span class="str">"Label"</span>)
+<span class="kw">if</span> field.IsValid() &amp;&amp; field.CanSet() {
+    field.SetString(<span class="str">"updated"</span>)
+}</code></pre></div>
+      <p>Reflection moves checks from compile time to runtime and can panic when used with the wrong kind, inaccessible field, or invalid operation. Prefer ordinary interfaces or generics when they solve the problem directly. Reflection is most appropriate for infrastructure that must handle arbitrary types—such as serialization, frameworks, or carefully scoped tooling—not routine business logic.</p>
+    </section>
+    <section class="section" id="abstractions"><div class="kicker">25 · Choose the right abstraction</div><h2>Behavior, reusable algorithms, or unknown types?</h2><p>The chapter compares interfaces, generics, and reflection. They overlap in the sense that each can support code that handles more than one concrete type, but they answer different questions.</p>
+      <div class="cards"><article class="card"><div class="icon">↔</div><h3>Interface</h3><p>“Which behavior does this value provide?” Use for runtime polymorphism and decoupled APIs.</p></article><article class="card"><div class="icon">[T]</div><h3>Generics</h3><p>“Which types can this algorithm operate on?” Use for reusable, statically checked algorithms and containers.</p></article><article class="card"><div class="icon">◉</div><h3>Reflection</h3><p>“What is this value’s structure at runtime?” Use when concrete types are genuinely unknown in advance.</p></article></div>
+      <p>The statistics application brings the ideas together by organizing file summaries into records and sorting them through a custom interface implementation. The chapter’s central guidance is to make behavior contracts small and clear, prefer compile-time techniques when they fit, and reserve reflection for cases that truly require runtime inspection.</p>
+    </section>
+    <section class="section" id="demo-five"><div class="kicker">26 · Live in-page demo</div><h2>Choose an abstraction for the job.</h2><p>Select a scenario to see whether an interface, generics, or reflection is the most direct fit. This is a learning aid, not a substitute for Go’s compile-time checks.</p>
+      <div class="demo"><h3>Abstraction chooser</h3><div class="controls"><select id="abstractionTask" aria-label="Choose a programming scenario"><option value="behavior">Several types provide the same behavior</option><option value="algorithm">One algorithm works on many types</option><option value="unknown">Inspect an arbitrary runtime value</option></select><button id="chooseAbstraction">Show recommendation</button></div><div class="result" id="abstractionResult" aria-live="polite">Choose a scenario to see the recommended tool.</div><p class="note">Rules of thumb: interface = behavior; generics = reusable typed algorithm; reflection = runtime unknowns.</p></div>
+    </section>
+    <section class="section" id="chapter-six"><div class="kicker">27 · Chapter 6 · Go Packages and Functions</div><h2>Turn useful code into well-shaped components.</h2><p>Chapter 6 focuses on the two building blocks behind reusable Go software: functions and packages. Functions can be passed around as values, while packages group related declarations and define an API. The chapter grows a small SQLite package, then covers modules, documentation, versioning, and workspaces for real-world development.</p>
+      <div class="cards"><article class="card"><div class="icon">ƒ</div><h3>Functions are values</h3><p>Pass behavior as callbacks, return closures, and use variadic parameters when a call accepts a variable number of arguments.</p></article><article class="card"><div class="icon">▦</div><h3>Packages define APIs</h3><p>Keep related code together; exported names form the public surface while unexported names remain internal.</p></article><article class="card"><div class="icon">⬡</div><h3>Modules version code</h3><p>A module gives packages a path and version, with dependency metadata in <code>go.mod</code>.</p></article></div>
+    </section>
+    <section class="section" id="functions"><div class="kicker">28 · Functions in Go</div><h2>Small functions compose into flexible programs.</h2><p>Go functions can return multiple values, including a value and an error. Named return values are available, but should not obscure what a function produces. A variadic parameter (<code>...T</code>) is received as a slice; callers can also expand an existing slice with <code>...</code>. Functions are first-class: they can be stored in variables, supplied as arguments, and returned from other functions. Closures can capture variables from their surrounding scope.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · return a closure</span><button class="copy">Copy</button></div><pre><code>func multiplier(factor int) func(int) int {
+    return func(value int) int {
+        return factor * value
+    }
+}
+
+double := multiplier(2)
+fmt.Println(double(21)) <span class="comment">// 42</span></code></pre></div>
+      <p><code>defer</code> schedules a call for when the surrounding function returns, which makes it useful for releasing resources after a successful open. Deferred calls run in last-in, first-out order. Their arguments are evaluated when the <code>defer</code> statement executes, not when the cleanup runs.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · make cleanup predictable</span><button class="copy">Copy</button></div><pre><code>func process(path string) error {
+    file, err := os.Open(path)
+    <span class="kw">if</span> err != nil {
+        <span class="kw">return</span> err
+    }
+    defer file.Close()
+
+    _, err = io.Copy(os.Stdout, file)
+    <span class="kw">return</span> err
+}</code></pre></div>
+      <p>Big O notation describes how an algorithm’s resource needs grow with input size: a single lookup might be constant-time, a scan linear, and an efficient comparison sort commonly grows roughly as <code>n log n</code>. It is a way to compare growth, not a substitute for measuring real workloads.</p>
+      <div class="split"><div class="mini"><h3>Typical growth patterns</h3><ul><li><code>O(1)</code> — constant amount of work</li><li><code>O(log n)</code> — work grows slowly with input</li><li><code>O(n)</code> — one pass over the data</li><li><code>O(n log n)</code> — common comparison sorting</li></ul></div><div class="mini"><h3>Initialization order</h3><ul><li>Imported packages initialize before their importers.</li><li>Package variables are initialized before <code>init</code> functions.</li><li><code>init</code> is automatic; keep side effects limited and predictable.</li></ul></div></div>
+      <div class="callout"><strong>Defer rule of thumb:</strong> acquire a resource, check that acquisition succeeded, then defer its cleanup close to the acquisition point. This keeps early-return paths safe and easy to read.</div>
+    </section>
+    <section class="section" id="package-design"><div class="kicker">29 · Packages, modules & workspaces</div><h2>Design a small, useful public surface.</h2><p>A Go package groups source files in a directory under one package name. Uppercase identifiers are exported; lowercase identifiers are package-private. A package should make related functionality easy to use without exposing unnecessary implementation details. The book develops a reusable SQLite package to illustrate API design, implementation, documentation, and tests.</p>
+      <div class="codebox"><div class="codehead"><span>Package layout · illustrative</span><button class="copy">Copy</button></div><pre><code>project/
+  go.mod
+  cmd/app/main.go
+  store/store.go
+  store/store_test.go</code></pre></div>
+      <p>A module is a versioned collection of one or more packages, identified by a module path and described by <code>go.mod</code>. Dependencies are declared and resolved by the Go toolchain. Typical starting commands are <code>go mod init example.com/project</code> to create a module, <code>go get</code> to add or update a module dependency, and <code>go install tool@version</code> to install a command-line tool independently of the current module.</p>
+      <div class="steps"><div class="step"><h3>Organize</h3><p>Give each package a focused purpose and avoid import cycles.</p></div><div class="step"><h3>Document & test</h3><p>Write package comments and examples; keep behavior verified by package tests.</p></div><div class="step"><h3>Version</h3><p>Use semantic versions and treat exported APIs as compatibility promises.</p></div></div>
+      <p>Workspaces (<code>go.work</code>) let a developer work across multiple local modules together without replacing their released versions. They are useful while coordinating related modules, but are not a substitute for versioning and publishing dependencies. The chapter also shows how package documentation and release versioning make code discoverable and dependable.</p>
+    </section>
+    <section class="section" id="demo-six"><div class="kicker">30 · Live in-page demo</div><h2>Watch deferred calls unwind.</h2><p>When a function returns, deferred calls execute in reverse order of registration. Run the miniature example to see the sequence.</p>
+      <div class="demo"><h3>Defer order playground</h3><p>Imagine the function registers cleanup, flush, then log.</p><div class="controls"><button id="runDefer">Run the example</button></div><div class="result" id="deferResult" aria-live="polite">Ready to run. Expected: work, then log, flush, cleanup.</div><p class="note">The code example uses a browser-side illustration; no Go binary is run here.</p></div>
+    </section>
+    <section class="section" id="chapter-seven"><div class="kicker">31 · Chapter 7 · Telling a UNIX System What to Do</div><h2>Make a Go program useful to its environment.</h2><p>Chapter 7 turns language features into practical system tools. It covers standard input and output, file I/O, JSON, configuration, command frameworks, filesystem APIs, embedded assets, and structured logging. Its examples culminate in a command-line utility that stores and manages data, connecting the earlier statistics program to everyday operating-system work.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="A command line program accepts arguments and configuration, processes files and JSON, and writes results and logs"><rect x="18" y="52" width="164" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="100" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">inputs</text><text x="100" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">args · env · files</text><path d="M188 94h56M368 94h55M548 94h55" stroke="#5a9d7e" stroke-width="3"/><rect x="252" y="52" width="108" height="84" rx="15" fill="#e7f5ee" stroke="#cae7d6"/><text x="306" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Go CLI</text><text x="306" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">Cobra</text><rect x="432" y="52" width="108" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="486" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">data</text><text x="486" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">JSON · fs</text><rect x="612" y="52" width="170" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="697" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">outputs</text><text x="697" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">stdout · logs</text></svg><div class="flow-caption">Original diagram: a system utility connects its interface, configuration, data, and output.</div></div>
+    </section>
+    <section class="section" id="io-files"><div class="kicker">32 · Streams & files</div><h2>Work with interfaces, not just filenames.</h2><p>UNIX processes conventionally have three streams: <code>stdin</code> for input, <code>stdout</code> for normal output, and <code>stderr</code> for diagnostics. Go exposes them as <code>os.Stdin</code>, <code>os.Stdout</code>, and <code>os.Stderr</code>. The small <code>io.Reader</code> and <code>io.Writer</code> interfaces make code reusable across files, buffers, network connections, and test doubles.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · copy from standard input to output</span><button class="copy">Copy</button></div><pre><code>func echoInput() error {
+    _, err := io.Copy(os.Stdout, os.Stdin)
+    <span class="kw">return</span> err
+}</code></pre></div>
+      <p>When working with files, check errors on open, close resources with <code>defer</code>, and distinguish the expected <code>io.EOF</code> condition from real failures. Buffered readers and writers reduce small system calls; flush a buffered writer to ensure pending output is passed on. Choose buffering based on the workload and durability needs. For text, the chapter demonstrates line-, word-, and character-oriented reading as well as reading a bounded amount of data.</p>
+      <div class="callout"><strong>Reader/Writer insight:</strong> accept an <code>io.Reader</code> or <code>io.Writer</code> in reusable functions when the code only needs streaming behavior. That keeps it easy to use with a file, an in-memory buffer, or another source.</div>
+    </section>
+    <section class="section" id="json-config"><div class="kicker">33 · JSON & configuration</div><h2>Convert structured values at the boundary.</h2><p>The standard <code>encoding/json</code> package marshals Go values into JSON and unmarshals JSON into Go values. Exported struct fields can use tags to control field names, omit empty values, or exclude a field. For large inputs or a sequence of records, <code>json.Decoder</code> and <code>json.Encoder</code> stream values through readers and writers instead of requiring a whole document in memory.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · JSON field tags</span><button class="copy">Copy</button></div><pre><code>type Settings struct {
+    User   string <span class="str">`json:"user"`</span>
+    Active bool   <span class="str">`json:"active"`</span>
+    Secret string <span class="str">`json:"-"`</span>
+}
+
+encoded, err := json.MarshalIndent(settings, <span class="str">""</span>, <span class="str">"  "</span>)</code></pre></div>
+      <p>The chapter introduces Viper, an external package, for combining configuration sources such as flags, environment variables, and JSON files. Cobra, also an external package, provides a framework for command-line applications with a root command, subcommands, flags, help text, and aliases. These libraries help a tool grow from one action into a predictable CLI with a discoverable interface.</p>
+      <div class="steps"><div class="step"><h3>Read</h3><p>Decode input and handle malformed or missing data explicitly.</p></div><div class="step"><h3>Configure</h3><p>Let users set options through a consistent CLI and config model.</p></div><div class="step"><h3>Write</h3><p>Serialize the result and report problems to the right stream.</p></div></div>
+    </section>
+    <section class="section" id="cli-filesystem"><div class="kicker">34 · CLI, filesystem & logs</div><h2>Ship a tool, not just a program.</h2><p>Cobra organizes commands such as <code>list</code> and <code>insert</code>, while shared flags and usage text make the CLI easier to learn. The chapter’s updated utility reads and writes JSON records, adds structured logging with <code>log/slog</code>, and can silence logs using <code>io.Discard</code> when appropriate.</p>
+      <div class="split"><div class="mini"><h3>Filesystem APIs</h3><ul><li><code>os.ReadDir</code> and <code>fs.ReadDir</code> enumerate directories.</li><li><code>fs.DirEntry</code> exposes entry metadata.</li><li><code>io/fs</code> provides filesystem abstractions and walking tools.</li><li><code>//go:embed</code> can include static assets in a binary.</li></ul></div><div class="mini"><h3>Structured logs</h3><ul><li><code>slog</code> supports levels and structured attributes.</li><li>Use text or JSON handlers to suit the environment.</li><li>Keep diagnostics on stderr or a configured logging destination.</li><li>Discard output intentionally in tests or when a flag disables logging.</li></ul></div></div>
+      <p>The chapter’s final CLI has separate commands for listing and inserting JSON-backed records, tying together file persistence, command-line flags, and logging. Its larger lesson is that useful system utilities handle both sides of the boundary: they communicate with people and scripts, and they read and write data safely.</p>
+    </section>
+    <section class="section" id="demo-seven"><div class="kicker">35 · Live in-page demo</div><h2>Pretty-print a JSON record.</h2><p>Paste a JSON value and format it for readability. This browser-side demo uses JavaScript’s JSON parser; it illustrates the data shape but does not invoke Go’s <code>encoding/json</code>.</p>
+      <div class="demo"><h3>JSON formatter</h3><p>Try editing the record and formatting it. Invalid JSON produces a clear error instead.</p><div class="controls"><input id="jsonInput" value="{&quot;name&quot;:&quot;Ada&quot;,&quot;active&quot;:true,&quot;tags&quot;:[&quot;go&quot;,&quot;cli&quot;]}" aria-label="JSON input"><button id="formatJson">Format JSON</button></div><div class="result" id="jsonResult" aria-live="polite">Ready.</div><p class="note">Keep secrets out of logs and serialized output unless they are intentionally part of the public data model.</p></div>
+    </section>
+    <section class="section" id="chapter-eight"><div class="kicker">36 · Chapter 8 · Go Concurrency</div><h2>Run work concurrently, coordinate it deliberately.</h2><p>Chapter 8 develops Go’s concurrency model from goroutines and channels to synchronization, cancellation, and bounded worker pools. The central engineering lesson is not simply “start more goroutines”: coordinate completion, prevent data races, propagate cancellation, and limit resource use. The book applies these ideas to make the statistics program process multiple inputs concurrently.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="A bounded worker pool takes jobs from a queue and sends results to a coordinating goroutine"><rect x="18" y="53" width="150" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="93" y="83" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">job queue</text><text x="93" y="109" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">bounded work</text><path d="M174 95h54" stroke="#5a9d7e" stroke-width="3"/><rect x="237" y="24" width="210" height="142" rx="17" fill="#e7f5ee" stroke="#cae7d6"/><text x="342" y="52" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">worker pool</text><rect x="262" y="70" width="160" height="31" rx="8" fill="#fff" stroke="#cde3d5"/><text x="342" y="91" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">goroutine A</text><rect x="262" y="115" width="160" height="31" rx="8" fill="#fff" stroke="#cde3d5"/><text x="342" y="136" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">goroutine B</text><path d="M451 95h64" stroke="#5a9d7e" stroke-width="3"/><rect x="524" y="53" width="114" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="581" y="83" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">results</text><text x="581" y="109" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">channel</text><path d="M642 95h38" stroke="#5a9d7e" stroke-width="3"/><rect x="687" y="53" width="99" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="736" y="83" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#18273a">collector</text><text x="736" y="109" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">Wait</text></svg><div class="flow-caption">Original diagram: a worker pool bounds concurrent tasks and returns results for collection.</div></div>
+    </section>
+    <section class="section" id="goroutines"><div class="kicker">37 · Goroutines & coordination</div><h2>Goroutines are cheap; lifetime still matters.</h2><p>A goroutine is a lightweight execution unit managed by the Go runtime. The runtime scheduler multiplexes goroutines over operating-system threads; <code>GOMAXPROCS</code> controls how many threads may execute Go code simultaneously. Concurrency means tasks make progress during overlapping periods; parallelism means work is literally running at the same time on multiple processors. A concurrent program may or may not be parallel.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · wait for every launched task</span><button class="copy">Copy</button></div><pre><code>var wg sync.WaitGroup
+for _, name := range names {
+    wg.Add(1)
+    go func(name string) {
+        defer wg.Done()
+        process(name)
+    }(name)
+}
+wg.Wait()</code></pre></div>
+      <p>Call <code>Add</code> before launching the goroutine, pair each task with a <code>Done</code> (often deferred), and call <code>Wait</code> before consuming results that must be complete. Passing the loop value as an argument makes the goroutine’s input explicit and avoids accidental loop-variable capture surprises. A worker pool is useful when the input set is large or the work must be limited to protect CPU, memory, file descriptors, or a remote service.</p>
+      <div class="callout"><strong>Concurrency costs complexity.</strong> It is often best to establish a correct sequential version first, then add concurrency where it improves responsiveness or throughput and remains easy to reason about.</div>
+    </section>
+    <section class="section" id="channels"><div class="kicker">38 · Channels, select & timeouts</div><h2>Communicate values or coordinate shared state.</h2><p>Channels let goroutines exchange typed values. An unbuffered send and receive rendezvous; a buffered channel can hold a limited number of values before senders block. Close a channel to signal that no more values will be sent—normally the sender closes it. Receivers can use <code>value, ok := &lt;-ch</code> to detect closure; a nil channel blocks forever, which can be useful when deliberately disabling a <code>select</code> case but is a common source of stuck programs if unintended.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · receive results until the sender closes</span><button class="copy">Copy</button></div><pre><code>results := make(chan int)
+go func() {
+    defer close(results)
+    results &lt;- 21
+    results &lt;- 21
+}()
+
+<span class="kw">for</span> result := range results {
+    fmt.Println(result)
+}</code></pre></div>
+      <p><code>select</code> waits on multiple channel operations and proceeds with one that is ready. Add a timer or context cancellation channel to bound a wait. Remember that a timeout stops waiting; it does not automatically terminate the goroutine doing the work—the worker must also observe cancellation.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · wait with a deadline</span><button class="copy">Copy</button></div><pre><code>ctx, cancel := context.WithTimeout(parent, time.Second)
+defer cancel()
+
+select {
+case value := &lt;-result:
+    return value, nil
+case &lt;-ctx.Done():
+    return 0, ctx.Err()
+}</code></pre></div>
+    </section>
+    <section class="section" id="synchronization"><div class="kicker">39 · Races & synchronization</div><h2>Protect shared memory—or avoid sharing it.</h2><p>A data race occurs when goroutines access the same memory concurrently and at least one access writes, without synchronization. Race conditions can make results unreliable and are not fixed by adding sleeps. Prefer communicating ownership through channels where it fits; otherwise protect shared state with <code>sync.Mutex</code>, <code>sync.RWMutex</code>, or suitable atomic operations. Keep lock scopes short, pair every lock with an unlock (often via <code>defer</code>), and never copy a mutex after use.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · make a counter safe</span><button class="copy">Copy</button></div><pre><code>type Counter struct {
+    mu    sync.Mutex
+    value int
+}
+
+func (c *Counter) Add(delta int) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.value += delta
+}</code></pre></div>
+      <p>Run tests and programs with Go’s race detector (for example, <code>go test -race ./...</code>) to expose many data races. It only detects races on code paths exercised during that run, so meaningful tests and realistic workloads still matter.</p>
+    </section>
+    <section class="section" id="cancellation"><div class="kicker">40 · Context, signals & bounded work</div><h2>Give concurrent work a way to stop.</h2><p>The <code>context</code> package carries deadlines, cancellation, and request-scoped values across API boundaries. Pass contexts explicitly, check <code>ctx.Done()</code> in long-running work, and call the returned cancel function to release resources. Context cancellation is cooperative: goroutines must observe it and return. The chapter also covers OS signal channels, buffered channels, ordering coordination, semaphores for limiting concurrency, and the <code>sync</code> primitives for shared memory.</p>
+      <p>When processing independent files in the statistics utility, goroutines can handle separate inputs while a coordinator waits for results and reports errors. Keep the number of active tasks bounded, make cancellation flow to workers, and ensure every started goroutine has a clear owner and completion path. These patterns also apply to servers handling multiple requests.</p>
+      <div class="callout"><strong>Concurrency checklist:</strong> who starts this goroutine? Who waits for it? How does it report errors? What stops it? What bounds its resource use? If any answer is unclear, simplify the design before adding more goroutines.</div>
+    </section>
+    <section class="section" id="demo-eight"><div class="kicker">41 · Live in-page demo</div><h2>See a bounded worker pool in action.</h2><p>Choose how many workers may run at once. This browser simulation uses asynchronous timers to illustrate a queue and concurrency limit; it does not execute Go goroutines or run tasks in parallel on CPU cores.</p>
+      <div class="demo"><h3>Worker pool simulator</h3><div class="controls"><select id="workerCount" aria-label="Maximum concurrent workers"><option value="1">1 worker</option><option value="2" selected>2 workers</option><option value="4">4 workers</option></select><button id="runWorkers">Run 8 tasks</button></div><div class="result" id="workerResult" aria-live="polite">Ready. Select a worker limit and run the task queue.</div><p class="note">A worker pool keeps many pending tasks from becoming unbounded concurrent work.</p></div>
+    </section>
+    <section class="section" id="chapter-nine"><div class="kicker">42 · Chapter 9 · Building Web Services</div><h2>Put the statistics application behind HTTP.</h2><p>Chapter 9 uses Go’s standard <code>net/http</code> package to build a web server and client. It introduces request, response, and transport types, turns the statistics program into an HTTP service, creates a command-line client, packages the service in a Docker image, and adds timeouts so slow connections do not wait indefinitely.</p>
+      <div class="flow"><svg viewBox="0 0 800 180" role="img" aria-label="An HTTP client sends a request to a server handler and receives a status, headers, and body"><rect x="25" y="48" width="175" height="84" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="112" y="77" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">HTTP client</text><text x="112" y="103" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">method · URL · body</text><path d="M210 73h108" stroke="#5a9d7e" stroke-width="3"/><path d="M318 73l-11-7v14z" fill="#5a9d7e"/><text x="263" y="60" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">request</text><path d="M318 108H210" stroke="#89bcff" stroke-width="3"/><path d="M210 108l11-7v14z" fill="#89bcff"/><text x="263" y="130" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">response</text><rect x="328" y="48" width="181" height="84" rx="16" fill="#e7f5ee" stroke="#cae7d6"/><text x="418" y="77" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">net/http server</text><text x="418" y="103" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">mux → handler</text><path d="M519 90h67" stroke="#5a9d7e" stroke-width="3"/><rect x="596" y="48" width="180" height="84" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="686" y="77" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700" fill="#18273a">service logic</text><text x="686" y="103" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">validate · compute</text></svg><div class="flow-caption">Original diagram: HTTP handlers translate requests into status, headers, and response bodies.</div></div>
+    </section>
+    <section class="section" id="http-basics"><div class="kicker">43 · HTTP & net/http</div><h2>Requests and responses are explicit values.</h2><p>An <code>http.Request</code> carries a method, URL, headers, body, and context. An <code>http.Response</code> carries the status code, headers, and a body stream that the caller must close. The HTTP transport manages network connections and can reuse them; normally create a client once and reuse it rather than creating a fresh transport for every request.</p>
+      <div class="split"><div class="mini"><h3>Server side</h3><ul><li>Register handlers on a <code>ServeMux</code>.</li><li>Read request parameters and validate inputs.</li><li>Write a meaningful status, headers, and body.</li><li>Use a configured <code>http.Server</code> for timeouts.</li></ul></div><div class="mini"><h3>Client side</h3><ul><li>Construct a request for the intended method and URL.</li><li>Check both transport errors and HTTP status.</li><li>Close every response body.</li><li>Use request contexts and timeouts.</li></ul></div></div>
+      <p>HTTP status codes communicate the result independently of the body. A successful connection can still return a client or server error status, so client code should check <code>Response.StatusCode</code>. Likewise, handlers should choose status codes deliberately and set headers before writing the body.</p>
+    </section>
+    <section class="section" id="server-api"><div class="kicker">44 · Servers & API handlers</div><h2>Keep handlers small and predictable.</h2><p>The chapter starts with simple handlers and then updates the statistics application with endpoints to list, inspect, add, and delete datasets. The example service uses straightforward paths to teach the HTTP mechanics; the next chapter develops REST conventions in more depth. A server handles multiple clients concurrently, so shared mutable application state must be protected or otherwise coordinated.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · register a small handler</span><button class="copy">Copy</button></div><pre><code>mux := http.NewServeMux()
+mux.HandleFunc(<span class="str">"/status"</span>, func(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set(<span class="str">"Content-Type"</span>, <span class="str">"text/plain; charset=utf-8"</span>)
+    w.WriteHeader(http.StatusOK)
+    fmt.Fprintln(w, <span class="str">"ready"</span>)
+})
+
+server := &amp;http.Server{
+    Addr:              <span class="str">":8080"</span>,
+    Handler:           mux,
+    ReadHeaderTimeout: 5 * time.Second,
+}</code></pre></div>
+      <p>The server can be built into a container image for deployment. Production services should also consider graceful shutdown, request-size limits, input validation, observability, and authentication where needed; a minimal teaching server is not automatically production-ready.</p>
+    </section>
+    <section class="section" id="http-client"><div class="kicker">45 · Clients, errgroup & timeouts</div><h2>Bound requests and handle failures at both layers.</h2><p>A useful client creates explicit requests with <code>http.NewRequest</code> or <code>http.NewRequestWithContext</code>, checks errors, inspects response status, consumes the body, and closes it. <code>errgroup</code> can run related requests concurrently while collecting errors and cancelling sibling work. Use it when parallel requests are independent and the combined operation has a clear cancellation policy.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · a request with a deadline</span><button class="copy">Copy</button></div><pre><code>ctx, cancel := context.WithTimeout(parent, 3*time.Second)
+defer cancel()
+
+req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+<span class="kw">if</span> err != nil {
+    <span class="kw">return</span> err
+}
+resp, err := client.Do(req)
+<span class="kw">if</span> err != nil {
+    <span class="kw">return</span> err
+}
+defer resp.Body.Close()
+<span class="kw">if</span> resp.StatusCode != http.StatusOK {
+    <span class="kw">return</span> fmt.Errorf(<span class="str">"unexpected status: %s"</span>, resp.Status)
+}</code></pre></div>
+      <p>Timeouts can apply at different levels: dialing, the overall client request, a request context, or server read/write/idle limits. A timeout on one side does not remove the need to configure the other. Sensible bounds protect both clients and servers from slow or stalled peers.</p>
+      <div class="callout"><strong>Client checklist:</strong> reuse <code>http.Client</code>, close response bodies, verify status codes, and set a deadline or timeout for outbound work. Server checklist: configure timeouts, validate requests, and return intentional status codes.</div>
+    </section>
+    <section class="section" id="demo-nine"><div class="kicker">46 · Live in-page demo</div><h2>Inspect an HTTP response outcome.</h2><p>Choose a sample request to see how the status line and response body communicate the result. This local simulation does not make a network request.</p>
+      <div class="demo"><h3>HTTP response explorer</h3><div class="controls"><select id="httpScenario" aria-label="Select an HTTP scenario"><option value="status">GET /status</option><option value="list">GET /datasets</option><option value="missing">GET /datasets/unknown</option><option value="method">POST /status</option><option value="timeout">GET /slow</option></select><button id="sendHttp">Simulate request</button></div><div class="result" id="httpResult" aria-live="polite">Choose a request to inspect.</div><p class="note">The status code is part of the response even when the transport successfully delivered it.</p></div>
+    </section>
+    <section class="section" id="chapter-ten"><div class="kicker">47 · Chapter 10 · Working with TCP/IP and WebSocket</div><h2>Choose the right way to move bytes.</h2><p>Chapter 10 drops below HTTP to explore the <code>net</code> package and common network protocols. It builds TCP and UDP clients and servers, handles multiple TCP connections concurrently, upgrades HTTP connections to WebSockets, and uses RabbitMQ for brokered messaging. Together, these examples show several ways Go programs communicate across machines.</p>
+      <div class="flow"><svg viewBox="0 0 800 200" role="img" aria-label="Protocol chooser: TCP for reliable streams, UDP for datagrams, WebSocket for persistent full-duplex, RabbitMQ for queued messages"><rect x="20" y="23" width="174" height="66" rx="14" fill="#edf2f8" stroke="#d6e0ea"/><text x="107" y="50" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">TCP</text><text x="107" y="72" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">reliable stream</text><rect x="215" y="23" width="174" height="66" rx="14" fill="#edf2f8" stroke="#d6e0ea"/><text x="302" y="50" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">UDP</text><text x="302" y="72" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">datagrams</text><rect x="410" y="23" width="174" height="66" rx="14" fill="#e7f5ee" stroke="#cae7d6"/><text x="497" y="50" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">WebSocket</text><text x="497" y="72" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">full duplex</text><rect x="605" y="23" width="174" height="66" rx="14" fill="#e7f5ee" stroke="#cae7d6"/><text x="692" y="50" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">RabbitMQ</text><text x="692" y="72" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">queued messages</text><path d="M107 96v35M302 96v35M497 96v35M692 96v35" stroke="#5a9d7e" stroke-width="2"/><rect x="180" y="138" width="440" height="46" rx="14" fill="#14273a"/><text x="400" y="167" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#eaf2fa">Choose based on delivery, interaction, and coupling needs</text></svg><div class="flow-caption">Original diagram: transport and messaging choices make different trade-offs.</div></div>
+    </section>
+    <section class="section" id="tcp-udp"><div class="kicker">48 · TCP & UDP</div><h2>Streams and datagrams behave differently.</h2><p>TCP provides a reliable, ordered byte stream between endpoints; the application defines message boundaries on top of that stream. UDP sends independent datagrams without guaranteeing delivery, order, or retransmission. IP addresses identify hosts, ports identify services, and Go’s <code>net</code> package supplies connections, listeners, and packet APIs. The chapter uses the <code>nc</code> utility to test simple services.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · accept TCP connections concurrently</span><button class="copy">Copy</button></div><pre><code>listener, err := net.Listen(<span class="str">"tcp"</span>, <span class="str">":9000"</span>)
+<span class="kw">if</span> err != nil {
+    log.Fatal(err)
+}
+defer listener.Close()
+
+<span class="kw">for</span> {
+    conn, err := listener.Accept()
+    <span class="kw">if</span> err != nil {
+        log.Println(err)
+        <span class="kw">continue</span>
+    }
+    go func(conn net.Conn) {
+        defer conn.Close()
+        _, err := io.Copy(conn, conn) <span class="comment">// echo stream</span>
+        <span class="kw">if</span> err != nil { log.Println(err) }
+    }(conn)
+}</code></pre></div>
+      <p>A TCP connection is a stream, not a sequence of application messages: reads may return partial data, and a single write need not correspond to a single read. Define framing (for example, delimiters or length prefixes) for real protocols. UDP preserves datagram boundaries, but applications must decide whether loss, duplication, or reordering is acceptable. The chapter also contrasts the general <code>net.Dial</code>/<code>net.Listen</code> APIs with TCP-specific address and connection APIs.</p>
+      <div class="callout"><strong>Operational basics:</strong> close connections and listeners, set deadlines for blocking network operations, handle partial reads and errors, and limit concurrent connections where resource use matters.</div>
+    </section>
+    <section class="section" id="websocket"><div class="kicker">49 · WebSocket</div><h2>Keep a two-way conversation open.</h2><p>WebSocket begins with an HTTP upgrade handshake and then provides a persistent, full-duplex channel: either side can send messages at any time. That is useful for interactive applications that need ongoing updates, rather than a fresh request/response for every message. The chapter builds a server and client using the external <code>gorilla/websocket</code> package and includes connection management and signal-aware shutdown behavior.</p>
+      <div class="split"><div class="mini"><h3>WebSocket fits</h3><ul><li>Live updates and interactive sessions</li><li>Frequent two-way messages</li><li>Long-lived connections with application framing</li></ul></div><div class="mini"><h3>Keep in mind</h3><ul><li>It still runs over a connection that can fail.</li><li>Define message formats, size limits, and heartbeat behavior.</li><li>Validate the Origin during upgrade; do not blindly allow every origin.</li></ul></div></div>
+      <p>If clients mainly request a resource and receive a response, ordinary HTTP is usually simpler. If producers and consumers should be decoupled in time, a message broker may fit better. Choose the simplest protocol that satisfies the interaction pattern.</p>
+    </section>
+    <section class="section" id="rabbitmq"><div class="kicker">50 · RabbitMQ messaging</div><h2>Decouple producers from consumers.</h2><p>The chapter introduces RabbitMQ as a message broker: producers publish messages, queues hold work, and consumers receive it independently. It shows a Go producer and consumer using an AMQP client package, with Docker Compose used to run the broker locally. A broker can help smooth bursts and separate service lifecycles, but it adds operational components and requires deliberate decisions about acknowledgments, retries, persistence, and duplicate processing.</p>
+      <div class="steps"><div class="step"><h3>Publish</h3><p>A producer sends a message to a broker exchange or queue.</p></div><div class="step"><h3>Buffer</h3><p>The broker routes and holds messages according to configured rules.</p></div><div class="step"><h3>Consume</h3><p>A consumer processes messages and reports completion.</p></div></div>
+      <p>The chapter’s overall progression moves from direct byte-level networking (TCP/UDP), to continuous two-way communication (WebSocket), to asynchronous queued messaging (RabbitMQ). These are complementary patterns rather than interchangeable upgrades.</p>
+    </section>
+    <section class="section" id="demo-ten"><div class="kicker">51 · Live in-page demo</div><h2>Match a requirement to a protocol.</h2><p>Choose a communication need to see a protocol suggestion. This is a decision aid, not a network connection or a replacement for requirements analysis.</p>
+      <div class="demo"><h3>Protocol chooser</h3><div class="controls"><select id="protocolNeed" aria-label="Select a communication requirement"><option value="stream">Send reliable, ordered byte data</option><option value="datagram">Send small datagrams where occasional loss is acceptable</option><option value="interactive">Keep a browser session open for two-way updates</option><option value="queue">Queue background work for independent consumers</option></select><button id="chooseProtocol">Suggest a fit</button></div><div class="result" id="protocolResult" aria-live="polite">Choose a requirement to see a suggestion.</div><p class="note">The simulator is local to this page and does not open sockets or connect to RabbitMQ.</p></div>
+    </section>
+    <section class="section" id="chapter-eleven"><div class="kicker">52 · Chapter 11 · Working with REST APIs</div><h2>Turn HTTP endpoints into a resource-oriented API.</h2><p>Chapter 11 connects the previous web-service work to REST-style design. It builds RESTful clients and servers, introduces routers and subrouters, persists records in SQLite, tests CRUD handlers, and creates a command-line client. The main theme is consistency: define resources, methods, JSON representations, status codes, and error behavior before writing the handlers.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="REST client sends an HTTP method and JSON representation to a routed handler that works with a database"><rect x="22" y="52" width="165" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="104" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">REST client</text><text x="104" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">method · JSON</text><path d="M194 94h55" stroke="#5a9d7e" stroke-width="3"/><rect x="258" y="52" width="170" height="84" rx="15" fill="#e7f5ee" stroke="#cae7d6"/><text x="343" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">router</text><text x="343" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">path + method</text><path d="M435 94h55" stroke="#5a9d7e" stroke-width="3"/><rect x="499" y="52" width="125" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="561" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">handler</text><text x="561" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">validate</text><path d="M631 94h42" stroke="#5a9d7e" stroke-width="3"/><rect x="682" y="52" width="100" height="84" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="732" y="81" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">SQLite</text><text x="732" y="106" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">records</text></svg><div class="flow-caption">Original diagram: REST requests route to handlers that validate and operate on resource data.</div></div>
+    </section>
+    <section class="section" id="rest-design"><div class="kicker">53 · REST & API design</div><h2>Make the resource and operation clear.</h2><p>A REST API exposes resources through URLs and uses HTTP methods to express operations. A JSON representation carries structured data; status codes communicate the outcome. The chapter discusses common codes such as success, resource created, invalid request, not found, and server failure. Consistent paths, request formats, and responses make clients simpler and APIs easier to evolve.</p>
+      <div class="cards"><article class="card"><div class="icon">GET</div><h3>Read</h3><p><code>GET /users/42</code> retrieves a resource; return its representation or a clear not-found status.</p></article><article class="card"><div class="icon">POST</div><h3>Create</h3><p><code>POST /users</code> submits a new resource representation and reports creation or validation failure.</p></article><article class="card"><div class="icon">↻</div><h3>Update & delete</h3><p><code>PUT /users/42</code> updates; <code>DELETE /users/42</code> removes. Use consistent success and error statuses.</p></article></div>
+      <p>REST is more than using JSON over HTTP: a predictable API should keep resource identity, method semantics, status codes, and error responses aligned. The chapter begins with simple server/client examples to make those mechanics visible before adding a larger service.</p>
+      <div class="callout"><strong>Design first:</strong> write down the resource paths, supported methods, input schema, response schema, and failure statuses. Then implement both the server and client against that contract.</div>
+    </section>
+    <section class="section" id="rest-server"><div class="kicker">54 · Routers, handlers & database</div><h2>Route requests to small, testable handlers.</h2><p>The functional server uses a router to match paths, path parameters, and HTTP methods. The book demonstrates <code>gorilla/mux</code> with subrouters and compares it with Gin, another external framework. Both can reduce routing boilerplate; Go’s standard <code>net/http</code> mux is also enough for many simpler services.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · route a versioned resource</span><button class="copy">Copy</button></div><pre><code>router := mux.NewRouter()
+v1 := router.PathPrefix(<span class="str">"/api/v1"</span>).Subrouter()
+v1.HandleFunc(<span class="str">"/users/{id}"</span>, getUser).
+    Methods(http.MethodGet)
+v1.HandleFunc(<span class="str">"/users"</span>, createUser).
+    Methods(http.MethodPost)</code></pre></div>
+      <p>Handlers should validate the method, path parameters, content type, and JSON body; return a useful status and response; and avoid leaking implementation details. The database-backed example uses SQLite to implement record operations. Keep SQL parameterized, check query and scan errors, and close rows. Authentication examples in a learning chapter are not a security recipe: production systems need TLS, secure password handling, and a deliberate authorization model.</p>
+    </section>
+    <section class="section" id="rest-tests-client"><div class="kicker">55 · Tests, clients & versions</div><h2>Verify the contract from both sides.</h2><p>The chapter tests GET, POST, PUT, and DELETE behavior, then builds a command-line client that sends JSON and interprets HTTP status codes. Handler tests can use <code>net/http/httptest</code> to create requests and inspect responses without a listening network server. A table of cases makes success, malformed input, missing records, and method errors explicit.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · test a handler response</span><button class="copy">Copy</button></div><pre><code>request := httptest.NewRequest(http.MethodGet, <span class="str">"/api/v1/users/42"</span>, nil)
+response := httptest.NewRecorder()
+
+handler.ServeHTTP(response, request)
+<span class="kw">if</span> response.Code != http.StatusOK {
+    t.Fatalf(<span class="str">"status = %d, want %d"</span>,
+        response.Code, http.StatusOK)
+}</code></pre></div>
+      <p>The REST client encodes request structures as JSON, sets the appropriate content type, sends requests, and checks the returned status and body. Versioning lets an API evolve without unexpectedly breaking existing clients; the chapter shows keeping versions distinct so older and newer contracts can coexist.</p>
+      <div class="callout"><strong>Practical contract:</strong> server and client should agree on methods, paths, JSON field names, status codes, and version policy. Test those agreements—not only the happy path.</div>
+    </section>
+    <section class="section" id="demo-eleven"><div class="kicker">56 · Live in-page demo</div><h2>Explore a CRUD request contract.</h2><p>Choose an operation to see a typical method, resource path, success status, and intent. The demo describes an API contract; it does not connect to a server.</p>
+      <div class="demo"><h3>REST operation explorer</h3><div class="controls"><select id="restOperation" aria-label="Choose a REST operation"><option value="read">Read a user</option><option value="create">Create a user</option><option value="update">Update a user</option><option value="delete">Delete a user</option></select><button id="showRestOperation">Show contract</button></div><div class="result" id="restResult" aria-live="polite">Choose an operation to inspect its contract.</div><p class="note">Actual APIs may use different status codes; document the contract and keep clients consistent with it.</p></div>
+    </section>
+    <section class="section" id="chapter-twelve"><div class="kicker">57 · Chapter 12 · Code Testing and Profiling</div><h2>Make correctness measurable before chasing speed.</h2><p>Chapter 12 connects testability, diagnostics, and release hygiene. It restructures program entry points for easier testing, uses CPU and heap profiles to find bottlenecks, explores execution traces, and surveys unit, table-driven, coverage, HTTP, and temporary-file tests. It also introduces vulnerability checking, cross-compilation, code generation, and executable examples.</p>
+      <div class="cards"><article class="card"><div class="icon">✓</div><h3>Test behavior</h3><p>Cover expected results, edge cases, failures, and cleanup paths with repeatable tests.</p></article><article class="card"><div class="icon">◉</div><h3>Profile evidence</h3><p>Collect CPU, memory, or trace data from representative workloads before optimizing.</p></article><article class="card"><div class="icon">⇧</div><h3>Release safely</h3><p>Check dependencies, build for target platforms, and automate generated artifacts deliberately.</p></article></div>
+    </section>
+    <section class="section" id="profiling"><div class="kicker">58 · Profiles & traces</div><h2>Measure where the program spends its effort.</h2><p>Profiling helps locate CPU hotspots and memory allocation patterns; tracing helps explain scheduling, blocking, and execution over time. The chapter demonstrates profiling both command-line applications and HTTP servers through Go’s <code>runtime/pprof</code>, <code>net/http/pprof</code>, <code>go tool pprof</code>, and <code>go tool trace</code>.</p>
+      <div class="codebox"><div class="codehead"><span>Workflow · collect, inspect, then improve</span><button class="copy">Copy</button></div><pre><code>go test ./...                         <span class="comment"># establish correctness</span>
+go test -run '^$' -bench BenchmarkWork -cpuprofile cpu.prof
+go tool pprof cpu.prof
+
+go test -trace trace.out ./...
+go tool trace trace.out</code></pre></div>
+      <p>Separate application logic from <code>main</code> so that the same work can be invoked by the program and tests. Profile a representative workload, identify a measured bottleneck, make one focused change, then profile again. For HTTP profiling, keep diagnostic endpoints protected and avoid exposing sensitive runtime data publicly.</p>
+      <div class="callout"><strong>Optimize with evidence:</strong> a profile describes one workload and environment. It is a guide to investigation, not a guarantee that a change will improve every deployment.</div>
+    </section>
+    <section class="section" id="testing"><div class="kicker">59 · Tests & coverage</div><h2>Make cases explicit and repeatable.</h2><p>Go’s test files end in <code>_test.go</code>; test functions begin with <code>Test</code> and receive <code>*testing.T</code>. Table-driven tests keep related cases together. The chapter also covers randomized property checks with <code>testing/quick</code>, test timeouts, signal handling, coverage reports, temporary directories, and cleanup callbacks.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · table-driven parsing tests</span><button class="copy">Copy</button></div><pre><code>func TestParseCount(t *testing.T) {
+    tests := []struct {
+        input string
+        want  int
+        wantErr bool
+    }{
+        {<span class="str">"42"</span>, 42, false},
+        {<span class="str">"-7"</span>, -7, false},
+        {<span class="str">"3.14"</span>, 0, true},
+        {<span class="str">"abc"</span>, 0, true},
+    }
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        got, err := strconv.Atoi(tt.input)
+        <span class="kw">if</span> (err != nil) != tt.wantErr || (!tt.wantErr &amp;&amp; got != tt.want) {
+            t.Errorf(<span class="str">"Atoi(%q) = %d, %v"</span>, tt.input, got, err)
+        }
+    }
+}</code></pre></div>
+      <p>Use <code>t.TempDir()</code> for isolated filesystem tests and <code>t.Cleanup()</code> for cleanup that should happen after a test. Use <code>httptest</code> to exercise handlers without a real listener, and test database-backed behavior against a controlled test database. Timeouts and deterministic setup keep tests from leaking resources or hanging indefinitely.</p>
+      <p>Coverage shows which statements a test run executed; it does not establish that assertions are meaningful or that behavior is correct. Use it to find untested paths, not as a quality score. Tests complement review, static checks, and realistic system testing.</p>
+      <div class="callout"><strong>Useful commands:</strong> <code>go test ./...</code> runs tests; <code>go test -cover</code> reports coverage; and <code>go tool cover -html=coverage.out</code> visualizes a coverage profile.</div>
+    </section>
+    <section class="section" id="release-checks"><div class="kicker">60 · Security & release tools</div><h2>Check what you ship and where it will run.</h2><p>The chapter introduces <code>govulncheck</code> for checking known vulnerabilities in Go dependencies and the code paths that use them. Cross-compilation uses <code>GOOS</code> and <code>GOARCH</code> to build for a target operating system and architecture. <code>go generate</code> runs developer-specified generation commands; it is an explicit step, not something that <code>go build</code> silently runs for you.</p>
+      <div class="steps"><div class="step"><h3>Test</h3><p>Run unit, integration, and race checks that fit the change.</p></div><div class="step"><h3>Inspect</h3><p>Use coverage, profiles, traces, vetting, and vulnerability checks as evidence.</p></div><div class="step"><h3>Build</h3><p>Compile and verify artifacts for the platforms you intend to support.</p></div></div>
+      <p>Test example functions can both document API usage and be executed by <code>go test</code>. The chapter’s broad takeaway is to make behavior easy to test, use profiles and traces to guide performance work, and include dependency and target-platform checks in a repeatable release process.</p>
+    </section>
+    <section class="section" id="demo-twelve"><div class="kicker">61 · Live in-page demo</div><h2>Try a tiny test assertion.</h2><p>Enter a value and choose what a strict integer parser should do. The browser demo is a teaching illustration, not Go’s <code>strconv.Atoi</code> implementation.</p>
+      <div class="demo"><h3>Test case runner</h3><div class="controls"><input id="testInput" value="3.14" aria-label="Value to test"><select id="expectedParse" aria-label="Expected parse outcome"><option value="invalid" selected>Expect invalid</option><option value="valid">Expect valid integer</option></select><button id="runParseTest">Run test</button></div><div class="result" id="parseTestResult" aria-live="polite">Ready.</div><p class="note">Try a passing case such as <code>-7</code>, then deliberately mismatch the expectation to see a failing assertion.</p></div>
+    </section>
+    <section class="section" id="chapter-thirteen"><div class="kicker">62 · Chapter 13 · Fuzz Testing and Observability</div><h2>Explore inputs—and make runtime behavior visible.</h2><p>Chapter 13 pairs two complementary practices. Fuzz testing feeds many generated inputs to a function to expose crashes and violated assumptions. Observability adds runtime measurements so operators can understand how a service behaves in production. The chapter moves from small fuzz targets to metrics exported for Prometheus and viewed in Grafana.</p>
+      <div class="cards"><article class="card"><div class="icon">✳</div><h3>Fuzz for edge cases</h3><p>Seed a test with known values, then let the engine mutate them and search for failures.</p></article><article class="card"><div class="icon">⌁</div><h3>Measure runtime</h3><p>Expose useful runtime and application measurements, including latency and resource signals.</p></article><article class="card"><div class="icon">▥</div><h3>Observe trends</h3><p>Scrape metrics over time and build dashboards that help answer operational questions.</p></article></div>
+    </section>
+    <section class="section" id="fuzz-testing"><div class="kicker">63 · Fuzz testing</div><h2>Let generated inputs challenge your assumptions.</h2><p>A Go fuzz target begins with a function named <code>Fuzz…</code> that receives <code>*testing.F</code>. Add seed inputs with <code>f.Add</code>, then provide a callback to <code>f.Fuzz</code>. The engine mutates seeds and explores inputs; when it finds a failure, it saves a reproducing input so the bug can be fixed and guarded against in later runs.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · check a parser invariant</span><button class="copy">Copy</button></div><pre><code>func FuzzParsePort(f *testing.F) {
+    f.Add(<span class="str">"8080"</span>)
+    f.Add(<span class="str">"0"</span>)
+    f.Add(<span class="str">"service"</span>)
+
+    f.Fuzz(func(t *testing.T, input string) {
+        port, err := parsePort(input)
+        <span class="kw">if</span> err == nil &amp;&amp; (port &lt; 1 || port &gt; 65535) {
+            t.Fatalf(<span class="str">"accepted out-of-range port: %d"</span>, port)
+        }
+    })
+}</code></pre></div>
+      <p>Choose a clear property or invariant: no panic, valid output stays in range, round-trips preserve meaning, or malformed data returns an error. Keep the target deterministic and bounded; avoid uncontrolled network, filesystem, or time-dependent side effects. Run fuzzing for a chosen period with <code>go test -fuzz=FuzzParsePort -fuzztime=30s</code>, then retain any discovered regression as a normal test case.</p>
+      <div class="callout"><strong>Fuzzing complements tests.</strong> Seed cases capture known boundaries; mutation explores variations humans may not think to write. It does not prove correctness, so keep useful seeds and assertions focused on meaningful invariants.</div>
+    </section>
+    <section class="section" id="observability"><div class="kicker">64 · Metrics & instrumentation</div><h2>Expose signals that help answer real questions.</h2><p>Observability begins by measuring behavior that matters. The chapter introduces <code>runtime/metrics</code> for Go runtime measurements and <code>expvar</code> for publishing application variables. It also shows measuring function execution time and examining CPU characteristics. Useful service metrics commonly include request counts, latency distributions, errors, and resource use; choose signals that help diagnose a concrete operational question.</p>
+      <div class="split"><div class="mini"><h3>Runtime signals</h3><ul><li>Heap and memory activity</li><li>Goroutine and scheduler behavior</li><li>Garbage-collection activity</li><li>Execution time of key operations</li></ul></div><div class="mini"><h3>Application signals</h3><ul><li>Requests by route and outcome</li><li>Latency distributions</li><li>Queue depth or work completed</li><li>Dependency failures and saturation</li></ul></div></div>
+      <p>Metrics are aggregates over time, unlike a log line that records one event. Keep labels bounded: user IDs, raw URLs, and other unbounded values can create excessive metric cardinality and overload monitoring systems. Avoid exposing diagnostic endpoints to untrusted networks.</p>
+    </section>
+    <section class="section" id="prometheus"><div class="kicker">65 · Prometheus & Grafana</div><h2>Instrument, scrape, and visualize.</h2><p>The chapter demonstrates exposing metrics from a Go service, building a Docker image, configuring Prometheus to scrape the endpoint, and using Grafana to visualize the collected time series. Prometheus periodically pulls a metrics endpoint; Grafana queries the stored series for dashboards and exploration.</p>
+      <div class="flow"><svg viewBox="0 0 800 170" role="img" aria-label="A Go application exposes metrics, Prometheus scrapes them, and Grafana visualizes stored time series"><rect x="22" y="43" width="202" height="84" rx="16" fill="#e7f5ee" stroke="#cae7d6"/><text x="123" y="74" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Go service</text><text x="123" y="100" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">/metrics</text><path d="M234 85h74" stroke="#5a9d7e" stroke-width="3"/><text x="270" y="72" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">scrape</text><rect x="317" y="43" width="202" height="84" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="418" y="74" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Prometheus</text><text x="418" y="100" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">time series</text><path d="M529 85h74" stroke="#5a9d7e" stroke-width="3"/><text x="566" y="72" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">query</text><rect x="612" y="43" width="166" height="84" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="695" y="74" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">Grafana</text><text x="695" y="100" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">dashboards</text></svg><div class="flow-caption">Original diagram: metrics move from application instrumentation to time-series storage and visualization.</div></div>
+      <p>Dashboards make trends visible, but alerts and operational decisions still need thoughtful thresholds, ownership, and context. The chapter’s end-to-end example uses containers to run the service and monitoring components together, making the pipeline repeatable for local exploration.</p>
+    </section>
+    <section class="section" id="demo-thirteen"><div class="kicker">66 · Live in-page demo</div><h2>Probe a port parser with boundary seeds.</h2><p>Run a small fixed seed corpus against a strict port-range check. This illustrates boundary-case thinking; it is not Go’s native fuzzing engine or a substitute for a <code>Fuzz…</code> test.</p>
+      <div class="demo"><h3>Fuzz-seed explorer</h3><p>Seeds cover valid boundaries, out-of-range numbers, and malformed text.</p><div class="controls"><input id="fuzzSeed" value="8080" aria-label="Add a custom fuzz seed"><button id="runFuzzSeeds">Run seed corpus</button></div><div class="result" id="fuzzResult" aria-live="polite">Ready to check seed values.</div><p class="note">Try adding <code>65536</code>, <code>0</code>, or <code>hello</code> as a custom seed.</p></div>
+    </section>
+    <section class="section" id="chapter-fourteen"><div class="kicker">67 · Chapter 14 · Efficiency and Performance</div><h2>Measure first; optimize what matters.</h2><p>Chapter 14 brings together benchmarking, allocation behavior, Go’s memory model, memory retention, and eBPF. Its central advice is to compare implementations under controlled, repeatable conditions and interpret results in context: hardware, compiler behavior, inputs, and workload all matter. Performance is not a single number, and a faster microbenchmark is not automatically a better system.</p>
+      <div class="cards"><article class="card"><div class="icon">⏱</div><h3>Benchmark carefully</h3><p>Measure the operation you intend to compare, with realistic inputs and repeatable runs.</p></article><article class="card"><div class="icon">▦</div><h3>Understand memory</h3><p>Inspect allocations, escapes, retained references, and opportunities to reuse or preallocate.</p></article><article class="card"><div class="icon">⌁</div><h3>Look beyond Go</h3><p>On Linux, eBPF can expose kernel and system behavior that application-level profiles cannot.</p></article></div>
+      <div class="flow"><svg viewBox="0 0 800 180" role="img" aria-label="Performance engineering workflow: define workload, benchmark, profile, make a change, and measure again"><rect x="18" y="48" width="142" height="82" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="89" y="78" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#18273a">workload</text><text x="89" y="103" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">representative</text><path d="M167 89h37M342 89h37M517 89h37M692 89h37" stroke="#5a9d7e" stroke-width="3"/><rect x="211" y="48" width="124" height="82" rx="15" fill="#e7f5ee" stroke="#cae7d6"/><text x="273" y="78" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#18273a">benchmark</text><text x="273" y="103" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">repeat</text><rect x="386" y="48" width="124" height="82" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="448" y="78" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#18273a">profile</text><text x="448" y="103" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">find cost</text><rect x="561" y="48" width="124" height="82" rx="15" fill="#edf2f8" stroke="#d6e0ea"/><text x="623" y="78" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#18273a">change</text><text x="623" y="103" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">one thing</text><path d="M748 132c0 29-679 29-679 0" fill="none" stroke="#89bcff" stroke-width="2" stroke-dasharray="5 5"/><text x="400" y="166" text-anchor="middle" font-family="ui-monospace" font-size="10" fill="#59687b">measure again and compare</text></svg><div class="flow-caption">Original diagram: performance work is an iterative measurement loop.</div></div>
+    </section>
+    <section class="section" id="benchmarking"><div class="kicker">68 · Benchmarks & allocations</div><h2>Make the benchmark match the question.</h2><p>Go benchmark functions use the <code>Benchmark…(b *testing.B)</code> form and loop over <code>b.N</code>. Use a sink when needed to keep results observable, avoid including unrelated setup in the timed region, and ensure the benchmark actually exercises the intended work. The chapter compares slice construction, buffer reuse, and buffered versus unbuffered I/O; it also discusses allocation counts and <code>benchstat</code> for comparing multiple runs.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · benchmark with setup outside the loop</span><button class="copy">Copy</button></div><pre><code>var resultSink []int
+
+func BenchmarkBuildValues(b *testing.B) {
+    b.ReportAllocs()
+    <span class="kw">for</span> i := 0; i &lt; b.N; i++ {
+        resultSink = buildValues(1000)
+    }
+}</code></pre></div>
+      <p>Use <code>b.ReportAllocs()</code> or <code>-benchmem</code> to observe allocations. Repeat benchmarks and compare distributions rather than trusting a single run; use the same machine, Go version, build settings, and input conditions. A benchmark that changes inputs in a way that changes the work being measured can mislead. Compare the algorithm and its allocation behavior separately when possible.</p>
+      <div class="callout"><strong>Benchmark checklist:</strong> Does it perform the intended work? Is setup outside the timed loop where appropriate? Are outputs observable? Is the workload realistic? Have you repeated runs and checked variance?</div>
+    </section>
+    <section class="section" id="memory"><div class="kicker">69 · Memory & leaks</div><h2>Garbage collection cannot free what is still reachable.</h2><p>Go manages allocation and garbage collection, but memory can remain live when a program retains references it no longer needs. Escape analysis decides whether values can stay on the stack or must outlive a function on the heap; use compiler diagnostics to investigate rather than guessing. The chapter shows how slices can keep a large backing array alive and how maps retain entries and referenced values.</p>
+      <div class="split"><div class="mini"><h3>Slice retention</h3><ul><li>A small subslice can reference a much larger array.</li><li>Keep the small needed portion by copying it when lifetime demands.</li><li>Clear stale references when reusing pointer-containing slices.</li></ul></div><div class="mini"><h3>Practical allocation</h3><ul><li>Preallocate when a reliable size estimate is available.</li><li>Reuse buffers where ownership and lifetime are clear.</li><li>Do not optimize allocations without measurement.</li></ul></div></div>
+      <div class="codebox"><div class="codehead"><span>Original example · detach a small piece from large storage</span><button class="copy">Copy</button></div><pre><code>func keepPrefix(data []byte, n int) []byte {
+    <span class="kw">if</span> n &gt; len(data) { n = len(data) }
+    saved := make([]byte, n)
+    copy(saved, data[:n])
+    <span class="kw">return</span> saved
+}
+
+values := make([]int, 0, 1000) <span class="comment">// reserve expected capacity</span></code></pre></div>
+      <p>Preallocation can reduce repeated growth and copying when the expected size is known, but excessive capacity wastes memory. Similarly, a map or slice is not inherently a leak: the issue is retaining data longer than the application needs. Think about references, ownership, lifetime, and the workload together.</p>
+    </section>
+    <section class="section" id="ebpf"><div class="kicker">70 · eBPF & systems visibility</div><h2>Use kernel instrumentation when the question is below the app.</h2><p>eBPF extends Berkeley Packet Filter technology to run constrained programs in the Linux kernel for tracing, networking, security, and performance analysis. The chapter demonstrates a Go utility using an eBPF library to observe process activity. This is a specialized, platform-dependent area: kernel versions, permissions, toolchains, and deployment policy matter. Begin with existing tools; write custom instrumentation only when it answers a concrete question that available tools cannot.</p>
+      <div class="steps"><div class="step"><h3>Ask a question</h3><p>Identify a system behavior you cannot see from application metrics alone.</p></div><div class="step"><h3>Use a tool</h3><p>Try established tracing or profiling tools before building a custom probe.</p></div><div class="step"><h3>Validate safely</h3><p>Check kernel compatibility, privileges, overhead, and operational controls.</p></div></div>
+      <p>The chapter closes by treating performance as a disciplined engineering practice: benchmark valid workloads, understand memory and allocation behavior, use profiles to locate costs, and reach for eBPF when system-level visibility is genuinely needed.</p>
+    </section>
+    <section class="section" id="demo-fourteen"><div class="kicker">71 · Live in-page demo</div><h2>Explore slice growth and preallocation.</h2><p>This small conceptual model compares appending one element at a time with reserving an expected capacity. Go’s actual growth strategy is runtime-dependent, so the simulation intentionally reports only the idea—not exact Go allocation counts.</p>
+      <div class="demo"><h3>Capacity planning</h3><p>Choose a number of values and compare a simple geometric-growth illustration with preallocation.</p><div class="controls"><input id="appendCount" type="number" min="1" max="100000" value="1000" aria-label="Number of values to append"><button id="simulateGrowth">Compare strategies</button></div><div class="result" id="growthResult" aria-live="polite">Ready.</div><p class="note">This is an illustrative capacity model, not a benchmark or a promise about Go runtime internals. Measure real code with Go benchmarks.</p></div>
+    </section>
+    <section class="section" id="chapter-fifteen"><div class="kicker">72 · Chapter 15 · Changes in Recent Go Versions</div><h2>Language features evolve; check the version you target.</h2><p>The book’s final chapter surveys changes introduced in Go 1.21 and Go 1.22. It discusses random-number seeding, <code>sync.OnceFunc</code>, the built-in <code>clear</code>, slice helpers, loop semantics, integer ranges, and <code>math/rand/v2</code>. These are version-specific notes from the 4th edition (2024), not a complete guide to every Go release available today; verify current release notes and your module’s Go version before relying on a feature.</p>
+      <div class="cards"><article class="card"><div class="icon">🎲</div><h3>Make randomness explicit</h3><p>Use local generators and fixed seeds for reproducible pseudo-random sequences.</p></article><article class="card"><div class="icon">↻</div><h3>Convenient standard APIs</h3><p>Once-only function wrappers and <code>clear</code> simplify common tasks.</p></article><article class="card"><div class="icon">for</div><h3>Loops & slices evolve</h3><p>Integer ranges and safer slice deletion arrived with version-specific semantics.</p></article></div>
+    </section>
+    <section class="section" id="rand-seed"><div class="kicker">73 · Randomness & seeding</div><h2>Use a seed when reproducibility is the point.</h2><p>The chapter notes that repeatedly seeding the package-level pseudo-random generator with a changing value is unnecessary for ordinary use in modern Go. For a deterministic sequence—useful in tests, simulations, or reproducible examples—create a local generator from an explicit seed. A pseudo-random generator is not a source for secrets; use <code>crypto/rand</code> for security-sensitive randomness.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · deterministic local generator</span><button class="copy">Copy</button></div><pre><code>source := rand.NewSource(42)
+rng := rand.New(source)
+
+first := rng.Intn(100)
+second := rng.Intn(100)
+fmt.Println(first, second) <span class="comment">// repeatable for this seed</span></code></pre></div>
+      <p>The behavior of package-level random functions and seeding has changed across Go releases. This chapter’s discussion is specifically about the editions and versions it covers; consult the current <code>math/rand</code> documentation when upgrading or maintaining older code.</p>
+    </section>
+    <section class="section" id="go121"><div class="kicker">74 · Go 1.21 updates</div><h2>Once-only calls and clearing collections.</h2><p><code>sync.OnceFunc</code> wraps a no-argument function and returns a function that invokes it at most once, even if callers invoke the wrapper concurrently. It is useful for one-time initialization when its simple function shape is enough; use <code>sync.Once</code> directly when initialization needs richer state or error handling.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · make initialization idempotent</span><button class="copy">Copy</button></div><pre><code>initialize := sync.OnceFunc(func() {
+    fmt.Println(<span class="str">"initialize exactly once"</span>)
+})
+
+initialize()
+initialize() <span class="comment">// no second call to the wrapped function</span></code></pre></div>
+      <p>The built-in <code>clear</code> removes all entries from a map. On a slice, it sets each element up to the current length to its zero value without changing the slice’s length or capacity. Clearing references can help release objects held by a reused slice, but it does not shorten the slice.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · map and slice have distinct clear behavior</span><button class="copy">Copy</button></div><pre><code>counts := map[string]int{<span class="str">"hits"</span>: 3}
+clear(counts) <span class="comment">// map is empty</span>
+
+items := []string{<span class="str">"a"</span>, <span class="str">"b"</span>}
+clear(items) <span class="comment">// ["", ""] with the same len and cap</span></code></pre></div>
+    </section>
+    <section class="section" id="go122"><div class="kicker">75 · Go 1.22 updates</div><h2>Loop and slice behavior gets safer and more expressive.</h2><p>For packages whose language version is Go 1.22 or later, variables declared by a <code>for</code> loop have per-iteration semantics, addressing a common closure-capture bug. The module’s <code>go</code> directive matters: upgrading the toolchain alone does not necessarily apply the newer language semantics to older modules. Integer ranges such as <code>for i := range 5</code> iterate from zero up to, but not including, the bound.</p>
+      <div class="codebox"><div class="codehead"><span>Go 1.22+ language example · integer range</span><button class="copy">Copy</button></div><pre><code>for i := range 5 {
+    fmt.Println(i) <span class="comment">// 0, 1, 2, 3, 4</span>
+}</code></pre></div>
+      <p>The chapter also notes that slice deletion and compaction helpers clear obsolete tail elements, reducing retention of removed references. <code>slices.Concat</code> joins multiple slices into one result. The <code>math/rand/v2</code> package brings a revised API, including generic helpers such as <code>rand.N</code> for supported integer types; it remains pseudo-random and is not for secrets.</p>
+      <div class="callout"><strong>Version rule:</strong> check both the compiler toolchain and the module’s declared Go language version. For behavior changes, the module directive can be just as important as the installed compiler.</div>
+    </section>
+    <section class="section" id="demo-fifteen"><div class="kicker">76 · Live in-page demo</div><h2>See how clear changes a slice.</h2><p>Choose a slice length and inspect the result of a clear-like operation. The demo keeps the length and capacity while replacing each element with its zero value, matching the key slice behavior.</p>
+      <div class="demo"><h3>Slice clear explorer</h3><div class="controls"><input id="clearLength" type="number" min="1" max="12" value="5" aria-label="Slice length"><button id="runClearDemo">Clear slice</button></div><div class="result" id="clearResult" aria-live="polite">Before: [0 1 2 3 4] · len 5 · cap 10</div><p class="note">For a slice of pointers or strings, clearing sets each element to its zero value; it does not set the slice itself to nil.</p></div>
+    </section>
+    <section class="section" id="gc-appendix"><div class="kicker">77 · Appendix · The Go Garbage Collector</div><h2>Memory is reclaimed when it is no longer reachable.</h2><p>The book closes with an appendix on Go’s garbage collector (GC): how it tracks live heap objects, what runtime statistics reveal, and why data layout and pointer density affect collection work. Most application code should let the runtime manage collection automatically. Understanding reachability helps explain why unused-but-referenced objects stay alive and why excessive allocation can increase GC work.</p>
+      <div class="cards"><article class="card"><div class="icon">◎</div><h3>Automatic management</h3><p>The runtime allocates memory and reclaims heap objects that are no longer reachable.</p></article><article class="card"><div class="icon">⌁</div><h3>Concurrent marking</h3><p>Go uses a concurrent mark-and-sweep design with brief stop-the-world phases and write barriers.</p></article><article class="card"><div class="icon">▦</div><h3>Shape matters</h3><p>Pointer-rich objects require tracing; allocation rate and retained references affect GC work.</p></article></div>
+    </section>
+    <section class="section" id="gc-basics"><div class="kicker">78 · GC & reachability</div><h2>Live objects are found by following references from roots.</h2><p>The collector starts from roots such as globals and goroutine stacks, follows pointers into the heap, and marks the objects it can reach. Unreachable objects can have their memory reused. The Go collector is designed for low-latency concurrent operation; it performs most marking alongside the application, with short stop-the-world coordination phases. Allocation and heap-growth goals influence when collection cycles run.</p>
+      <p>The runtime package exposes observations such as current heap allocation, cumulative allocation, and completed GC cycles through <code>runtime.ReadMemStats</code>. <code>GODEBUG=gctrace=1</code> can provide diagnostic GC trace output. These are tools for investigation: measurements depend on workload and Go version, and a high cumulative allocation count alone does not prove a leak.</p>
+      <div class="codebox"><div class="codehead"><span>Original example · read selected runtime memory stats</span><button class="copy">Copy</button></div><pre><code>var stats runtime.MemStats
+runtime.ReadMemStats(&amp;stats)
+
+fmt.Printf(<span class="str">"heap live: %d bytes\\n"</span>, stats.HeapAlloc)
+fmt.Printf(<span class="str">"total allocated: %d bytes\\n"</span>, stats.TotalAlloc)
+fmt.Printf(<span class="str">"completed GC cycles: %d\\n"</span>, stats.NumGC)</code></pre></div>
+      <div class="callout"><strong>Accuracy note:</strong> the appendix describes the GC as generational in one list of characteristics. Go’s collector in the book’s Go 1.21/1.22 context is not a generational collector; implementation details can evolve, so consult the documentation for the exact Go release you use.</div>
+    </section>
+    <section class="section" id="tri-color"><div class="kicker">79 · Tri-color marking</div><h2>White, gray, and black describe marking progress.</h2><p>The tri-color mark-and-sweep model is a useful mental picture for concurrent collection. White objects have not yet been discovered; gray objects are reachable but still need their pointers scanned; black objects have been scanned. The collector begins from roots, moves reachable objects through gray to black, then reclaims objects that remain white. A write barrier helps preserve correctness while the application changes pointers during concurrent marking.</p>
+      <div class="flow"><svg viewBox="0 0 800 190" role="img" aria-label="Tri-color garbage collection marks roots gray, scans reachable objects black, and reclaims unreachable white objects"><rect x="20" y="34" width="225" height="120" rx="16" fill="#edf2f8" stroke="#d6e0ea"/><text x="132" y="62" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">roots</text><circle cx="92" cy="106" r="18" fill="#b7f0d3" stroke="#5a9d7e"/><circle cx="170" cy="106" r="18" fill="#b7f0d3" stroke="#5a9d7e"/><path d="M110 106h40" stroke="#5a9d7e" stroke-width="3"/><text x="132" y="140" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">reachable → gray</text><path d="M253 94h58" stroke="#5a9d7e" stroke-width="3"/><rect x="320" y="34" width="225" height="120" rx="16" fill="#e7f5ee" stroke="#cae7d6"/><text x="432" y="62" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">scan pointers</text><circle cx="392" cy="106" r="18" fill="#172238"/><circle cx="472" cy="106" r="18" fill="#b7f0d3" stroke="#5a9d7e"/><path d="M410 106h42" stroke="#5a9d7e" stroke-width="3"/><text x="432" y="140" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">gray → black</text><path d="M553 94h58" stroke="#5a9d7e" stroke-width="3"/><rect x="620" y="34" width="160" height="120" rx="16" fill="#fff7ed" stroke="#ead9c8"/><text x="700" y="62" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="700" fill="#18273a">sweep</text><circle cx="700" cy="106" r="18" fill="#fff" stroke="#d9b89a" stroke-dasharray="4 3"/><text x="700" y="140" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#59687b">white → reclaim</text></svg><div class="flow-caption">Original conceptual diagram: reachable objects are marked; remaining white objects are candidates for reclamation.</div></div>
+      <p>This model is explanatory rather than a promise about every runtime implementation detail. Avoid forcing <code>runtime.GC()</code> in normal application paths: an explicit collection can block and usually treats symptoms rather than fixing excess allocation or unintended retention.</p>
+    </section>
+    <section class="section" id="gc-data-structures"><div class="kicker">80 · Slices, maps & allocation</div><h2>Pointer density changes the tracing work.</h2><p>The appendix compares large slices of pointer-free values with maps holding pointers, maps storing values directly, and sharded maps. Pointer-free data can be cheaper for the collector to scan than structures containing many references. Taking addresses can cause values to escape to the heap; heap allocation, map hashing, indirection, and poor locality can add overhead. These are tendencies, not universal performance rankings—benchmark the workload you actually need.</p>
+      <div class="split"><div class="mini"><h3>Help the collector</h3><ul><li>Avoid retaining references longer than needed.</li><li>Clear pointer-containing slice elements when reusing backing storage.</li><li>Prefer compact representations when they fit the problem.</li><li>Use escape-analysis output to investigate allocation decisions.</li></ul></div><div class="mini"><h3>Keep the trade-offs visible</h3><ul><li>Slices store contiguous elements and can be cache-friendly.</li><li>Maps provide keyed lookup but have hashing and bucket overhead.</li><li>Sharding changes memory and lookup behavior; it is not automatically faster.</li><li>Measure allocation rate, latency, and retained heap together.</li></ul></div></div>
+      <div class="codebox"><div class="codehead"><span>Diagnostics · inspect allocations and GC activity</span><button class="copy">Copy</button></div><pre><code>go test -bench . -benchmem ./...
+go test -gcflags=-m ./...
+GODEBUG=gctrace=1 go run .</code></pre></div>
+    </section>
+    <section class="section" id="demo-gc"><div class="kicker">81 · Live in-page demo</div><h2>See how references keep objects live.</h2><p>This tiny reachability model illustrates the mark phase: a root points to a cache object, which points to a payload. Disconnect the root reference and the cache and payload become collectible if there are no other references. This is a conceptual graph, not Go runtime instrumentation.</p>
+      <div class="demo"><h3>Reachability explorer</h3><div class="controls"><button id="toggleRootRef">Disconnect root → cache</button><button id="resetRootRef">Reset graph</button></div><div class="result" id="reachabilityResult" aria-live="polite">Root → cache → payload. All three are reachable.</div><p class="note">Objects are collectible only when no roots or other reachable objects can reach them.</p></div>
+    </section>
+    <section class="section" id="recap"><div class="kicker">82 · Keep in your toolkit</div><h2>Chapters one to fifteen, plus the appendix.</h2><div class="takeaway"><h3>Build reliable Go by understanding the data and its boundaries.</h3><p>Use Go’s toolchain and explicit style; handle errors and model data with care; choose generics or interfaces for reusable behavior; and organize code into focused packages. At system boundaries, handle files, HTTP, and network protocols deliberately. For concurrent work, coordinate completion and cancellation. For APIs, define and test consistent contracts. Use fuzzing and observability to discover and diagnose issues, benchmark representative workloads before optimizing, and understand reachability and allocation when investigating memory behavior.</p></div></section>
+    <footer class="footer"><p><strong>Source:</strong> Mihalis Tsoukalos, <em>Mastering Go: Leverage Go’s expertise for advanced utilities, empowering you to develop professional software</em>, 4th ed., Packt, 2024, Chapter 1, “A Quick Introduction to Go”; Chapter 2, “Basic Go Data Types”; Chapter 3, “Composite Data Types”; Chapter 4, “Go Generics”; and Chapter 5, “Reflection and Interfaces”; Chapter 6, “Go Packages and Functions”; Chapter 7, “Telling a UNIX System What to Do”; Chapter 8, “Go Concurrency”; Chapter 9, “Building Web Services”; Chapter 10, “Working with TCP/IP and WebSocket”; Chapter 11, “Working with REST APIs”; Chapter 12, “Code Testing and Profiling”; Chapter 13, “Fuzz Testing and Observability”; Chapter 14, “Efficiency and Performance”; and Chapter 15, “Changes in Recent Go Versions”; and the Appendix, “The Go Garbage Collector.”</p><p>This page is an original, concise study summary. Diagrams and illustrative code here were created for this page; no book figures or extended passages are reproduced. For the full explanations, code listings, and exercises, consult the book.</p><p>Self-contained HTML · Custom inline SVG · No external libraries or image downloads</p></footer>
+  </main>
+</div>
+<script>
+(() => {
+ const input = document.getElementById('nums');
+ const result = document.getElementById('result');
+ const row = document.getElementById('statrow');
+ const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+ function calculate(){
+   const tokens = input.value.split(/[\s,;]+/).filter(Boolean);
+   const vals = [], invalid = [];
+   for (const token of tokens) { const n = Number(token); if (Number.isFinite(n)) vals.push(n); else invalid.push(token); }
+   if (!vals.length) { result.textContent = tokens.length ? 'No valid numbers found. Try values like 3, -1.5, 8.' : 'Enter one or more numbers to get started.'; row.hidden = true; row.replaceChildren(); return; }
+   const min = Math.min(...vals), max = Math.max(...vals), mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+   const variance = vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length;
+   result.textContent = `Accepted ${vals.length} value${vals.length===1?'':'s'}.${invalid.length ? ` Ignored: ${invalid.join(', ')}` : ' All entries were valid.'}`;
+   row.replaceChildren();
+   [['Count',String(vals.length)],['Min',fmt(min)],['Max',fmt(max)],['Mean',fmt(mean)],['Std. dev.',fmt(Math.sqrt(variance))]].forEach(([label,value])=>{const d=document.createElement('div');d.className='stat';const s=document.createElement('small');s.textContent=label;const b=document.createElement('b');b.textContent=value;d.append(s,b);row.append(d)});
+   row.hidden = false;
+ }
+ document.getElementById('calculate').addEventListener('click',calculate);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')calculate()});
+ calculate();
+ const textInput = document.getElementById('textInput');
+ const textStats = document.getElementById('textStats');
+ function inspectText(){
+   const text = textInput.value;
+   const runes = Array.from(text).length;
+   const graphemes = typeof Intl.Segmenter === 'function'
+     ? Array.from(new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(text)).length
+     : runes;
+   const metrics = [['UTF-8 bytes',new TextEncoder().encode(text).length],['Code points / runes',runes],['Grapheme clusters',graphemes]];
+   textStats.replaceChildren();
+   metrics.forEach(([label,value])=>{const d=document.createElement('div');d.className='stat';const s=document.createElement('small');s.textContent=label;const b=document.createElement('b');b.textContent=value;d.append(s,b);textStats.append(d)});
+ }
+ document.getElementById('inspectText').addEventListener('click',inspectText);
+ textInput.addEventListener('input',inspectText);
+ inspectText();
+ const mapKey = document.getElementById('mapKey');
+ const mapResult = document.getElementById('mapResult');
+ const demoMap = new Map([['port',8080],['retries',0],['mode','safe']]);
+ function lookupKey(){
+   const key = mapKey.value.trim();
+   if (demoMap.has(key)) mapResult.textContent = `key: ${key}\nvalue: ${demoMap.get(key)}\npresent: true`;
+   else mapResult.textContent = `key: ${key || '(empty)'}\nvalue: (zero value for an int map would be 0)\npresent: false`;
+ }
+ document.getElementById('lookupKey').addEventListener('click',lookupKey);
+ mapKey.addEventListener('keydown',e=>{if(e.key==='Enter')lookupKey()});
+ lookupKey();
+ const genericType = document.getElementById('genericType');
+ const genericValues = document.getElementById('genericValues');
+ const genericResult = document.getElementById('genericResult');
+ function runGeneric(){
+   const type = genericType.value;
+   const tokens = genericValues.value.split(',').map(value=>value.trim()).filter(Boolean);
+   if (!tokens.length) { genericResult.textContent = `First[${type}]([]${type}) -> zero value, false (empty slice)`; return; }
+   if (type === 'int') {
+     const values = tokens.map(Number);
+     if (values.some(value=>!Number.isSafeInteger(value))) { genericResult.textContent = 'Use comma-separated whole numbers within JavaScript’s safe integer range.'; return; }
+     genericResult.textContent = `input type: []int\nresult type: int\nfirst value: ${values[0]}\nfound: true`;
+   } else {
+     genericResult.textContent = `input type: []string\nresult type: string\nfirst value: ${tokens[0]}\nfound: true`;
+   }
+ }
+ document.getElementById('runGeneric').addEventListener('click',runGeneric);
+ genericValues.addEventListener('keydown',e=>{if(e.key==='Enter')runGeneric()});
+ genericType.addEventListener('change',()=>{genericValues.value=genericType.value==='int'?'8, 13, 21':'Go, types, together';runGeneric()});
+ runGeneric();
+ const abstractionTask = document.getElementById('abstractionTask');
+ const abstractionResult = document.getElementById('abstractionResult');
+ const recommendations = {
+   behavior: ['Interface', 'Define the method set clients need. Concrete types satisfy it implicitly, so callers can work with different implementations.'],
+   algorithm: ['Generics', 'Use type parameters and a constraint to express the operations the shared algorithm needs, while retaining concrete types.'],
+   unknown: ['Reflection', 'Runtime type and field inspection is useful when the concrete shape is unknown until execution. Validate carefully and keep this boundary small.']
+ };
+ function chooseAbstraction(){
+   const [tool, reason] = recommendations[abstractionTask.value];
+   abstractionResult.textContent = [`Suggested fit: ${tool}`, `Why: ${reason}`].join(String.fromCharCode(10));
+ }
+ document.getElementById('chooseAbstraction').addEventListener('click',chooseAbstraction);
+ abstractionTask.addEventListener('change',chooseAbstraction);
+ chooseAbstraction();
+ const deferResult = document.getElementById('deferResult');
+ document.getElementById('runDefer').addEventListener('click',()=>{
+   deferResult.textContent = ['work: function body', 'deferred log: function returns', 'deferred flush: function returns', 'deferred cleanup: function returns'].join(String.fromCharCode(10));
+ });
+ const workerButton = document.getElementById('runWorkers');
+ const workerResult = document.getElementById('workerResult');
+ const workerCount = document.getElementById('workerCount');
+ workerButton.addEventListener('click',async()=>{
+   const limit = Number(workerCount.value);
+   const total = 8;
+   let next = 1, active = 0, peak = 0;
+   const events = [];
+   const started = Date.now();
+   const log = message => { events.push(message); workerResult.textContent = events.join(String.fromCharCode(10)); };
+   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
+   async function worker(){
+     while (true) {
+       const task = next++;
+       if (task > total) return;
+       active++;
+       peak = Math.max(peak,active);
+       log(`start task ${task} · active ${active}`);
+       await pause(240 + (task % 4) * 110);
+       active--;
+       log(`finish task ${task} · active ${active}`);
+     }
+   }
+   workerButton.disabled = true;
+   log(`Starting ${total} tasks with a limit of ${limit} worker${limit===1?'':'s'}…`);
+   await Promise.all(Array.from({length:Math.min(limit,total)},()=>worker()));
+   log(`Done in ${Date.now()-started} ms · peak active workers: ${peak}`);
+   workerButton.disabled = false;
+ });
+ const httpScenario = document.getElementById('httpScenario');
+ const httpResult = document.getElementById('httpResult');
+ const httpOutcomes = {
+   status: ['GET /status', 'HTTP/1.1 200 OK', 'ready'],
+   list: ['GET /datasets', 'HTTP/1.1 200 OK', '[]'],
+   missing: ['GET /datasets/unknown', 'HTTP/1.1 404 Not Found', '{"error":"dataset not found"}'],
+   method: ['POST /status', 'HTTP/1.1 405 Method Not Allowed', '{"error":"method not allowed"}'],
+   timeout: ['GET /slow', 'No HTTP response: request timed out', 'The client deadline expired before a response arrived.']
+ };
+ function simulateHttp(){
+   const [request, status, body] = httpOutcomes[httpScenario.value];
+   httpResult.textContent = [`request: ${request}`, `status: ${status}`, `body: ${body}`].join(String.fromCharCode(10));
+ }
+ document.getElementById('sendHttp').addEventListener('click',simulateHttp);
+ httpScenario.addEventListener('change',simulateHttp);
+ simulateHttp();
+ const reachabilityResult = document.getElementById('reachabilityResult');
+ const toggleRootRef = document.getElementById('toggleRootRef');
+ let rootConnected = true;
+ function renderReachability(){
+   if (rootConnected) {
+     reachabilityResult.textContent = ['Root → cache → payload', 'Reachable: root, cache, payload', 'Collectible: none of these objects'].join(String.fromCharCode(10));
+     toggleRootRef.textContent = 'Disconnect root → cache';
+   } else {
+     reachabilityResult.textContent = ['Root (no edge to cache)', 'Reachable: root', 'Collectible: cache, payload (assuming no other references)'].join(String.fromCharCode(10));
+     toggleRootRef.textContent = 'Reconnect root → cache';
+   }
+ }
+ toggleRootRef.addEventListener('click',()=>{rootConnected=!rootConnected;renderReachability()});
+ document.getElementById('resetRootRef').addEventListener('click',()=>{rootConnected=true;renderReachability()});
+ renderReachability();
+ const clearLength = document.getElementById('clearLength');
+ const clearResult = document.getElementById('clearResult');
+ function runClearDemo(){
+   const length = Math.max(1,Math.min(12,Math.floor(Number(clearLength.value)||1)));
+   clearLength.value = length;
+   const before = Array.from({length},(_,i)=>i);
+   const after = before.map(()=>0);
+   clearResult.textContent = [`before: [${before.join(' ')}]`, `clear(slice) → [${after.join(' ')}]`, `length: ${length} (unchanged) · capacity: ${Math.max(10,length)} (unchanged)`].join(String.fromCharCode(10));
+ }
+ document.getElementById('runClearDemo').addEventListener('click',runClearDemo);
+ clearLength.addEventListener('keydown',e=>{if(e.key==='Enter')runClearDemo()});
+ runClearDemo();
+ const appendCount = document.getElementById('appendCount');
+ const growthResult = document.getElementById('growthResult');
+ function simulateGrowth(){
+   const n = Math.max(1, Math.min(100000, Math.floor(Number(appendCount.value) || 1)));
+   appendCount.value = n;
+   let capacity = 0, growthEvents = 0;
+   for (let length = 0; length < n; length++) {
+     if (length === capacity) {
+       capacity = capacity === 0 ? 1 : capacity * 2;
+       growthEvents++;
+     }
+   }
+   growthResult.textContent = [`requested values: ${n}`, `illustrative append growth events: ${growthEvents}`, `illustrative final capacity: ${capacity}`, `preallocate strategy: reserve ${n} slots up front (if the estimate is accurate)`].join(String.fromCharCode(10));
+ }
+ document.getElementById('simulateGrowth').addEventListener('click',simulateGrowth);
+ appendCount.addEventListener('keydown',e=>{if(e.key==='Enter')simulateGrowth()});
+ simulateGrowth();
+ const fuzzSeed = document.getElementById('fuzzSeed');
+ const fuzzResult = document.getElementById('fuzzResult');
+ function runFuzzSeeds(){
+   const seeds = [
+     {value:'1', want:true}, {value:'8080', want:true}, {value:'65535', want:true},
+     {value:'0', want:false}, {value:'-1', want:false}, {value:'65536', want:false},
+     {value:'service', want:false}, {value:'', want:false}
+   ];
+   const custom = fuzzSeed.value;
+   if (custom && !seeds.some(seed=>seed.value===custom)) seeds.push({value:custom, want:null});
+   let validCount = 0, invalidCount = 0;
+   const lines = seeds.map(seed=>{
+     const text = seed.value.trim();
+     const isInteger = /^[+-]?\d+$/.test(text) && Number.isSafeInteger(Number(text));
+     const accepted = isInteger && Number(text)>=1 && Number(text)<=65535;
+     if (accepted) validCount++; else invalidCount++;
+     const outcome = accepted ? 'accepted' : 'rejected';
+     const verdict = seed.want === null ? 'custom' : (accepted===seed.want ? 'PASS' : 'FAIL');
+     return `${verdict}: ${JSON.stringify(seed.value)} → ${outcome}`;
+   });
+   lines.push(`Checked ${seeds.length} seeds · ${validCount} accepted · ${invalidCount} rejected`);
+   fuzzResult.textContent = lines.join(String.fromCharCode(10));
+ }
+ document.getElementById('runFuzzSeeds').addEventListener('click',runFuzzSeeds);
+ fuzzSeed.addEventListener('keydown',e=>{if(e.key==='Enter')runFuzzSeeds()});
+ runFuzzSeeds();
+ const testInput = document.getElementById('testInput');
+ const expectedParse = document.getElementById('expectedParse');
+ const parseTestResult = document.getElementById('parseTestResult');
+ function runParseTest(){
+   const value = testInput.value.trim();
+   const actualValid = /^[+-]?\d+$/.test(value) && Number.isSafeInteger(Number(value));
+   const wantValid = expectedParse.value === 'valid';
+   const passed = actualValid === wantValid;
+   parseTestResult.textContent = [`input: ${JSON.stringify(testInput.value)}`, `expected: ${wantValid ? 'valid integer' : 'invalid'}`, `actual: ${actualValid ? 'valid integer' : 'invalid'}`, `result: ${passed ? 'PASS' : 'FAIL'}`].join(String.fromCharCode(10));
+ }
+ document.getElementById('runParseTest').addEventListener('click',runParseTest);
+ testInput.addEventListener('keydown',e=>{if(e.key==='Enter')runParseTest()});
+ expectedParse.addEventListener('change',runParseTest);
+ runParseTest();
+ const restOperation = document.getElementById('restOperation');
+ const restResult = document.getElementById('restResult');
+ const restContracts = {
+   read: ['GET /api/v1/users/42', '200 OK', 'Return the user representation; return 404 if it does not exist.'],
+   create: ['POST /api/v1/users', '201 Created', 'Return the created resource (often with a Location header); validate the submitted JSON.'],
+   update: ['PUT /api/v1/users/42', '200 OK or 204 No Content', 'Apply the update; return 404 if the resource is unknown.'],
+   delete: ['DELETE /api/v1/users/42', '204 No Content', 'Confirm deletion; return a documented not-found response when appropriate.']
+ };
+ function showRestContract(){
+   const [request, status, meaning] = restContracts[restOperation.value];
+   restResult.textContent = [`request: ${request}`, `success: ${status}`, `contract: ${meaning}`].join(String.fromCharCode(10));
+ }
+ document.getElementById('showRestOperation').addEventListener('click',showRestContract);
+ restOperation.addEventListener('change',showRestContract);
+ showRestContract();
+ const protocolNeed = document.getElementById('protocolNeed');
+ const protocolResult = document.getElementById('protocolResult');
+ const protocolFits = {
+   stream: ['TCP', 'Provides a reliable, ordered byte stream. Define application-level framing for separate messages.'],
+   datagram: ['UDP', 'Sends datagrams without built-in delivery or ordering guarantees. Use only when the application can tolerate or handle those trade-offs.'],
+   interactive: ['WebSocket', 'Keeps a full-duplex session open for ongoing messages, typically after an HTTP upgrade.'],
+   queue: ['RabbitMQ / brokered messaging', 'A broker can buffer background work and decouple producers from consumers; plan delivery, retry, and duplicate handling.']
+ };
+ function chooseProtocol(){
+   const [protocol, reason] = protocolFits[protocolNeed.value];
+   protocolResult.textContent = [`Suggested fit: ${protocol}`, `Why: ${reason}`].join(String.fromCharCode(10));
+ }
+ document.getElementById('chooseProtocol').addEventListener('click',chooseProtocol);
+ protocolNeed.addEventListener('change',chooseProtocol);
+ chooseProtocol();
+ const jsonInput = document.getElementById('jsonInput');
+ const jsonResult = document.getElementById('jsonResult');
+ function formatJson(){
+   try {
+     jsonResult.textContent = JSON.stringify(JSON.parse(jsonInput.value), null, 2);
+   } catch (error) {
+     jsonResult.textContent = `Invalid JSON: ${error.message}`;
+   }
+ }
+ document.getElementById('formatJson').addEventListener('click',formatJson);
+ jsonInput.addEventListener('keydown',e=>{if(e.key==='Enter')formatJson()});
+ formatJson();
+ document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{
+   const code=button.closest('.codebox').querySelector('code').innerText;
+   try { await navigator.clipboard.writeText(code); button.textContent='Copied'; setTimeout(()=>button.textContent='Copy',1200); }
+   catch { button.textContent='Select code to copy'; setTimeout(()=>button.textContent='Copy',1400); }
+ }));
+})();
+</script>
+</body>
+</html>
