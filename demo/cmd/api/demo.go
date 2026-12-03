@@ -137,6 +137,7 @@ func (app *application) demoWrap(h http.Handler) http.Handler {
 		// Chapter 21 is the deployment chapter: same routes as ch19, but the
 		// healthcheck responds with the book's JSON system_info envelope.
 		"/ch21": ch21,
+		"/ch22": app.routesV22(),
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

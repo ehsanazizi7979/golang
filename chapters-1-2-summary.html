@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let's Go Further — Chapters 1–21 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication · Permissions · CORS · Metrics · Build &amp; Version · Deployment &amp; Hosting)</title>
+<title>Let's Go Further — Chapters 1–22 Summary (Introduction · Getting Started · Sending JSON · Parsing JSON · Database Setup · SQL Migrations · CRUD · Advanced CRUD · Filtering, Sorting &amp; Pagination · Structured Logging &amp; Error Handling · Rate Limiting · Graceful Shutdown · User Registration · Sending Emails · User Activation · Authentication · Permissions · CORS · Metrics · Build &amp; Version · Deployment &amp; Hosting · Appendices)</title>
 <style>
   :root{
     --bg:#f7f8fa; --fg:#1f2430; --muted:#5b6472; --card:#ffffff; --line:#e3e6ec;
@@ -96,11 +96,11 @@
 <header class="hero">
   <div class="wrap">
     <h1>Let&rsquo;s Go Further — Chapter Summary</h1>
-    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> &amp; <strong>Chapter 17: Permission-based Authorization</strong> &amp; <strong>Chapter 18: Cross Origin Requests</strong>, <strong>Chapter 19: Metrics</strong> &amp; <strong>Chapter 20: Building, Versioning and Quality Control</strong> &amp; <strong>Chapter 21: Deployment and Hosting</strong> — the first twenty-one chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
+    <p><strong>Chapter 1: Introduction</strong>, <strong>Chapter 2: Getting Started</strong>, <strong>Chapter 3: Sending JSON Responses</strong>, <strong>Chapter 4: Parsing JSON Requests</strong>, <strong>Chapter 5: Database Setup and Configuration</strong>, <strong>Chapter 6: SQL Migrations</strong>, <strong>Chapter 7: CRUD Operations</strong>, <strong>Chapter 8: Advanced CRUD Operations</strong>, <strong>Chapter 9: Filtering, Sorting, and Pagination</strong> &amp; <strong>Chapter 10: Structured Logging and Error Handling</strong> &amp; <strong>Chapter 11: Rate Limiting</strong> &amp; <strong>Chapter 12: Graceful Shutdown</strong> &amp; <strong>Chapter 13: User Model Setup and Registration</strong> &amp; <strong>Chapter 14: Sending Emails</strong> &amp; <strong>Chapter 15: User Activation</strong> &amp; <strong>Chapter 16: Authentication</strong> &amp; <strong>Chapter 17: Permission-based Authorization</strong> &amp; <strong>Chapter 18: Cross Origin Requests</strong>, <strong>Chapter 19: Metrics</strong> &amp; <strong>Chapter 20: Building, Versioning and Quality Control</strong> &amp; <strong>Chapter 21: Deployment and Hosting</strong> &amp; <strong>Chapter 22: Appendices</strong> — all twenty-two chapters of Alex Edwards&rsquo; <em>Let&rsquo;s Go Further</em> (2021).</p>
     <p class="small">A summary of what the book builds, how the project is set up, how the first HTTP server works, how RESTful routing with <code style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)">httprouter</code> is introduced, how the API learns to speak JSON, how it <em>reads</em> JSON, how it gets a real <strong>PostgreSQL</strong> database (setup, pooling, versioned <strong>SQL migrations</strong>), how it performs <strong>CRUD</strong>, the advanced patterns — <strong>partial updates</strong> with pointer fields and PATCH, <strong>optimistic concurrency control</strong> (version-checked updates → 409), and <strong>context timeouts</strong> on every query — and now how <code>GET /v1/movies</code> grows into a real list endpoint: <strong>query-string parsing &amp; validation</strong>, <strong>PostgreSQL full-text search</strong>, safe <strong>ORDER BY</strong> sorting, <strong>pagination</strong> with <code>LIMIT</code>/<code>OFFSET</code> and window-function <strong>metadata</strong> — plus a <strong>custom JSON logger</strong> (structured levelled entries with properties and stack traces, wired into handlers and <code>http.Server</code>) and <strong>panic-recovery middleware</strong> that answers crashes with a proper JSON 500 — and now a <strong>per-IP token-bucket rate limiter</strong> (<code>x/time/rate</code>, 429s, stale-entry cleanup, flag-driven config) sitting in front of every endpoint — and now <strong>graceful shutdown</strong>: catchable signals (SIGINT/SIGTERM) intercepted in a background goroutine, <code>srv.Shutdown()</code> with a 5-second grace period so in-flight requests still get their responses — and now the turn to <strong>users</strong>: a <code>citext</code> <code>users</code> table, a bcrypt-hashing <code>UserModel</code>, and a validating <code>POST /v1/users</code> registration endpoint — and now <strong>emails</strong>: a reusable <code>internal/mailer</code> package with <code>//go:embed</code>-ed templates and the <code>go-mail</code> dialer, a welcome email dispatched from a panic-safe <code>background()</code> helper (<strong>202 Accepted</strong>) that a <code>sync.WaitGroup</code> lets the graceful shutdown <em>wait for</em> — and now <strong>activation</strong>: a <code>tokens</code> table with a cascading foreign key, <strong><code>crypto/rand</code></strong> base32 tokens stored only as <strong>SHA-256 hashes</strong>, and an idempotent <strong><code>PUT /v1/users/activated</code></strong> that looks the user up via an <strong><code>INNER JOIN</code></strong> — with every code listing and picture from these chapters embedded below.</p>
     <div class="badges">
       <span class="badge">📖 Alex Edwards · © 2021 · v1.0.0</span>
-      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–545</span>
+      <span class="badge">📄 Source: Let’s Go Further (PDF in this repo), pp. 6–582</span>
       <span class="badge">🟢 Go 1.16 · PostgreSQL · DigitalOcean</span>
       <span class="badge">🎬 Includes a live demo of the chapters&rsquo; code</span>
     </div>
@@ -132,6 +132,7 @@
     <a href="#ch19">19 · Metrics</a>
     <a href="#ch20">20 · Build &amp; Version</a>
     <a href="#ch21">21 · Deployment &amp; Hosting</a>
+    <a href="#ch22">22 · Appendices</a>
     <a href="#takeaways">Takeaways</a>
     <a href="#demo">▶ Live demo</a>
   </div>
@@ -12292,6 +12293,375 @@ production/configure/caddyfile:
 <div class="callout"><strong>Safety and demo scope:</strong> The book&rsquo;s IP address, domain, credentials and setup commands are historical examples, not a deployment target. The committed production rules retain the book&rsquo;s IP and must be adapted before use; they are not run by this demo. The <code>/ch21/proxy/</code> endpoint is an in-process reverse-proxy demonstration, not a real Caddy installation, TLS certificate or public deployment. The chapter 21 stage returns the book&rsquo;s JSON healthcheck; the original unprefixed endpoints remain unchanged. Demo-only endpoints expose the Caddyfile, request headers and a scripted proxy flow.</div>
 </section>
 
+<!-- ==================== CHAPTER 22 ==================== -->
+<section class="card" id="ch22">
+<h2>Chapter 22 · Appendices <span class="pill">pp. 546–582</span></h2>
+<p>The final chapter offers optional account workflows, an alternative JWT authentication design, JSON edge cases, and a different way to propagate request timeouts. It is text-only: the book has no figures in this chapter.</p>
+<h3>22.1 · Managing password resets</h3>
+<p>Accept an email at <code>POST /v1/tokens/password-reset</code>. The book looks up an activated user, creates a cryptographically random token with <code>password-reset</code> scope and a 45-minute expiry, stores only its hash and emails the plaintext token to the address on record. <code>PUT /v1/users/password</code> validates the token and new password, looks up the unexpired scoped token, hashes the password, updates the user with optimistic locking, and deletes all reset tokens for that user. The link or form pattern can make this more convenient for a web frontend.</p>
+<p class="small">The book&rsquo;s example reports unknown and inactive accounts separately, which can expose account existence. In production consider uniform responses and timing, rate limits, token delivery safeguards and atomic password update/token consumption to prevent concurrent reuse; decide whether existing authentication sessions should also be revoked.</p>
+<pre class="file"><span class="bar">Password reset email · book listing</span><code>{{define &quot;subject&quot;}}Reset your Greenlight password{{end}}
+{{define &quot;plainBody&quot;}}
+Hi,
+Please send a `PUT /v1/users/password` request with the following JSON body to set a new password:
+{&quot;password&quot;: &quot;your new password&quot;, &quot;token&quot;: &quot;{{.passwordResetToken}}&quot;}
+Please note that this is a one-time use token and it will expire in 45 minutes. If you need
+another token please make a `POST /v1/tokens/password-reset` request.
+Thanks,
+The Greenlight Team
+{{end}}
+{{define &quot;htmlBody&quot;}}
+&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot; /&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;p&gt;Hi,&lt;/p&gt;
+    &lt;p&gt;Please send a &lt;code&gt;PUT /v1/users/password&lt;/code&gt; request with the following JSON body to set a new password:&lt;/p&gt;
+    &lt;pre&gt;&lt;code&gt;
+    {&quot;password&quot;: &quot;your new password&quot;, &quot;token&quot;: &quot;{{.passwordResetToken}}&quot;}
+    &lt;/code&gt;&lt;/pre&gt;
+    &lt;p&gt;Please note that this is a one-time use token and it will expire in 45 minutes.
+    If you need another token please make a &lt;code&gt;POST /v1/tokens/password-reset&lt;/code&gt; request.&lt;/p&gt;
+    &lt;p&gt;Thanks,&lt;/p&gt;
+    &lt;p&gt;The Greenlight Team&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+{{end}}</code></pre>
+
+<h3>22.2 · Additional activation tokens</h3>
+<p><code>POST /v1/tokens/activation</code> accepts an email, checks the user exists and is not activated, generates a three-day activation token and sends it to the stored address. Multiple activation tokens may coexist; successful activation must delete <em>all</em> activation tokens for that user. This shares the existing <code>PUT /v1/users/activated</code> workflow.</p>
+<pre class="file"><span class="bar">Activation email · book listing</span><code>{{define &quot;subject&quot;}}Activate your Greenlight account{{end}}
+{{define &quot;plainBody&quot;}}
+Hi,
+Please send a `PUT /v1/users/activated` request with the following JSON body to activate your account:
+{&quot;token&quot;: &quot;{{.activationToken}}&quot;}
+Please note that this is a one-time use token and it will expire in 3 days.
+Thanks,
+The Greenlight Team
+{{end}}
+{{define &quot;htmlBody&quot;}}
+&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot; /&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;p&gt;Hi,&lt;/p&gt;
+    &lt;p&gt;Please send a &lt;code&gt;PUT /v1/users/activated&lt;/code&gt; request with the following JSON body to activate your account:&lt;/p&gt;
+    &lt;pre&gt;&lt;code&gt;
+    {&quot;token&quot;: &quot;{{.activationToken}}&quot;}
+    &lt;/code&gt;&lt;/pre&gt;
+    &lt;p&gt;Please note that this is a one-time use token and it will expire in 3 days.&lt;/p&gt;
+    &lt;p&gt;Thanks,&lt;/p&gt;
+    &lt;p&gt;The Greenlight Team&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+{{end}}</code></pre>
+<pre class="file"><span class="bar">cmd/api/ch22.go · stage implementation</span><code>package main
+
+import (
+	&quot;errors&quot;
+	&quot;expvar&quot;
+	&quot;github.com/julienschmidt/httprouter&quot;
+	&quot;greenlight.alexedwards.net/internal/data&quot;
+	&quot;greenlight.alexedwards.net/internal/validator&quot;
+	&quot;net/http&quot;
+	&quot;time&quot;
+)
+
+func (app *application) routesV22() http.Handler {
+	router := httprouter.New()
+	router.NotFound = http.HandlerFunc(app.notFoundResponse)
+	router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
+
+	router.HandlerFunc(http.MethodGet, &quot;/v1/healthcheck&quot;, app.healthcheckJSONHandler)
+	router.HandlerFunc(http.MethodGet, &quot;/v1/movies&quot;, app.requirePermission(&quot;movies:read&quot;, app.listMoviesHandlerV9))
+	router.HandlerFunc(http.MethodPost, &quot;/v1/movies&quot;, app.requirePermission(&quot;movies:write&quot;, app.createMovieHandlerV7))
+	router.HandlerFunc(http.MethodGet, &quot;/v1/movies/:id&quot;, app.requirePermission(&quot;movies:read&quot;, app.showMovieHandlerV7))
+	router.HandlerFunc(http.MethodPatch, &quot;/v1/movies/:id&quot;, app.requirePermission(&quot;movies:write&quot;, app.updateMovieHandlerV8))
+	router.HandlerFunc(http.MethodDelete, &quot;/v1/movies/:id&quot;, app.requirePermission(&quot;movies:write&quot;, app.deleteMovieHandlerV7))
+	router.HandlerFunc(http.MethodPost, &quot;/v1/users&quot;, app.registerUserHandler)
+	router.HandlerFunc(http.MethodPut, &quot;/v1/users/activated&quot;, app.activateUserHandler)
+	router.HandlerFunc(http.MethodPost, &quot;/v1/tokens/authentication&quot;, app.createAuthenticationTokenHandler)
+	router.HandlerFunc(http.MethodPut, &quot;/v1/users/password&quot;, app.updateUserPasswordV22)
+	router.HandlerFunc(http.MethodPost, &quot;/v1/tokens/password-reset&quot;, app.requestResetV22)
+	router.HandlerFunc(http.MethodPost, &quot;/v1/tokens/activation&quot;, app.requestActivationV22)
+	router.Handler(http.MethodGet, &quot;/debug/vars&quot;, expvar.Handler())
+
+	return app.metrics(app.recoverPanic(app.enableCORS(app.rateLimit(app.authenticate(router)))))
+}
+
+// The appendix&#x27;s optional stateful-token workflows are isolated to /ch22.
+func (app *application) requestResetV22(w http.ResponseWriter, r *http.Request) {
+	app.issueEmailTokenV22(w, r, true)
+}
+func (app *application) requestActivationV22(w http.ResponseWriter, r *http.Request) {
+	app.issueEmailTokenV22(w, r, false)
+}
+func (app *application) issueEmailTokenV22(w http.ResponseWriter, r *http.Request, reset bool) {
+	var input struct {
+		Email string `json:&quot;email&quot;`
+	}
+	if err := app.readJSON(w, r, &amp;input); err != nil {
+		app.badRequestResponse(w, r, err)
+		return
+	}
+	v := validator.New()
+	data.ValidateEmail(v, input.Email)
+	if !v.Valid() {
+		app.failedValidationResponse(w, r, v.Errors)
+		return
+	}
+	user, err := app.models.Users.GetByEmail(input.Email)
+	if err != nil {
+		if errors.Is(err, data.ErrRecordNotFound) {
+			v.AddError(&quot;email&quot;, &quot;no matching email address found&quot;)
+			app.failedValidationResponse(w, r, v.Errors)
+		} else {
+			app.serverErrorResponse(w, r, err)
+		}
+		return
+	}
+	if reset &amp;&amp; !user.Activated {
+		v.AddError(&quot;email&quot;, &quot;user account must be activated&quot;)
+		app.failedValidationResponse(w, r, v.Errors)
+		return
+	}
+	if !reset &amp;&amp; user.Activated {
+		v.AddError(&quot;email&quot;, &quot;user has already been activated&quot;)
+		app.failedValidationResponse(w, r, v.Errors)
+		return
+	}
+	scope, ttl, template, key, message := data.ScopeActivation, 3*24*time.Hour, &quot;token_activation.tmpl&quot;, &quot;activationToken&quot;, &quot;an email will be sent to you containing activation instructions&quot;
+	if reset {
+		scope, ttl, template, key, message = data.ScopePasswordReset, 45*time.Minute, &quot;token_password_reset.tmpl&quot;, &quot;passwordResetToken&quot;, &quot;an email will be sent to you containing password reset instructions&quot;
+	}
+	token, err := app.models.Tokens.New(user.ID, ttl, scope)
+	if err != nil {
+		app.serverErrorResponse(w, r, err)
+		return
+	}
+	app.background(func() {
+		if err := app.mailer.Send(user.Email, template, map[string]interface{}{key: token.Plaintext}); err != nil {
+			app.logger.PrintError(err, nil)
+		}
+	})
+	if err = app.writeJSON(w, http.StatusAccepted, envelope{&quot;message&quot;: message}, nil); err != nil {
+		app.serverErrorResponse(w, r, err)
+	}
+}
+func (app *application) updateUserPasswordV22(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Password string `json:&quot;password&quot;`
+		Token    string `json:&quot;token&quot;`
+	}
+	if err := app.readJSON(w, r, &amp;input); err != nil {
+		app.badRequestResponse(w, r, err)
+		return
+	}
+	v := validator.New()
+	data.ValidatePasswordPlaintext(v, input.Password)
+	data.ValidateTokenPlaintext(v, input.Token)
+	if !v.Valid() {
+		app.failedValidationResponse(w, r, v.Errors)
+		return
+	}
+	user, err := app.models.Users.GetForToken(data.ScopePasswordReset, input.Token)
+	if err != nil {
+		if errors.Is(err, data.ErrRecordNotFound) {
+			v.AddError(&quot;token&quot;, &quot;invalid or expired password reset token&quot;)
+			app.failedValidationResponse(w, r, v.Errors)
+		} else {
+			app.serverErrorResponse(w, r, err)
+		}
+		return
+	}
+	if err = user.Password.Set(input.Password); err != nil {
+		app.serverErrorResponse(w, r, err)
+		return
+	}
+	if err = app.models.Users.Update(user); err != nil {
+		if errors.Is(err, data.ErrEditConflict) {
+			app.editConflictResponse(w, r)
+		} else {
+			app.serverErrorResponse(w, r, err)
+		}
+		return
+	}
+	if err = app.models.Tokens.DeleteAllForUser(data.ScopePasswordReset, user.ID); err != nil {
+		app.serverErrorResponse(w, r, err)
+		return
+	}
+	if err = app.writeJSON(w, http.StatusOK, envelope{&quot;message&quot;: &quot;your password was successfully reset&quot;}, nil); err != nil {
+		app.serverErrorResponse(w, r, err)
+	}
+}</code></pre>
+
+<h3>22.3 · Authentication with JSON Web Tokens</h3>
+<p>A JWT contains signed, base64url-encoded claims; it is not encrypted, so do not put secrets in the payload. The appendix uses <code>github.com/pascaldekloe/jwt</code> with HMAC-SHA256 for a single application, a secret with at least 32 bytes of entropy, and a 24-hour validity window. For separate issuers and consumers, asymmetric signing can keep the private key with the issuer. Protect the signing key and do not use the book&rsquo;s example secret.</p>
+<p>After validating credentials, set subject to the user ID, issued-at, not-before, expiry, issuer and audience; sign the claims. On each bearer request verify the signature and permitted algorithm, validity time, issuer and audience before trusting the subject; parse the ID, fetch the user, and apply the existing authorization checks. The book emphasizes that JWTs add complexity here, still require a user lookup, and lose the simple per-token revocation of stateful tokens. They are an alternative implementation, not an automatic upgrade; delegated authentication is one useful scenario.</p>
+<pre class="file"><span class="bar">Book excerpt · create signed claims</span><code>// Create a JWT claims struct containing the user ID as the subject, with an issued
+    // time of now and validity window of the next 24 hours. We also set the issuer and
+    // audience to a unique identifier for our application.
+    var claims jwt.Claims
+    claims.Subject = strconv.FormatInt(user.ID, 10)
+    claims.Issued = jwt.NewNumericTime(time.Now())
+    claims.NotBefore = jwt.NewNumericTime(time.Now())
+    claims.Expires = jwt.NewNumericTime(time.Now().Add(24 * time.Hour))
+    claims.Issuer = &quot;greenlight.alexedwards.net&quot;
+
+    claims.Audiences = []string{&quot;greenlight.alexedwards.net&quot;}
+    // Sign the JWT claims using the HMAC-SHA256 algorithm and the secret key from the
+    // application config. This returns a []byte slice containing the JWT as a base64-
+    // encoded string.
+    jwtBytes, err := claims.HMACSign(jwt.HS256, []byte(app.config.jwt.secret))
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+        return
+    }
+    // Convert the []byte slice to a string and return it in a JSON response.
+    err = app.writeJSON(w, http.StatusCreated, envelope{&quot;authentication_token&quot;: string(jwtBytes)}, nil)
+    if err != nil {
+        app.serverErrorResponse(w, r, err)
+    }
+}
+...</code></pre>
+<pre class="file"><span class="bar">Book excerpt · verify claims</span><code>// Parse the JWT and extract the claims. This will return an error if the JWT
+        // contents doesn&#x27;t match the signature (i.e. the token has been tampered with)
+        // or the algorithm isn&#x27;t valid.
+        claims, err := jwt.HMACCheck([]byte(token), []byte(app.config.jwt.secret))
+        if err != nil {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+}
+
+        }
+        // Check if the JWT is still valid at this moment in time.
+        if !claims.Valid(time.Now()) {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+        }
+        // Check that the issuer is our application.
+        if claims.Issuer != &quot;greenlight.alexedwards.net&quot; {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+        }
+        // Check that our application is in the expected audiences for the JWT.
+        if !claims.AcceptAudience(&quot;greenlight.alexedwards.net&quot;) {
+            app.invalidAuthenticationTokenResponse(w, r)
+            return
+        }
+        // At this point, we know that the JWT is all OK and we can trust the data in
+        // it. We extract the user ID from the claims subject and convert it from a
+        // string into an int64.
+        userID, err := strconv.ParseInt(claims.Subject, 10, 64)
+        if err != nil {
+            app.serverErrorResponse(w, r, err)
+            return
+        }</code></pre>
+
+<p class="small">The live stage deliberately retains the book&rsquo;s stateful authentication; the JWT alternative above is explained but not enabled or represented as a live JWT implementation.</p>
+<h3>22.4 · JSON encoding nuances</h3>
+<ul><li>A nil slice encodes as <code>null</code>, an initialized empty slice as <code>[]</code>.</li><li>With <code>encoding/json</code> and <code>omitempty</code>, zero-valued structs (including <code>time.Time</code>) are not omitted; a nil pointer to a struct can be omitted.</li><li>Invalid JSON tag names, including non-ASCII punctuation such as the euro sign, are ignored. Integer map keys and keys implementing <code>encoding.TextMarshaler</code> become strings.</li><li>By default strings escape <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code>; <code>Encoder.SetEscapeHTML(false)</code> disables this. Float trailing zeroes are not retained.</li><li>Pre-encoded strings are escaped and byte slices are base64-encoded; use <code>json.RawMessage</code> for embedded JSON and <code>json.Valid</code> to check it.</li><li>When no <code>MarshalJSON</code> exists, <code>MarshalText</code> is a fallback and produces a JSON string. Pointer-receiver marshaling depends on whether the encoder has an addressable value; use a value receiver when appropriate.</li></ul>
+<pre class="file"><span class="bar">Book examples · slices and arrays</span><code>var nilSlice []string
+emptySlice := []string{}
+m := map[string][]string{
+    &quot;nilSlice&quot;:   nilSlice,
+    &quot;emptySlice&quot;: emptySlice,
+}
+Will encode to the following JSON:
+{&quot;emptySlice&quot;:[],&quot;nilSlice&quot;:null}</code></pre>
+
+<h3>22.5 · JSON decoding nuances</h3>
+<p>Decoding into a fixed array silently discards excess input elements and zero-fills remaining slots. Use <code>json.RawMessage</code> to defer decoding irrelevant or variable parts. Decoding into <code>interface{}</code> produces bool, string, float64, <code>[]interface{}</code>, <code>map[string]interface{}</code> or nil; <code>Decoder.UseNumber()</code> preserves numbers as <code>json.Number</code> for explicit integer conversion. <code>json:"-"</code> ignores a field; <code>omitempty</code> affects encoding, not decoding.</p>
+<pre class="file"><span class="bar">Book example · fixed arrays</span><code>js := `[1, 2, 3]`
+var tooShortArray [2]int
+err := json.NewDecoder(strings.NewReader(js)).Decode(&amp;tooShortArray)
+if err != nil {
+    log.Fatal(err)
+}
+var tooLongArray [4]int
+err = json.NewDecoder(strings.NewReader(js)).Decode(&amp;tooLongArray)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Printf(&quot;tooShortArray: %v\n&quot;, tooShortArray)
+fmt.Printf(&quot;tooLongArray: %v\n&quot;, tooLongArray)
+Will print out:
+tooShortArray: [1 2]
+tooLongArray: [1 2 3 0]</code></pre>
+<pre class="file"><span class="bar">Book example · preserving JSON numbers</span><code>js := `10`
+var n interface{}
+dec := json.NewDecoder(strings.NewReader(js))
+dec.UseNumber() // Call the UseNumber() method on the decoder before using it.
+err := dec.Decode(&amp;n)
+if err != nil {
+    log.Fatal(err)
+}
+// Type assert the interface{} value to a json.Number, and then call the Int64() method
+// to get the number as a Go int64.
+nInt64, err := n.(json.Number).Int64()
+if err != nil {
+    log.Fatal(err)
+}
+// Likewise, you can use the String() method to get the number as a Go string.
+nString := n.(json.Number).String()
+fmt.Printf(&quot;type: %T; value: %v\n&quot;, n, n)
+fmt.Printf(&quot;type: %T; value: %v\n&quot;, nInt64, nInt64)
+fmt.Printf(&quot;type: %T; value: %v\n&quot;, nString, nString)
+This will print out:
+
+type: json.Number; value: 10
+type: int64; value: 10
+type: string; value: 10</code></pre>
+
+<h3>22.6 · Request context timeouts</h3>
+<p>Derive a deadline with <code>context.WithTimeout(r.Context(), ...)</code>, defer cancellation, and pass the context through model calls. Client disconnects, HTTP/2 cancellation and returning from the handler cancel the request context; this can stop expensive SQL early, but a PostgreSQL cancellation may look like a deadline error. Inspect <code>ctx.Err()</code> to distinguish <code>context.Canceled</code> from <code>context.DeadlineExceeded</code>, and wrap it where appropriate so handlers can use <code>errors.Is</code>. If both occur, the first wins. Background work that must outlive the response needs an independent context and its own deadline.</p>
+<pre class="file"><span class="bar">Book excerpt · request context</span><code>func (app *application) exampleHandler(w http.ResponseWriter, r *http.Request) {
+    ...
+    // Create a context.Context with a one-second timeout deadline and which has the
+    // request context as the &#x27;parent&#x27;.
+    ctx, cancel := context.WithTimeout(r.Context(), time.Second)
+    defer cancel()
+    // Pass the context on to the Get() method.
+    example, err := app.models.Example.Get(ctx, id)
+    if err != nil {
+        switch {
+        case errors.Is(err, data.ErrNotFound):
+            app.notFoundResponse(w, r)
+        default:
+            app.serverErrorResponse(w, r, err)
+        }
+        return
+    }
+    ...
+}</code></pre>
+<pre class="file"><span class="bar">Book excerpt · database cancellation</span><code>func (m ExampleModel) Get(ctx context.Context, id int64) (*Example, error) {
+    query := `SELECT ... FROM examples WHERE id = $1`
+    var example Example
+    err := m.DB.QueryRowContext(ctx, query, id).Scan(...)
+    if err != nil {
+        switch {
+        case err.Error() == &quot;pq: canceling statement due to user request&quot;:
+            // Wrap the error with ctx.Err().
+            return nil, fmt.Errorf(&quot;%v: %w&quot;, err, ctx.Err())
+        case errors.Is(err, sql.ErrNoRows):
+            return nil, ErrNotFound
+        default:
+            return nil, err
+        }
+    }
+    return &amp;example, nil
+}</code></pre>
+
+<div class="callout"><strong>Demo scope:</strong> <code>/ch22</code> adds the book&rsquo;s two token request endpoints and password reset endpoint to the existing stateful-authentication stage. Email delivery requires the configured SMTP server. JWT authentication and the alternate context strategy are explanatory examples, not changes to the running authentication middleware or database models. All older stages and plain paths remain unchanged.</div>
+<p class="small muted">This is the book&rsquo;s final chapter.</p>
+</section>
+
 <!-- ==================== TAKEAWAYS ==================== -->
 <section class="card" id="takeaways">
   <h2>Key takeaways</h2>
@@ -12485,6 +12855,8 @@ production/configure/caddyfile:
     <li><strong>Operational side:</strong> metrics are collected but not interpreted — spot-check manually, script periodic fetches with anomaly alerts, or feed Prometheus for real-time graphs; expvar is the integration platform either way. Load-test with <code>hey</code> (<code>-limiter-enabled=false</code> unless you <em>want</em> 429s) and watch goroutines/pool/counters respond.</li>
   </ul>
 
+  <h3>Chapter 22</h3>
+  <ul><li>Scoped expiring tokens support reset and activation; JWTs trade revocability for stateless claims; JSON and request contexts have important edge cases.</li></ul>
   <h3>Chapter 21</h3>
   <ul><li>Provision and harden a server, deploy a binary and migrations, run it with systemd, and put a reverse proxy with HTTPS in front. Block public debug endpoints and use an SSH tunnel for private access.</li></ul>
   <h3>Chapter 20</h3>
@@ -12501,7 +12873,7 @@ production/configure/caddyfile:
 <!-- ==================== LIVE DEMO ==================== -->
 <section class="card" id="demo">
   <h2>▶ Live demo <span class="pill live">LIVE</span></h2>
-  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>twenty stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch21</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. And from chapter 18 the API can <strong>relax the same-origin policy</strong>: the <code>/ch18</code> stage runs <code>enableCORS()</code> early in its chain (so even rate-limited responses carry CORS headers) against a <code>-cors-trusted-origins</code> safelist, and its <em>cors-flow</em> button replays trusted, untrusted and preflight cross-origin requests exactly the way a browser would send them. And from chapter 19 the server exposes <strong>runtime metrics</strong>: the <code>/ch19</code> stage adds <code>GET /debug/vars</code> (the <code>expvar</code> handler) plus the <code>metrics()</code> middleware counting requests, responses, processing time and every status code — its <em>metrics-flow</em> button drives a scripted mix (200/404/401/422 plus a rate-limit burst of 429s) and shows the counters move. And from chapter 20 the server proves the <strong>build pipeline</strong>: the <code>/ch20</code> stage (no route changes — it reuses the chapter-19 chain) adds a <em>build-info</em> button showing the <code>git describe</code> + linker flags the Makefile burns in, a <em>build</em> button that really compiles native and linux/amd64 binaries with <code>-X</code> burn-in and prints the binary&rsquo;s <code>-version</code> output, and an <em>audit</em> button running <code>go mod verify</code> + <code>go fmt</code> + <code>go vet</code> + <code>go test -race</code> live. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
+  <p class="muted">This page is being served <strong>by the actual Go program built from these chapters</strong> (source in <code style="background:#1d2733;border-color:#33465c;color:#9fd0ff">demo/</code> — the book&rsquo;s <code>main.go</code>, <code>routes.go</code>, <code>healthcheck.go</code>, <code>movies.go</code>, <code>helpers.go</code>, <code>errors.go</code>, <code>internal/data</code> and <code>internal/validator</code> packages, compiled and running right now — <strong>connected to a real PostgreSQL 16.2</strong> whose <code>movies</code> table and CHECK constraints were created by running the chapter&rsquo;s own migration files with <code>migrate</code> v4.14.1). The server runs <strong>twenty-one stages side by side</strong>: plain paths serve the chapter-2 behavior, and the demo-only <code>/ch3</code>–<code>/ch22</code> prefixes dispatch to those chapters&rsquo; stages — in the book the paths are plain, the prefixes just let you compare the chapters live. From <code>/ch7</code> onward the stages perform <strong>real database CRUD</strong>; from <code>/ch8</code> the model runs every query under a <strong>3-second context timeout</strong> and updates are guarded by <strong>optimistic locking</strong>; from <code>/ch9</code> the <code>GET /v1/movies</code> endpoint gains <strong>full list control</strong> — validated query strings, full-text search, sorting and paginated metadata over the four sample movies; and from <code>/ch10</code> the router is wrapped in <strong>panic-recovery middleware</strong> while the server log itself (below) turns into <strong>structured JSON</strong> — level, time, message, properties, stack trace; from <code>/ch11</code> every endpoint sits behind a <strong>per-IP token-bucket rate limiter</strong> (2 req/s, burst 4) — which is also active on the plain paths, exactly as the book wires it. <strong>If a click comes back with <code>429 rate limit exceeded</code>, that&rsquo;s the limiter working</strong> — the bucket refills two tokens per second. And since chapter 12 the server itself shuts down <strong>gracefully</strong> on SIGINT/SIGTERM — but signaling <em>this</em> live server would kill the preview, so the chapter-12 buttons spawn a short-lived <strong>child instance of the same binary</strong> on a side port and run the book&rsquo;s signal experiments against it, returning the child&rsquo;s log. And from chapter 13 there&rsquo;s a real <strong>users table</strong> — the <code>/ch13</code> stage registers actual accounts through <code>POST /v1/users</code> (bcrypt-hashed passwords, <code>citext</code> duplicate detection); its <em>reset</em> button empties the table first, since the book starts registration demos from an empty table. And from chapter 14 the server can actually <strong>send email</strong>: the <code>/ch14</code> stage answers <code>POST /v1/users</code> with <strong>202 Accepted</strong> and dispatches the welcome email to a <strong>built-in SMTP catcher</strong> on <code>:2525</code> — browse the rendered messages at <strong><code>/demo/emails</code></strong>, and watch graceful shutdown <strong>wait for background emails</strong> via the <code>/ch14/demo/bg-shutdown</code> child-process experiment. And from chapter 15 that welcome email carries a <strong>one-time activation token</strong>: register on the <code>/ch15</code> stage, read the 26-character token out of <code>/demo/emails</code>, and activate with <code>PUT /v1/users/activated</code> — or watch the <em>entire</em> workflow (register → token from the inbox → activate → single-use rejected → tokens table and users row before/after) in one click with <code>/ch15/demo/activate-flow</code>. And from chapter 18 the API can <strong>relax the same-origin policy</strong>: the <code>/ch18</code> stage runs <code>enableCORS()</code> early in its chain (so even rate-limited responses carry CORS headers) against a <code>-cors-trusted-origins</code> safelist, and its <em>cors-flow</em> button replays trusted, untrusted and preflight cross-origin requests exactly the way a browser would send them. And from chapter 19 the server exposes <strong>runtime metrics</strong>: the <code>/ch19</code> stage adds <code>GET /debug/vars</code> (the <code>expvar</code> handler) plus the <code>metrics()</code> middleware counting requests, responses, processing time and every status code — its <em>metrics-flow</em> button drives a scripted mix (200/404/401/422 plus a rate-limit burst of 429s) and shows the counters move. And from chapter 20 the server proves the <strong>build pipeline</strong>: the <code>/ch20</code> stage (no route changes — it reuses the chapter-19 chain) adds a <em>build-info</em> button showing the <code>git describe</code> + linker flags the Makefile burns in, a <em>build</em> button that really compiles native and linux/amd64 binaries with <code>-X</code> burn-in and prints the binary&rsquo;s <code>-version</code> output, and an <em>audit</em> button running <code>go mod verify</code> + <code>go fmt</code> + <code>go vet</code> + <code>go test -race</code> live. Click any request below and the response comes back live from the server, exactly as it does with curl.</p>
 
   <h3>Chapter 2 stage — plain text</h3>
   <div class="btnrow">
@@ -12725,6 +13097,14 @@ production/configure/caddyfile:
     <button class="btn primary" data-m="POST" data-p="/ch21/demo/proxy-flow">POST proxy flow</button>
     <button class="btn" data-m="GET" data-p="/ch21/no-such-route">GET missing route → 404</button>
   </div>
+  <h3>Chapter 22 stage — account token workflows</h3>
+  <p class="small muted">These requests use the real database and configured mailer. Example invalid requests show validation without changing an account; use an existing account and emailed token to exercise the full flow.</p>
+  <div class="btnrow">
+    <button class="btn" data-m="POST" data-p="/ch22/v1/tokens/password-reset" data-b='{"email":"not-an-email"}'>POST password reset → validation</button>
+    <button class="btn" data-m="POST" data-p="/ch22/v1/tokens/activation" data-b='{"email":"not-an-email"}'>POST activation token → validation</button>
+    <button class="btn" data-m="PUT" data-p="/ch22/v1/users/password" data-b='{"password":"short","token":"bad"}'>PUT password → validation</button>
+    <button class="btn" data-m="GET" data-p="/ch22/v1/healthcheck">GET chapter 22 healthcheck</button>
+  </div>
   <pre class="resp" id="resp">Response will appear here — pick an endpoint above. ↑</pre>
 
   <h3>Server log <span class="pill ok">/demo/logs</span></h3>
@@ -12894,9 +13274,10 @@ $ curl localhost:4000/ch20/demo/audit                          # demo-only: go m
 
 <footer>
   <div class="wrap">
+    <p>Chapter 22 demo-only stage: <code>/ch22</code> isolates the optional account token endpoints; JWT authentication and request-context changes are not enabled.</p>
     <p>Chapter 21 demo-only additions: <code>/ch21</code> stage, <code>/ch21/proxy/</code> simulation, and <code>/ch21/demo/caddyfile</code>, <code>/ch21/demo/headers</code> and <code>/ch21/demo/proxy-flow</code>. Production files in <code>demo/remote/</code> and Makefile rules are historical examples, not run by the demo.</p>
-    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) and Chapter 17 <em>Permission-based Authorization</em> (pp. 370–393) and Chapter 18 <em>Cross Origin Requests</em> (pp. 394–423) and Chapter 19 <em>Metrics</em> (pp. 424–451) and Chapter 20 <em>Building, Versioning and Quality Control</em> (pp. 452–499) and Chapter 21 <em>Deployment and Hosting</em> (pp. 500–545) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13, 16 and 17 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails; chapter 18 includes ten figures — browser and developer-tools screenshots; chapter 19 includes eight figures — expvar JSON views captured in the browser; chapter 20 includes no figures — it is text-only; chapter 21 includes 22 deployment and browser screenshots.)</p>
-    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch21</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-17 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code> + the <code>movies:read</code> grant on registration), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code> + the <code>requirePermission</code> → <code>requireActivatedUser</code> → <code>requireAuthenticatedUser</code> chain), the new <code>internal/data/permissions.go</code>, <code>cmd/api/tokens.go</code>, <code>cmd/api/context.go</code> and <code>cmd/api/ch17.go</code> (migration <code>000006</code> applied) and <code>cmd/api/ch18.go</code> (the final <code>enableCORS()</code> chain + the scripted CORS matrix, plus the book&rsquo;s <code>-cors-trusted-origins</code> <code>flag.Func</code> in <code>main.go</code> and the two <code>cmd/examples/cors/</code> example webpages) and <code>cmd/api/ch19.go</code> (the <code>metrics()</code> stage chain, <code>GET /debug/vars</code> and the expvar demo endpoints) and <code>cmd/api/ch20.go</code> (the build/audit demo endpoints that shell out to git and <code>go build</code> exactly as the Makefile does), plus the book&rsquo;s <code>demo/Makefile</code>, the git-ignored <code>demo/.envrc</code> and the <code>vendor/</code> tree produced by <code>go mod vendor</code> — used by the <code>/ch15</code>–<code>/ch20</code> stages, with demo-only <code>/ch16/demo/whoami</code>, <code>/ch16/demo/auth-flow</code>, <code>/ch17/demo/seed</code>, <code>/ch17/demo/permissions</code> and <code>/ch17/demo/authz-flow</code> and <code>/ch18/demo/cors-flow</code> + <code>/ch18/demo/origins</code> and <code>/ch19/demo/summary</code> + <code>/ch19/demo/reset</code> + <code>/ch19/demo/metrics-flow</code> and <code>/ch20/demo/build-info</code> + <code>/ch20/demo/build</code> + <code>/ch20/demo/audit</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all six third-party dependencies (now including <code>github.com/tomasen/realip</code> for chapter 20) live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
+    <p>Summary generated from <strong>Let&rsquo;s Go Further</strong> by Alex Edwards (© 2021, v1.0.0) — Chapter 1 <em>Introduction</em> (pp. 6–10), Chapter 2 <em>Getting Started</em> (pp. 11–30), Chapter 3 <em>Sending JSON Responses</em> (pp. 31–73), Chapter 4 <em>Parsing JSON Requests</em> (pp. 74–103), Chapter 5 <em>Database Setup and Configuration</em> (pp. 104–122), Chapter 6 <em>SQL Migrations</em> (pp. 123–132), Chapter 7 <em>CRUD Operations</em> (pp. 134–163), Chapter 8 <em>Advanced CRUD Operations</em> (pp. 164–187) and Chapter 9 <em>Filtering, Sorting, and Pagination</em> (pp. 188–231), Chapter 10 <em>Structured Logging and Error Handling</em> (pp. 233–246) and Chapter 11 <em>Rate Limiting</em> (pp. 247–261) and Chapter 12 <em>Graceful Shutdown</em> (pp. 262–274) and Chapter 13 <em>User Model Setup and Registration</em> (pp. 275–292) and Chapter 14 <em>Sending Emails</em> (pp. 293–321) and Chapter 15 <em>User Activation</em> (pp. 322–346) and Chapter 16 <em>Authentication</em> (pp. 347–369) and Chapter 17 <em>Permission-based Authorization</em> (pp. 370–393) and Chapter 18 <em>Cross Origin Requests</em> (pp. 394–423) and Chapter 19 <em>Metrics</em> (pp. 424–451) and Chapter 20 <em>Building, Versioning and Quality Control</em> (pp. 452–499) and Chapter 21 <em>Deployment and Hosting</em> (pp. 500–545) and Chapter 22 <em>Appendices</em> (pp. 546–582) of the PDF stored in this repository. All code listings and browser screenshots are reproduced from the book for study purposes. (Chapters 4–13, 16 and 17 contain no figures in the book — only code and terminal output; chapters 14–15 include seven figures — Mailtrap screenshots and captured emails; chapter 18 includes ten figures — browser and developer-tools screenshots; chapter 19 includes eight figures — expvar JSON views captured in the browser; chapter 20 includes no figures — it is text-only; chapter 21 includes 22 deployment and browser screenshots; chapter 22 contains no figures.)</p>
+    <p>The live demo runs the book&rsquo;s Greenlight code (Go + <code>httprouter</code> v1.3.0 + <code>lib/pq</code>) from the <code>demo/</code> directory of this branch — chapter-2 behavior on the plain paths, stages <code>/ch3</code> through <code>/ch22</code> under their prefixes (the book&rsquo;s handlers are suffixed per stage in <code>demo/cmd/api/ch3.go</code>–<code>ch11.go</code> — chapter 12 adds no handlers, chapter 13 keeps a synchronous 201 <code>registerUserHandlerV13</code>, chapter 14 keeps <code>registerUserHandlerV14</code> (background-202 + the legacy token-less <code>user_welcome_v14.tmpl</code>), and the shared files hold the chapter-17 final — <code>users.go</code> (activation token + background email + <code>PUT /v1/users/activated</code> + <code>AnonymousUser</code> + the <code>movies:read</code> grant on registration), <code>tokens.go</code> (activation <em>and</em> authentication scopes with JSON tags), <code>middleware.go</code> (<code>authenticate()</code> + the <code>requirePermission</code> → <code>requireActivatedUser</code> → <code>requireAuthenticatedUser</code> chain), the new <code>internal/data/permissions.go</code>, <code>cmd/api/tokens.go</code>, <code>cmd/api/context.go</code> and <code>cmd/api/ch17.go</code> (migration <code>000006</code> applied) and <code>cmd/api/ch18.go</code> (the final <code>enableCORS()</code> chain + the scripted CORS matrix, plus the book&rsquo;s <code>-cors-trusted-origins</code> <code>flag.Func</code> in <code>main.go</code> and the two <code>cmd/examples/cors/</code> example webpages) and <code>cmd/api/ch19.go</code> (the <code>metrics()</code> stage chain, <code>GET /debug/vars</code> and the expvar demo endpoints) and <code>cmd/api/ch20.go</code> (the build/audit demo endpoints that shell out to git and <code>go build</code> exactly as the Makefile does), plus the book&rsquo;s <code>demo/Makefile</code>, the git-ignored <code>demo/.envrc</code> and the <code>vendor/</code> tree produced by <code>go mod vendor</code> — used by the <code>/ch15</code>–<code>/ch20</code> stages, with demo-only <code>/ch16/demo/whoami</code>, <code>/ch16/demo/auth-flow</code>, <code>/ch17/demo/seed</code>, <code>/ch17/demo/permissions</code> and <code>/ch17/demo/authz-flow</code> and <code>/ch18/demo/cors-flow</code> + <code>/ch18/demo/origins</code> and <code>/ch19/demo/summary</code> + <code>/ch19/demo/reset</code> + <code>/ch19/demo/metrics-flow</code> and <code>/ch20/demo/build-info</code> + <code>/ch20/demo/build</code> + <code>/ch20/demo/audit</code> — letting all stages coexist), all connected to a real PostgreSQL 16.2 whose schema — including the chapter-9 <strong>GIN indexes</strong> and the chapter-13 <strong>users table</strong> — was built by running <code>demo/migrations/</code> with the real <code>migrate</code> v4.14.1 tool, rate-limited by the book&rsquo;s chapter-11 middleware using <code>golang.org/x/time/rate</code>, hashing passwords with the book&rsquo;s chapter-13 <code>golang.org/x/crypto/bcrypt</code> and sending mail with the book&rsquo;s chapter-14 <code>github.com/go-mail/mail/v2</code> (+ <code>gopkg.in/alexcesaro/quotedprintable.v3</code>) — all six third-party dependencies (now including <code>github.com/tomasen/realip</code> for chapter 20) live in <code>demo/third_party/</code> because this sandbox can&rsquo;t reach proxy.golang.org, and shut down gracefully via the book&rsquo;s chapter-12 <code>app.serve()</code> signal handling — with clearly-marked demo-only additions: serving this page at <code>/</code>, the request log at <code>/demo/logs</code>, the stage prefixes, the <code>/ch5/demo/db</code> + <code>/ch6/demo/migrations</code> inspection endpoints, <code>/ch7/demo/reset</code> (the book seeds its four sample movies by hand with curl), the <code>/ch8/demo/edit-conflict</code> + <code>/ch8/demo/timeout</code> demonstrations, the <code>/ch9</code> list stage with its own <code>reset</code>, the <code>/ch10</code> stage&rsquo;s <code>demo/panic</code> + <code>demo/error</code> endpoints, the <code>/ch11</code> stage&rsquo;s <code>demo/burst</code> loop, the <code>/ch12</code> <code>demo/shutdown</code> + <code>demo/sigkill</code> experiments (run against short-lived child processes of the same binary), and the <code>/ch13</code> users-table <code>reset</code>, the chapter-14 <strong>in-process SMTP catcher</strong> on <code>:2525</code> (env-gated <code>GREENLIGHT_SMTP_CATCHER</code>) with the <code>/demo/emails</code> inbox, the <code>/ch14/demo/bg-shutdown</code> SIGTERM-against-a-child experiment (with demo-only <code>GREENLIGHT_MAIL_DELAY</code> stretching the background send so the shutdown pause is visible), the <code>GREENLIGHT_DEMO_STAGE</code> child router switch, the chapter-15 <code>/ch15/demo/activate-flow</code> scripted workflow + <code>/ch15/demo/tokens</code> table inspection + legacy <code>user_welcome_v14.tmpl</code> (the structured <code>internal/jsonlog</code> logger, <code>recoverPanic()</code>, <code>rateLimit()</code> and graceful-shutdown code themselves are the book&rsquo;s, wired process-wide).</p>
   </div>
 </footer>
 
