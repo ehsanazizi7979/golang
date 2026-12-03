@@ -1,0 +1,24 @@
+{{define "nav"}}
+    <nav>
+        <div>
+            <a href='/auth/'>Home</a>
+            <!-- 11.6: only authenticated users may see the create link -->
+            {{if .IsAuthenticated}}
+                <a href='/auth/snippet/create'>Create snippet</a>
+            {{end}}
+        </div>
+        <div>
+            {{if .IsAuthenticated}}
+                <form action='/auth/user/logout' method='POST'>
+                    <!-- 11.7: the logout form appears on every page, so its
+                    CSRF token has to be on every page too -->
+                    <input type='hidden' name='csrf_token' value='{{.CSRFToken}}'>
+                    <button>Logout</button>
+                </form>
+            {{else}}
+                <a href='/auth/user/signup'>Signup</a>
+                <a href='/auth/user/login'>Login</a>
+            {{end}}
+        </div>
+    </nav>
+{{end}}

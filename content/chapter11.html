@@ -1,0 +1,805 @@
+<h2 class="sec" id="ch11" style="margin-top:0">Chapter 11 — User authentication</h2>
+<h3>“Signup, login, logout — and who is allowed to do what”</h3>
+<p class="lead">Chapter 9 gave the application a session: a small bag of data that survives between requests. Chapter 11
+  finally puts something in it that matters — the id of the person making the request. Once that key exists, the app
+  can tell a stranger from a member, and every page can change shape accordingly.</p>
+
+<p>The chapter is one long chain, and each link needs the one before it:</p>
+<ol class="steps">
+  <li>Five new routes, all of them <b>POST</b> when they change state.</li>
+  <li>A <code>users</code> table, and a model with three methods.</li>
+  <li>Signup: validate the form, hash the password, handle the duplicate email.</li>
+  <li>Login: verify the hash, then <code>RenewToken()</code> and <code>Put("authenticatedUserID", id)</code>.</li>
+  <li>Logout: the same two calls in reverse, plus a flash message.</li>
+  <li>Authorization: middleware that redirects anyone who is not signed in, and a nav bar that knows.</li>
+  <li>CSRF: a token in a cookie and a matching hidden field, checked before the handler runs.</li>
+</ol>
+
+<h2 class="sec" id="s111">11.1 · Routes setup</h2>
+<p>Five routes, paired by method. The important decision is in the verbs, not the handlers:</p>
+
+<table>
+  <thead><tr><th>Method &amp; path</th><th>Handler</th><th>Chain</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /user/signup</code></td><td><code>userSignup</code></td><td>dynamic</td></tr>
+    <tr><td><code>POST /user/signup</code></td><td><code>userSignupPost</code></td><td>dynamic</td></tr>
+    <tr><td><code>GET /user/login</code></td><td><code>userLogin</code></td><td>dynamic</td></tr>
+    <tr><td><code>POST /user/login</code></td><td><code>userLoginPost</code></td><td>dynamic</td></tr>
+    <tr><td><code>POST /user/logout</code></td><td><code>userLogoutPost</code></td><td>protected (11.6)</td></tr>
+  </tbody>
+</table>
+
+<p>Every state-changing action is a POST. A <code>GET /user/logout</code> would look tidier in a nav bar, and it would
+  be a bug: any page on the internet can make a browser follow a link or load an image, so a GET that logs someone out
+  lets a third party log them out — and a GET that creates something lets a third party create it. Links read, forms
+  write. The logout link is therefore a one-button form.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code">    dynamic := alice.New(app.sessionManager.LoadAndSave)
+
+    router.Handler(http.MethodGet, <span class="str">"/user/signup"</span>, dynamic.ThenFunc(app.userSignup))
+    router.Handler(http.MethodPost, <span class="str">"/user/signup"</span>, dynamic.ThenFunc(app.userSignupPost))
+
+    router.Handler(http.MethodGet, <span class="str">"/user/login"</span>, dynamic.ThenFunc(app.userLogin))
+    router.Handler(http.MethodPost, <span class="str">"/user/login"</span>, dynamic.ThenFunc(app.userLoginPost))
+
+    <span class="com">// Protected routes get their own chain in section 11.6.</span>
+    router.Handler(http.MethodPost, <span class="str">"/user/logout"</span>, protected.ThenFunc(app.userLogoutPost))</pre>
+</div>
+
+<p>The handlers start as placeholders — four lines of plain text — so the routes can be checked before any of them does
+  anything:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-02}}" alt="A browser at localhost:4000/user/signup showing the plain text: Display a HTML form for signing up a new user…">
+  <figcaption><b>Figure 11.1</b> — the signup placeholder. The route exists before the form does.</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-07}}" alt="A browser at localhost:4000/user/login showing the plain text: Display a HTML form for logging in a user…">
+  <figcaption><b>Figure 11.2</b> — and the same for login.</figcaption>
+</figure>
+
+<p><code>nav.tmpl</code> gains the links at the same time, so there is something to click:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: ui/html/partials/nav.tmpl</span><span class="lang">tmpl</span></div>
+  <pre class="code">&lt;nav&gt;
+    &lt;div&gt;
+        &lt;a href=<span class="str">'/'</span>&gt;Home&lt;/a&gt;
+        &lt;a href=<span class="str">'/snippet/create'</span>&gt;Create snippet&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+        &lt;a href=<span class="str">'/user/signup'</span>&gt;Signup&lt;/a&gt;
+        &lt;a href=<span class="str">'/user/login'</span>&gt;Login&lt;/a&gt;
+        &lt;form action=<span class="str">'/user/logout'</span> method=<span class="str">'POST'</span>&gt;
+            &lt;button&gt;Logout&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/nav&gt;</pre>
+</div>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-01}}" alt="The Snippetbox home page with a nav bar: Home and Create snippet on the left, Signup, Login and Logout on the right.">
+  <figcaption><b>Figure 11.3</b> — every link visible at once, because nothing yet knows whether the user is logged
+    in. Section 11.6 makes this conditional.</figcaption>
+</figure>
+
+<div class="note"><b>Order of work.</b> Routes and placeholders first, then the model, then the forms. It is the same
+  rhythm as chapter 8 — the URL is a promise you can test before you keep it — and it means each later step has
+  somewhere to be observed.</div>
+
+<h2 class="sec" id="s112">11.2 · Creating a users model</h2>
+<p>Three columns hold the account, and one holds the password. It is a <code>CHAR(60)</code>, not a
+  <code>VARCHAR(255)</code>, and that width is a fact about bcrypt rather than a guess about the data: every bcrypt
+  hash is exactly 60 characters long.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — the users table</span><span class="lang">sql</span></div>
+  <pre class="term"><span class="prompt">mysql&gt; USE snippetbox;</span>
+<span class="prompt">mysql&gt; CREATE TABLE users (</span>
+    id              INTEGER      NOT NULL PRIMARY KEY AUTO_INCREMENT,
+    name            VARCHAR(255) NOT NULL,
+    email           VARCHAR(255) NOT NULL,
+    hashed_password CHAR(60)     NOT NULL,
+    created         DATETIME     NOT NULL
+);
+<span class="prompt">mysql&gt; ALTER TABLE users ADD CONSTRAINT users_uc_email UNIQUE (email);</span></pre>
+</div>
+
+<p>The <code>UNIQUE</code> constraint is doing more than tidiness. It is the only place that can guarantee two users
+  never share an address, because any check in application code can be raced by a second request arriving between the
+  check and the insert. The database decides, and a violation comes back as <b>MySQL error 1062
+  (<code>ER_DUP_ENTRY</code>)</b>, naming the constraint <code>users_uc_email</code>. Section 11.3 turns that error
+  into a form message.</p>
+
+<p>Two new sentinel errors, and one new field on the application struct:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/errors.go + users.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">var</span> (
+    ErrInvalidCredentials = errors.New(<span class="str">"models: invalid credentials"</span>)
+    ErrDuplicateEmail     = errors.New(<span class="str">"models: duplicate email"</span>)
+)
+
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    ID             int
+    Name           string
+    Email          string
+    HashedPassword []<span class="kw">byte</span>
+    Created        time.Time
+}
+
+<span class="kw">type</span> UserModel <span class="kw">struct</span> {
+    DB *sql.DB
+}
+
+<span class="com">// and in main():</span>
+app.users = &amp;models.UserModel{DB: db}</pre>
+</div>
+
+<p>Note the type of <code>HashedPassword</code>: <code>[]byte</code>, not <code>string</code>. That is bcrypt's own
+  signature — <code>GenerateFromPassword</code> returns <code>[]byte</code> and <code>CompareHashAndPassword</code>
+  takes one — and keeping it as bytes all the way to the database avoids a pointless round trip through a string.</p>
+
+<h2 class="sec" id="s113">11.3 · User signup and password encryption</h2>
+<p>The form follows chapter 8 exactly: <code>novalidate</code> on the element so the server's validation is what the
+  user sees, a <code>{{with .Form.FieldErrors.X}}</code> label per field, and the submitted values re-populated after a
+  failure. With one exception.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: ui/html/pages/signup.tmpl</span><span class="lang">tmpl</span></div>
+  <pre class="code">&lt;form action=<span class="str">'/user/signup'</span> method=<span class="str">'POST'</span> novalidate&gt;
+    &lt;div&gt;
+        &lt;label&gt;Name:&lt;/label&gt;
+        {{with .Form.FieldErrors.name}}
+            &lt;label class=<span class="str">'error'</span>&gt;{{.}}&lt;/label&gt;
+        {{end}}
+        &lt;input type=<span class="str">'text'</span> name=<span class="str">'name'</span> value=<span class="str">'{{.Form.Name}}'</span>&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+        &lt;label&gt;Password:&lt;/label&gt;
+        {{with .Form.FieldErrors.password}}
+            &lt;label class=<span class="str">'error'</span>&gt;{{.}}&lt;/label&gt;
+        {{end}}
+        <span class="com">&lt;!-- no value attribute: the password is never sent back --&gt;</span>
+        &lt;input type=<span class="str">'password'</span> name=<span class="str">'password'</span>&gt;
+    &lt;/div&gt;
+&lt;/form&gt;</pre>
+</div>
+
+<p>That missing <code>value</code> is deliberate. Re-populating a password field would write the plain-text password
+  into the response body, where browser caches, reverse proxies and error trackers can all record it. The user retypes
+  it; that is the correct trade. The password also never appears in the form struct's field errors, so a validation
+  message cannot leak it either.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-03}}" alt="The signup form with Name, Email and Password fields and a green Signup button.">
+  <figcaption><b>Figure 11.4</b> — the signup page (p. 271).</figcaption>
+</figure>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go — the four checks</span><span class="lang">go</span></div>
+  <pre class="code">    form.CheckField(validator.NotBlank(form.Name), <span class="str">"name"</span>, <span class="str">"This field cannot be blank"</span>)
+    form.CheckField(validator.NotBlank(form.Email), <span class="str">"email"</span>, <span class="str">"This field cannot be blank"</span>)
+    form.CheckField(validator.Matches(form.Email, validator.EmailRX), <span class="str">"email"</span>, <span class="str">"This field must be a valid email address"</span>)
+    form.CheckField(validator.NotBlank(form.Password), <span class="str">"password"</span>, <span class="str">"This field cannot be blank"</span>)
+    form.CheckField(validator.MinChars(form.Password, 8), <span class="str">"password"</span>, <span class="str">"This field must be at least 8 characters long"</span>)</pre>
+</div>
+
+<p>Two of those need new helpers, and both have a detail worth noticing:</p>
+
+<ul>
+  <li><code>MinChars(value, n)</code> counts with <code>utf8.RuneCountInString</code>, not <code>len()</code>. A password
+      of eight <code>ë</code> characters is sixteen bytes, and <code>len()</code> would accept seven of them. Characters
+      are what the user typed and what the message promises.</li>
+  <li><code>Matches(value, rx)</code> takes the compiled expression as a parameter rather than reaching for a global.
+      <code>EmailRX</code> is the W3C/WHATWG email pattern — and in Go it has to be written as an interpreted string
+      literal with every backslash doubled, because the pattern contains a backquote and so cannot be a raw string.
+      That is a wart, not a design choice.</li>
+</ul>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-04}}" alt="The signup form filled in with an empty name, the email bob@example. and a four-character password.">
+  <figcaption><b>Figure 11.5</b> — bad input: a blank name, a malformed address, a short password (p. 274).</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-05}}" alt="The same form with three red error labels: This field cannot be blank, This field must be a valid email address, This field must be at least 8 characters long.">
+  <figcaption><b>Figure 11.6</b> — the same page after submission: 422, one message per field, the name and email
+    still there and the password field empty.</figcaption>
+</figure>
+
+<h3>A brief introduction to bcrypt</h3>
+<p>If the database is ever copied, it must not contain passwords. What it contains instead is a one-way hash produced by
+  a deliberately slow key-derivation function — Argon2, scrypt or bcrypt, all three of which live in
+  <code>golang.org/x/crypto</code>. The book picks bcrypt because it ships helpers designed for exactly this job:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>bcrypt, in two calls</span><span class="lang">go</span></div>
+  <pre class="code">hash, err := bcrypt.GenerateFromPassword([]<span class="kw">byte</span>(<span class="str">"my plain text password"</span>), 12)
+<span class="com">// $2a$12$NuTjWXm3KKntReFwyBVHyuf/to.HEwTy.eS206TNfkGfr6HzGJSWG   (60 chars)</span>
+
+err = bcrypt.CompareHashAndPassword(hash, []<span class="kw">byte</span>(<span class="str">"my plain text password"</span>))
+<span class="com">// nil when they match, an error when they don't</span></pre>
+</div>
+
+<p>The second argument is the <b>cost</b>, an integer from 4 to 31. A cost of 12 means 2<sup>12</sup> = 4096 iterations
+  of the key schedule, and it is a genuine trade-off rather than a magic number: higher cost makes an attacker's
+  dictionary more expensive to run, and also makes every signup slower for you and the person waiting. Twelve is the
+  book's recommended minimum. If load testing shows you can afford more, afford more.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-06}}" alt="The signup form filled in with Bob Jones, bob@example.com and an eight-character password; sitting on a 303 redirect to /user/login the address bar still shows /user/signup.">
+  <figcaption><b>Figure 11.7</b> — a successful signup, mid-redirect.</figcaption>
+</figure>
+
+<p>In the demo, the “Generate a bcrypt hash” button in the live section below runs exactly this — a real derivation at
+  a cost you choose, timed — and prints the 60-character result. Set the cost to 4 and then 12 and the number in the
+  button label tells you what the trade-off costs.</p>
+
+<h3>Storing the user details</h3>
+<p><code>UserModel.Insert()</code> is where the hash is made and where the duplicate is caught. Both are worth reading
+  slowly, because one is the whole point of the chapter and the other is the one piece of genuinely ugly code in
+  it.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/users.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (m *UserModel) Insert(name, email, password <span class="kw">string</span>) <span class="kw">error</span> {
+    <span class="com">// Create a bcrypt hash of the plain-text password.</span>
+    hashedPassword, err := bcrypt.GenerateFromPassword([]<span class="kw">byte</span>(password), 12)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> err
+    }
+
+    stmt := <span class="str">`INSERT INTO users (name, email, hashed_password, created)</span>
+<span class="str">    VALUES(?, ?, ?, UTC_TIMESTAMP())`</span>
+
+    _, err = m.DB.Exec(stmt, name, email, <span class="kw">string</span>(hashedPassword))
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">var</span> mySQLError *mysql.MySQLError
+        <span class="kw">if</span> errors.As(err, &amp;mySQLError) {
+            <span class="kw">if</span> mySQLError.Number == 1062 &amp;&amp; strings.Contains(mySQLError.Message, <span class="str">"users_uc_email"</span>) {
+                <span class="kw">return</span> ErrDuplicateEmail
+            }
+        }
+        <span class="kw">return</span> err
+    }
+    <span class="kw">return</span> <span class="kw">nil</span>
+}</pre>
+</div>
+
+<p>The handler then does the fourth validation check that the form cannot do, at the very end and in the right order:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go — userSignupPost, the end</span><span class="lang">go</span></div>
+  <pre class="code">    err = app.users.Insert(form.Name, form.Email, form.Password)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">if</span> errors.Is(err, models.ErrDuplicateEmail) {
+            form.AddFieldError(<span class="str">"email"</span>, <span class="str">"Email address is already in use"</span>)
+            data := app.newTemplateData(r)
+            data.Form = form
+            app.render(w, r, http.StatusUnprocessableEntity, <span class="str">"signup.tmpl"</span>, data)
+        } <span class="kw">else</span> {
+            app.serverError(w, err)
+        }
+        <span class="kw">return</span>
+    }
+
+    app.sessionManager.Put(r.Context(), <span class="str">"flash"</span>, <span class="str">"Your signup was successful. Please log in."</span>)
+    http.Redirect(w, r, <span class="str">"/user/login"</span>, http.StatusSeeOther)</pre>
+</div>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-08}}" alt="The signup form showing the error Email address is already in use under the email field, with a different name filled in.">
+  <figcaption><b>Figure 11.8</b> — a second account on the same address. Not a 500, and not a second user.</figcaption>
+</figure>
+
+<div class="aside">
+  <h4>Why not just SELECT first?</h4>
+  <p>A <code>UserModel.EmailTaken()</code> method, called before the insert, would read far better than inspecting
+    MySQL's error <em>number</em> and message text — what if a future MySQL changes either? The answer is a race
+    condition: two requests can both pass the check, and then one of the two INSERTs still violates the constraint and
+    the unlucky user gets a 500. The window is tiny and the outcome is benign, but the version that asks the database
+    to decide cannot be raced at all. When a correct alternative exists, prefer it to a known race.</p>
+</div>
+
+<div class="aside">
+  <h4>Why not hash in the database?</h4>
+  <p>MySQL has <code>BCRYPT()</code> and PostgreSQL has <code>pgcrypto</code>, so the hash could be made server-side.
+    Two reasons not to: those implementations tend to compare with a non-constant-time string comparison, which leaks
+    timing; and to hash in the database you must first send the plain-text password to the database, where query logs
+    may record it. (The 2018 GitHub and Twitter incidents were exactly this shape.) Keep the plain text in Go, and send
+    the hash.</p>
+</div>
+
+<h2 class="sec" id="s114">11.4 · User login</h2>
+<p>One addition to the validator comes first: a place for errors that belong to no field at all.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/validator/validator.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">type</span> Validator <span class="kw">struct</span> {
+    NonFieldErrors []<span class="kw">string</span>
+    FieldErrors    map[<span class="kw">string</span>]<span class="kw">string</span>
+}
+
+<span class="kw">func</span> (v *Validator) Valid() <span class="kw">bool</span> {
+    <span class="kw">return</span> len(v.FieldErrors) == 0 &amp;&amp; len(v.NonFieldErrors) == 0
+}
+
+<span class="kw">func</span> (v *Validator) AddNonFieldError(message <span class="kw">string</span>) {
+    v.NonFieldErrors = append(v.NonFieldErrors, message)
+}</pre>
+</div>
+
+<p>A login failure is not an email problem or a password problem — it is the pair that is wrong, or the pair that does
+  not exist. Rendering it under the email field would be a lie, and worse, a distinguishing one.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-09}}" alt="The login form with Email and Password fields and a green Login button.">
+  <figcaption><b>Figure 11.9</b> — the login page (p. 286).</figcaption>
+</figure>
+
+<p><code>UserModel.Authenticate()</code> does the two-step check, and both failures return the same error on
+  purpose:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/users.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (m *UserModel) Authenticate(email, password <span class="kw">string</span>) (<span class="kw">int</span>, <span class="kw">error</span>) {
+    <span class="kw">var</span> id <span class="kw">int</span>
+    <span class="kw">var</span> hashedPassword []<span class="kw">byte</span>
+    stmt := <span class="str">"SELECT id, hashed_password FROM users WHERE email = ?"</span>
+
+    err := m.DB.QueryRow(stmt, email).Scan(&amp;id, &amp;hashedPassword)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">if</span> errors.Is(err, sql.ErrNoRows) {
+            <span class="kw">return</span> 0, ErrInvalidCredentials
+        } <span class="kw">else</span> {
+            <span class="kw">return</span> 0, err
+        }
+    }
+
+    err = bcrypt.CompareHashAndPassword(hashedPassword, []<span class="kw">byte</span>(password))
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">if</span> errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
+            <span class="kw">return</span> 0, ErrInvalidCredentials
+        } <span class="kw">else</span> {
+            <span class="kw">return</span> 0, err
+        }
+    }
+
+    <span class="kw">return</span> id, <span class="kw">nil</span>
+}</pre>
+</div>
+
+<p>“No such email” and “wrong password” are indistinguishable to the caller, so the handler cannot accidentally tell
+  the user which one it was — and neither can anyone probing the login form for which addresses have accounts.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-10}}" alt="The login form filled in with chloe@example.com and a masked password.">
+  <figcaption><b>Figure 11.10</b> — credentials entered (p. 289).</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-11}}" alt="The login page with a red banner reading Email or password is incorrect.">
+  <figcaption><b>Figure 11.11</b> — the same page after a wrong password: one generic message, above the fields, and
+    no hint about which part of the pair was wrong.</figcaption>
+</figure>
+
+<p>On success the handler makes two calls, and the order is the security:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go — userLoginPost</span><span class="lang">go</span></div>
+  <pre class="code">    err = app.sessionManager.RenewToken(r.Context())
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        app.serverError(w, err)
+        <span class="kw">return</span>
+    }
+
+    app.sessionManager.Put(r.Context(), <span class="str">"authenticatedUserID"</span>, id)
+    http.Redirect(w, r, <span class="str">"/snippet/create"</span>, http.StatusSeeOther)</pre>
+</div>
+
+<p><code>RenewToken()</code> changes the session <em>ID</em> while keeping the session <em>data</em>. Called before the
+  <code>Put</code>, it means a session ID that existed before login is worthless after it — the defence against
+  <b>session fixation</b>, where an attacker plants a session ID on a victim and then uses it once the victim logs in.
+  The book's note points at the OWASP Session Management Cheat Sheet for the full attack; the fix is these four
+  lines.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-12}}" alt="The create snippet form, reached after a successful login, with Title, Content, Delete in radio buttons and a green Publish snippet button.">
+  <figcaption><b>Figure 11.12</b> — logged in, and redirected to the create form (p. 291).</figcaption>
+</figure>
+
+<h2 class="sec" id="s115">11.5 · User logout</h2>
+<p>Logout is the login in reverse, and it is four lines:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) userLogoutPost(w http.ResponseWriter, r *http.Request) {
+    err := app.sessionManager.RenewToken(r.Context())
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        app.serverError(w, err)
+        <span class="kw">return</span>
+    }
+
+    app.sessionManager.Remove(r.Context(), <span class="str">"authenticatedUserID"</span>)
+
+    app.sessionManager.Put(r.Context(), <span class="str">"flash"</span>, <span class="str">"You've been logged out successfully!"</span>)
+    http.Redirect(w, r, <span class="str">"/"</span>, http.StatusSeeOther)
+}</pre>
+</div>
+
+<p>Removing the key <em>is</em> logging out — nothing else in the application knows about authentication, it just asks
+  whether that key exists. Renewing the token first is the same reasoning as at login: the privilege level changed, so
+  the ID that was valid a moment ago should not be. <code>Destroy()</code> — which deletes the whole session and its
+  row — is the other option, and is right when you want to throw away everything the session held, not just the
+  identity.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-13}}" alt="The home page with a dark flash bar reading You've been logged out successfully!, and the nav back to Signup and Login.">
+  <figcaption><b>Figure 11.13</b> — logged out: the flash message arrives on the next page and is gone on the one after
+    it (chapter 9's <code>PopString</code> doing its job).</figcaption>
+</figure>
+
+<h2 class="sec" id="s116">11.6 · User authorization</h2>
+<p>Authentication and authorization are different questions, and this is where the book starts asking the second one.
+  Two rules:</p>
+
+<ol class="steps">
+  <li>Only authenticated users can create a snippet.</li>
+  <li>The nav bar shows “Create snippet” and “Logout” to a member, and “Signup” and “Login” to everyone else.</li>
+</ol>
+
+<p>The first is a helper, and it is one line because chapter 9 did the work:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/helpers.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) isAuthenticated(r *http.Request) <span class="kw">bool</span> {
+    <span class="kw">return</span> app.sessionManager.Exists(r.Context(), <span class="str">"authenticatedUserID"</span>)
+}</pre>
+</div>
+
+<div class="note"><b>Chapter 12 rewrites this function.</b> Checking the session proves only that the user logged in
+  once, not that they still exist; but the honest check needs a database query, and this helper is called twice per
+  request. Chapter 12 does the query once in middleware and hands the answer down through the request's
+  <code>context.Context</code>, which is where the version shown below ends up. The interface — a bool on
+  <code>templateData</code> — does not change.</div>
+
+<p>The second needs the answer in the template data, so <code>templateData</code> gains a field and
+  <code>newTemplateData()</code> fills it — once, for every render, so no handler can forget it:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates.go + helpers.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">type</span> templateData <span class="kw">struct</span> {
+    CurrentYear     <span class="kw">int</span>
+    Snippet         *models.Snippet
+    Snippets        []*models.Snippet
+    Form            <span class="kw">any</span>
+    Flash           <span class="kw">string</span>
+    IsAuthenticated <span class="kw">bool</span>
+}
+
+<span class="kw">func</span> (app *application) newTemplateData(r *http.Request) *templateData {
+    <span class="kw">return</span> &amp;templateData{
+        CurrentYear:     time.Now().Year(),
+        Flash:           app.sessionManager.PopString(r.Context(), <span class="str">"flash"</span>),
+        IsAuthenticated: app.isAuthenticated(r),
+    }
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: ui/html/partials/nav.tmpl</span><span class="lang">tmpl</span></div>
+  <pre class="code">&lt;nav&gt;
+    &lt;div&gt;
+        &lt;a href=<span class="str">'/'</span>&gt;Home&lt;/a&gt;
+        {{if .IsAuthenticated}}
+            &lt;a href=<span class="str">'/snippet/create'</span>&gt;Create snippet&lt;/a&gt;
+        {{end}}
+    &lt;/div&gt;
+    &lt;div&gt;
+        {{if .IsAuthenticated}}
+            &lt;form action=<span class="str">'/user/logout'</span> method=<span class="str">'POST'</span>&gt;
+                &lt;button&gt;Logout&lt;/button&gt;
+            &lt;/form&gt;
+        {{else}}
+            &lt;a href=<span class="str">'/user/signup'</span>&gt;Signup&lt;/a&gt;
+            &lt;a href=<span class="str">'/user/login'</span>&gt;Login&lt;/a&gt;
+        {{end}}
+    &lt;/div&gt;
+&lt;/nav&gt;</pre>
+</div>
+
+<p><code>{{if}}</code> treats Go's empty values as false: <code>false</code>, <code>0</code>, a nil pointer, and any
+  array, slice, map or string of length zero. So <code>IsAuthenticated</code> needs no comparison — the bool is the
+  condition.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-15}}" alt="The Snippetbox home page logged out: nav shows Home, then Signup and Login.">
+  <figcaption><b>Figure 11.14</b> — logged out: Home · Signup · Login.</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-14}}" alt="The Snippetbox home page logged in: nav shows Home and Create snippet, then Logout.">
+  <figcaption><b>Figure 11.15</b> — logged in: Home · Create snippet · Logout.</figcaption>
+</figure>
+
+<h3>Restricting access</h3>
+<p>Hiding a link is not authorization. Anyone who types <code>/snippet/create</code> reaches the form, and anybody who
+  posts to it reaches the insert. The real check is middleware, in the same shape as chapter 6:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/middleware.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) requireAuthentication(next http.Handler) http.Handler {
+    <span class="kw">return</span> http.HandlerFunc(<span class="kw">func</span>(w http.ResponseWriter, r *http.Request) {
+        <span class="kw">if</span> !app.isAuthenticated(r) {
+            http.Redirect(w, r, <span class="str">"/user/login"</span>, http.StatusSeeOther)
+            <span class="kw">return</span>
+        }
+
+        <span class="com">// Pages that require authentication should not be cached.</span>
+        w.Header().Add(<span class="str">"Cache-Control"</span>, <span class="str">"no-store"</span>)
+
+        next.ServeHTTP(w, r)
+    })
+}</pre>
+</div>
+
+<p>The <code>return</code> in the first branch is the whole mechanism: the chain stops, so no handler runs, nothing is
+  inserted, and nothing is rendered. <code>Cache-Control: no-store</code> is the less obvious half — without it a
+  shared machine or an intermediary proxy could serve one user's authenticated page to the next person.</p>
+
+<p>Routes then split into two groups, and a third group stays outside both:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code">    dynamic := alice.New(app.sessionManager.LoadAndSave)
+    protected := dynamic.Append(app.requireAuthentication)
+
+    <span class="com">// static files are outside both chains</span>
+    router.Handler(http.MethodGet, <span class="str">"/static/*filepath"</span>, http.StripPrefix(<span class="str">"/static"</span>, fileServer))
+
+    router.Handler(http.MethodGet, <span class="str">"/"</span>, dynamic.ThenFunc(app.home))
+    router.Handler(http.MethodGet, <span class="str">"/user/signup"</span>, dynamic.ThenFunc(app.userSignup))
+    <span class="com">// ...</span>
+
+    router.Handler(http.MethodGet, <span class="str">"/snippet/create"</span>, protected.ThenFunc(app.snippetCreate))
+    router.Handler(http.MethodPost, <span class="str">"/snippet/create"</span>, protected.ThenFunc(app.snippetCreatePost))
+    router.Handler(http.MethodPost, <span class="str">"/user/logout"</span>, protected.ThenFunc(app.userLogoutPost))
+
+    standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)
+    <span class="kw">return</span> standard.Then(router)</pre>
+</div>
+
+<p><code>dynamic.Append(...)</code> is why <code>protected</code> gets sessions too — it is the same chain with one more
+  link, not a replacement. And the static file server is deliberately outside both: running <code>LoadAndSave</code> on
+  a request for a stylesheet would mint a session row for every visitor who never logs in, and would let a cached asset
+  set a cookie.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — an unauthenticated POST</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ curl -ki -X POST https://localhost:4000/snippet/create</span>
+<span class="out">HTTP/2 303
+content-security-policy: default-src 'self'; style-src 'self' fonts.googleapis.com; font-src fonts.gstatic.com
+location: /user/login
+referrer-policy: origin-when-cross-origin
+vary: Cookie
+x-content-type-options: nosniff
+x-frame-options: deny
+x-xss-protection: 0
+content-length: 0</span></pre>
+</div>
+
+<div class="aside">
+  <h4>Without alice</h4>
+  <p>If you are not using <code>justinas/alice</code>, the same chain is written by hand — outermost middleware first:
+    <code>app.sessionManager.LoadAndSave(app.requireAuthentication(http.HandlerFunc(app.snippetCreatePost)))</code>.
+    It reads inside-out, which is the argument for the library.</p>
+</div>
+
+<h2 class="sec" id="s117">11.7 · CSRF protection</h2>
+<p>Cross-site request forgery is the attack where a third-party site makes the browser send a request to your site with
+  the user's cookies attached. The chapter's scenario:</p>
+
+<ol class="steps">
+  <li>A user logs in. The session cookie lasts twelve hours, so they stay logged in after leaving the page.</li>
+  <li>They browse to a malicious site, which contains code that POSTs to <code>/snippet/create</code>.</li>
+  <li>The browser sends the session cookie with that request, because cookies belong to the site, not the tab.</li>
+  <li>Your application sees a valid session and inserts the snippet with the user's privileges.</li>
+</ol>
+
+<p>The user never typed anything. The same trick works in reverse on login and logout — a forged logout is annoying,
+  a forged login is worse, because it signs a victim into an attacker's account and whatever they do next lands there.</p>
+
+<h3>SameSite, and what it does not cover</h3>
+<p><code>alexedwards/scs</code> sets <code>SameSite=Lax</code> on the session cookie by default, and that blocks the
+  cross-site POST in the scenario above outright: the browser does not attach the cookie to unsafe cross-site requests
+  at all. Two caveats, and the chapter is honest about both:</p>
+
+<ul>
+  <li>SameSite is fully supported by about 94% of browsers, so it is a good defensive layer but not a guarantee for
+      everyone.</li>
+  <li><code>SameSite=Strict</code> is stronger and costs something: the cookie is withheld on <em>all</em> cross-site
+      navigation, including GET. A user arriving from a link in an email or a search result is therefore treated as
+      logged out until they navigate again.</li>
+</ul>
+
+<h3>Token-based mitigation</h3>
+<p>For everyone else, the standard answer is a token in a cookie that must match a token in the submitted form —
+  the <b>double-submit cookie</b> pattern. The book uses <code>justinas/nosurf</code> rather than writing its own, for
+  the same reason chapter 9 used scs: this is easy to get subtly wrong.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/middleware.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> noSurf(next http.Handler) http.Handler {
+    csrfHandler := nosurf.New(next)
+    csrfHandler.SetBaseCookie(http.Cookie{
+        HttpOnly: <span class="kw">true</span>,
+        Path:     <span class="str">"/"</span>,
+        Secure:   <span class="kw">true</span>,
+    })
+    <span class="kw">return</span> csrfHandler
+}</pre>
+</div>
+
+<p>It goes into the <code>dynamic</code> chain, ahead of every dynamic route — including the logout form, which lives in
+  <code>nav.tmpl</code> and can therefore appear on any page. The <code>protected</code> chain inherits it, because
+  <code>protected</code> is <code>dynamic.Append(...)</code>.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/routes.go</span><span class="lang">go</span></div>
+  <pre class="code">    dynamic := alice.New(app.sessionManager.LoadAndSave, noSurf)</pre>
+</div>
+
+<p>At this point every form on the site stops working, with a bare <b>400 Bad Request</b> — because none of them
+  carries a token yet:</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-16}}" alt="A browser showing only the text Bad Request.">
+  <figcaption><b>Figure 11.16</b> — what a form submission looks like when the token is missing. No page, no
+    explanation: the request never reached the handler.</figcaption>
+</figure>
+
+<p>Putting the token back means one field in <code>templateData</code> and one line in each form. Because the logout
+  form can appear anywhere, the token is added in <code>newTemplateData()</code> so every render has it:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/helpers.go + templates.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> (app *application) newTemplateData(r *http.Request) *templateData {
+    <span class="kw">return</span> &amp;templateData{
+        CurrentYear:     time.Now().Year(),
+        Flash:           app.sessionManager.PopString(r.Context(), <span class="str">"flash"</span>),
+        IsAuthenticated: app.isAuthenticated(r),
+        CSRFToken:       nosurf.Token(r),
+    }
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Files: create.tmpl, login.tmpl, signup.tmpl, nav.tmpl</span><span class="lang">tmpl</span></div>
+  <pre class="code">&lt;form action=<span class="str">'/snippet/create'</span> method=<span class="str">'POST'</span>&gt;
+    &lt;input type=<span class="str">'hidden'</span> name=<span class="str">'csrf_token'</span> value=<span class="str">'{{.CSRFToken}}'</span>&gt;
+    <span class="com">&lt;!-- the rest of the form --&gt;</span>
+&lt;/form&gt;</pre>
+</div>
+
+<figure class="shot">
+  <img src="{{IMG:ch11-17}}" alt="View source of the signup page, with an arrow pointing at the hidden csrf_token input and its 43-character base64 value.">
+  <figcaption><b>Figure 11.17</b> — the token in the page source: 43 base64 characters, one per form.</figcaption>
+</figure>
+
+<div class="aside">
+  <h4>The cookie path that breaks login</h4>
+  <p><code>SetBaseCookie</code> needs an explicit <code>Path: "/"</code>. Without it nosurf scopes the CSRF cookie to
+    the path of the request that created it — set at <code>/user/signup</code>, the cookie is invisible to
+    <code>/snippet/create</code>, so every POST there fails with a 400 while GETs work. It reads like a broken session:
+    the user is logged in, but the app keeps saying no. One line fixes it.</p>
+</div>
+
+<div class="aside">
+  <h4>When you can skip the token entirely</h4>
+  <p>There is no browser that supports TLS 1.3 and not SameSite. So if <code>tls.Config{MinVersion:
+    tls.VersionTLS13}</code> is enforced, and only HTTPS is served, and every state-changing request is POST/PUT/DELETE,
+    then <code>SameSite=Lax</code> (or <code>Strict</code>) is sufficient on its own and nosurf is optional. That is not
+    an argument for removing it today — it is an argument for knowing which mechanism is doing the work.</p>
+</div>
+
+<h2 class="sec" id="ch11-demo">Chapter 11, running live</h2>
+<p>The demo now has the book's own routes rather than only a playground API. Everything below acts on <em>your</em>
+  browser's session and on a real in-memory <code>users</code> table, so the nav bar, the flash messages and the login
+  state are genuine — reload <code>/auth/</code> at any point to see where you stand.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 11 controls</h3>
+    <span class="live"><i></i><span id="ch11State">connecting…</span></span>
+    <a class="btn" href="http://localhost:3000/auth/" target="_blank" rel="noopener" style="margin-left:auto">Open the authenticated app ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>11.2 &amp; 11.3 The table, the hash, the validation</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>CHAR(60)</code>, bcrypt at cost 12, and the four checks</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch11="schema">SHOW CREATE TABLE users</button>
+      <button class="btn" data-ch11="bcrypt">bcrypt at cost 12</button>
+      <button class="btn" data-ch11="bcrypt4">bcrypt at cost 4</button>
+      <button class="btn" data-ch11="validate">Validate a bad form</button>
+    </div>
+    <div class="resp" data-ch11-slot="hash" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>11.3 → 11.4 Signup, then login</strong>
+      <span style="color:#7b8b93;font-size:14px">— a real insert, a real <code>Authenticate()</code>, a real
+      <code>RenewToken()</code></span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch11="signup">Insert a user (then try it twice)</button>
+      <button class="btn" data-ch11="login">Log in as bob@example.com</button>
+      <button class="btn" data-ch11="loginbad">Log in with a wrong password</button>
+    </div>
+    <div class="resp" data-ch11-slot="session" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>11.5 &amp; 11.6 Who am I, and what am I allowed to do</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>isAuthenticated()</code>, the protected chain, logout</span></p>
+    <div class="row">
+      <button class="btn" data-ch11="whoami">Who am I?</button>
+      <button class="btn" data-ch11="protected">GET /snippet/create (protected)</button>
+      <button class="btn" data-ch11="logout">POST /user/logout</button>
+    </div>
+    <div class="resp" data-ch11-slot="auth" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>11.7 The CSRF check</strong>
+      <span style="color:#7b8b93;font-size:14px">— missing token, forged token, matching token, and the cookie-path
+      bug</span></p>
+    <div class="row">
+      <button class="btn" data-ch11="csrf-missing">No csrf_token (400)</button>
+      <button class="btn" data-ch11="csrf-mismatch">Forged csrf_token (400)</button>
+      <button class="btn" data-ch11="csrf-ok">Matching token (passes)</button>
+      <button class="btn" data-ch11="cookiepath">The cookie-path bug</button>
+      <button class="btn" data-ch11="samesite">SameSite &amp; TLS 1.3</button>
+    </div>
+    <div class="resp" data-ch11-slot="csrf" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Pages: <code>/auth/</code> · <code>/auth/user/signup</code> · <code>/auth/user/login</code> ·
+      <code>/auth/users</code> · <code>/auth/snippet/create</code></span>
+    <a href="http://localhost:3000/auth/users" target="_blank" rel="noopener">The users table</a>
+  </div>
+</div>
+
+<p>The seeded account is <code>bob@example.com</code> with the password <code>pa$$word</code>, created through the same
+  <code>Insert()</code> path the signup form uses — which is why the server takes about 150 ms longer to start than it
+  did in chapter 10.</p>
+
+<h2 class="sec" id="ch11-takeaways">What chapter 11 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>State-changing actions are POST, never GET</td><td>“POST /user/logout” — a button inside a form in the nav</td></tr>
+    <tr><td><code>hashed_password CHAR(60)</code>, because bcrypt is always 60 characters</td><td>“bcrypt at cost 12” — the length is in the label</td></tr>
+    <tr><td>The cost parameter is a real trade-off</td><td>the same button at cost 4, timed</td></tr>
+    <tr><td><code>UNIQUE(email)</code> → MySQL 1062 → <code>ErrDuplicateEmail</code></td><td>“Insert a user” twice</td></tr>
+    <tr><td><code>MinChars</code> counts characters, not bytes</td><td>“Validate a bad form”</td></tr>
+    <tr><td>The password is never re-displayed after a failure</td><td>the field is empty in the 422 response</td></tr>
+    <tr><td>One generic message for both login failures</td><td>“Log in with a wrong password”</td></tr>
+    <tr><td><code>RenewToken()</code> before <code>Put("authenticatedUserID", id)</code></td><td>“Log in as bob@example.com” — the old token is printed, then discarded</td></tr>
+    <tr><td>Logout is <code>Remove</code> the key, after another <code>RenewToken()</code></td><td>“POST /user/logout”, then reload <code>/auth/</code></td></tr>
+    <tr><td><code>IsAuthenticated</code> in the template data changes the nav</td><td>the nav on <code>/auth/</code>, before and after</td></tr>
+    <tr><td>Hiding a link is not authorization; middleware is</td><td>“GET /snippet/create” — 303 to login when logged out, 200 when not</td></tr>
+    <tr><td><code>Cache-Control: no-store</code> on protected pages</td><td>in the headers of the 200 response</td></tr>
+    <tr><td>The protected chain is <code>dynamic.Append(...)</code>, so it keeps sessions and CSRF</td><td>every button above still has a session</td></tr>
+    <tr><td>Double-submit cookie: field must equal cookie</td><td>“No csrf_token” and “Forged csrf_token” both give 400</td></tr>
+    <tr><td><code>SetBaseCookie</code> needs an explicit <code>Path: "/"</code></td><td>“The cookie-path bug”</td></tr>
+    <tr><td><code>SameSite=Lax</code> covers ~94% of browsers; TLS 1.3 minimum closes the gap</td><td>“SameSite &amp; TLS 1.3”</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 12, <em>Using request context</em>, starts on page 313. It takes the two loose threads this chapter leaves
+  hanging — the <code>authenticatedUserID</code> that every handler has to look up in the session, and the per-request
+  data that is copied into every template — and threads them through the request's own <code>context.Context</code>, so
+  that <code>isAuthenticated()</code> stops being a database of one and becomes a value the middleware puts there once.</p>

@@ -1,0 +1,1041 @@
+<h2 class="sec" id="ch14" style="margin-top:0">Chapter 14 — Testing</h2>
+<h3>“Write the test first, watch it fail, then make it pass”</h3>
+<p class="lead">This is the longest chapter in the book, and the one that changes how the application is built rather than
+  what it does. Nothing a user sees changes: the same pages, the same handlers, the same database. What changes is that
+  the code can be checked — after every edit, on demand, in a second — instead of being clicked through in a browser and
+  hoped over.</p>
+
+<ol class="steps">
+  <li><b>Unit tests</b> for one pure function, then table-driven tests, then a generic assertion helper.</li>
+  <li><b>Handler tests</b> with <code>httptest.ResponseRecorder</code> — the handler alone, no server.</li>
+  <li><b>End-to-end tests</b> against <code>app.routes()</code> over a real TLS listener, with a cookie jar.</li>
+  <li><b>The flags</b>: <code>-run</code>, <code>-skip</code>, <code>-short</code>, <code>-failfast</code>,
+      <code>-parallel</code>, <code>-race</code>, and the test cache.</li>
+  <li><b>Mocks</b> for the models, which needs an interface the application did not have.</li>
+  <li><b>Testing a form</b> end-to-end, CSRF token and all — including the <code>&#43;</code> trap.</li>
+  <li><b>Integration tests</b> against a real MySQL database, skipped by default.</li>
+  <li><b>Coverage</b>, and an argument against chasing 100% of it.</li>
+</ol>
+
+<h2 class="sec" id="s141">14.1 · Unit testing and sub-tests</h2>
+<p>A test is a function in a file whose name ends <code>_test.go</code>, sitting next to the code it tests. The
+  <code>go test</code> tool finds it, compiles it with the package, and runs it. Three rules define the shape:</p>
+
+<ul>
+  <li>The file must end <code>_test.go</code>, otherwise the tool will not see it.</li>
+  <li>The function must be named <code>TestXxx</code> and take exactly one argument, <code>*testing.T</code>.</li>
+  <li>It does not return anything, and it does not take the rest of the application with it: the test file is compiled
+      into a separate binary, so test-only imports and helpers never reach the real program.</li>
+</ul>
+
+<p>The book starts with <code>humanDate()</code> from chapter 5, because it is a pure function: a
+  <code>time.Time</code> in, a string out, no database and no templates. That makes it the ideal first subject.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"testing"</span>
+    <span class="str">"time"</span>
+)
+
+<span class="kw">func</span> TestHumanDate(t *testing.T) {
+    <span class="com">// Initialize a new time.Time object and pass it to the humanDate function.</span>
+    tm := time.Date(<span class="num">2022</span>, <span class="num">3</span>, <span class="num">17</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">0</span>, <span class="num">0</span>, time.UTC)
+    hd := humanDate(tm)
+
+    <span class="com">// Check that the output from the humanDate function is in the format we</span>
+    <span class="com">// expect. If it isn't what we expect, use the t.Errorf() function to</span>
+    <span class="com">// indicate that the test has failed and log the expected and actual</span>
+    <span class="com">// values.</span>
+    <span class="kw">if</span> hd != <span class="str">"17 Mar 2022 at 10:15"</span> {
+        t.Errorf(<span class="str">"got %q; want %q"</span>, hd, <span class="str">"17 Mar 2022 at 10:15"</span>)
+    }
+}</pre>
+</div>
+
+<p>Then <code>go test ./cmd/web</code>:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test ./cmd/web</span>
+<span class="out">ok      snippetbox.alexedwards.net/cmd/web    0.005s</span>
+<span class="prompt">$ go test -v ./cmd/web</span>
+<span class="out">=== RUN   TestHumanDate
+--- PASS: TestHumanDate (0.00s)
+PASS
+ok      snippetbox.alexedwards.net/cmd/web    0.007s</span></pre>
+</div>
+
+<p>Two things are worth noticing in that first test, because they are the two that catch people out later.</p>
+
+<p><b><code>t.Errorf()</code> does not stop the test.</b> It records a failure and a message, and execution carries on
+  to the next line. That is usually what you want — one reporting pass shows you every problem at once instead of the
+  first one. When you genuinely cannot continue, because the setup failed or a standard-library call returned an error
+  the test cannot reason about, use <code>t.Fatal()</code>, which records the failure and then aborts the test
+  immediately. The distinction is the same as <code>log.Print</code> versus <code>log.Fatal</code>, and it matters
+  most in the setup code: a <code>t.Errorf</code> in a setup helper leaves the rest of the test dereferencing
+  <code>nil</code>.</p>
+
+<p><b><code>%q</code> is the right verb for strings in a failure message.</b> It quotes the value, so an empty string
+  shows up as <code>""</code> rather than as nothing at all, and a trailing space becomes visible. Every failure message
+  in this chapter uses it, and every one of them is more readable for it.</p>
+
+<h3>Table-driven tests</h3>
+<p>One assertion tests one case. As soon as there are three cases, the idiomatic Go answer is a table: a slice of
+  anonymous structs, each holding a name, the input, and the output you expect. Then a loop, and <code>t.Run()</code> to
+  give each row its own sub-test.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestHumanDate(t *testing.T) {
+    <span class="com">// Create a slice of anonymous structs containing the test case name,</span>
+    <span class="com">// input to our humanDate() function (the tm field), and expected output</span>
+    <span class="com">// (the want field).</span>
+    tests := []<span class="kw">struct</span> {
+        name <span class="kw">string</span>
+        tm   time.Time
+        want <span class="kw">string</span>
+    }{
+        {
+            name: <span class="str">"UTC"</span>,
+            tm:   time.Date(<span class="num">2022</span>, <span class="num">3</span>, <span class="num">17</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">0</span>, <span class="num">0</span>, time.UTC),
+            want: <span class="str">"17 Mar 2022 at 10:15"</span>,
+        },
+        {
+            name: <span class="str">"Empty"</span>,
+            tm:   time.Time{},
+            want: <span class="str">""</span>,
+        },
+        {
+            name: <span class="str">"CET"</span>,
+            tm:   time.Date(<span class="num">2022</span>, <span class="num">3</span>, <span class="num">17</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">0</span>, <span class="num">0</span>, time.FixedZone(<span class="str">"CET"</span>, <span class="num">1</span>*<span class="num">60</span>*<span class="num">60</span>)),
+            want: <span class="str">"17 Mar 2022 at 09:15"</span>,
+        },
+    }
+
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.Run(tt.name, <span class="kw">func</span>(t *testing.T) {
+            hd := humanDate(tt.tm)
+
+            <span class="kw">if</span> hd != tt.want {
+                t.Errorf(<span class="str">"got %q; want %q"</span>, hd, tt.want)
+            }
+        })
+    }
+}</pre>
+</div>
+
+<p>The third case is the interesting one. CET is one hour ahead of UTC, so a time constructed as 10:15 in CET is 09:15
+  in UTC — and <code>humanDate()</code> promises to render UTC. That is not an exotic edge case; it is a server running
+  in Frankfurt and a user reading the page.</p>
+
+<p>Run it, and two of the three fail:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — the two bugs in humanDate()</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test -v ./cmd/web</span>
+<span class="out">=== RUN   TestHumanDate
+=== RUN   TestHumanDate/UTC
+=== RUN   TestHumanDate/Empty
+    templates_test.go:44: got "01 Jan 0001 at 00:00"; want ""
+=== RUN   TestHumanDate/CET
+    templates_test.go:44: got "17 Mar 2022 at 10:15"; want "17 Mar 2022 at 09:15"
+--- FAIL: TestHumanDate (0.00s)
+    --- PASS: TestHumanDate/UTC (0.00s)
+    --- FAIL: TestHumanDate/Empty (0.00s)
+    --- FAIL: TestHumanDate/CET (0.00s)</span>
+<span class="fail">FAIL
+FAIL    snippetbox.alexedwards.net/cmd/web      0.003s</span></pre>
+</div>
+
+<p>Read the order of those lines again, because it looks wrong the first time. Every <code>=== RUN</code> line comes
+  first, then <code>--- FAIL: TestHumanDate</code>, and only then the indented per-sub-test results. Sub-test output is
+  buffered and printed when the parent finishes, which is why a failure appears <em>above</em> the line that reports it.
+  It is not a bug and it is not new: it is how the testing package has reported sub-tests since Go 1.14.</p>
+
+<p>So the test found two real bugs, and both are in <code>humanDate()</code>:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates.go — the fix</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> humanDate(t time.Time) <span class="kw">string</span> {
+    <span class="com">// Return empty string if the time is zero.</span>
+    <span class="kw">if</span> t.IsZero() {
+        <span class="kw">return</span> <span class="str">""</span>
+    }
+
+    <span class="com">// Convert the time to UTC before formatting it.</span>
+    <span class="kw">return</span> t.UTC().Format(<span class="str">"02 Jan 2006 at 15:04"</span>)
+}</pre>
+</div>
+
+<p>Two lines. Without them, a zero time formats as <code>01 Jan 0001 at 00:00</code> — which is what the Go zero value
+  literally is, and which chapter 5's templates would have happily rendered onto a page next to a snippet that has no
+  expiry date. And without <code>.UTC()</code>, the timestamp is formatted in whatever location the value carries, so
+  the same instant reads differently depending on where the server happens to be. Neither bug is reachable by clicking
+  around the application unless you happen to be in the right timezone at the right moment, which is the argument for
+  the test rather than the browser.</p>
+
+<h3>An assertion helper, with generics</h3>
+<p>Every sub-test now repeats <code>if hd != tt.want { t.Errorf(...) }</code>. Chapter 13.2's generics are the reason
+  this can be pulled out into one function rather than one per type:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/assert/assert.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">package</span> assert
+
+<span class="kw">import</span> (
+    <span class="str">"testing"</span>
+)
+
+<span class="com">// Equal enforces equality between the actual and expected values using</span>
+<span class="com">// reflect.DeepEqual().</span>
+<span class="kw">func</span> Equal[T comparable](t *testing.T, actual, expected T) {
+    t.Helper()
+
+    <span class="kw">if</span> actual != expected {
+        t.Errorf(<span class="str">"got: %v; want: %v"</span>, actual, expected)
+    }
+}</pre>
+</div>
+
+<p>The constraint <code>T comparable</code> is what makes <code>!=</code> legal at all: without it, the compiler cannot
+  know that <code>T</code> supports comparison. Which means the helper refuses a slice or a map at compile time, with a
+  message rather than a silently-false runtime result. That is the same constraint chapter 13 put on
+  <code>PermittedValue</code>, used for a different purpose.</p>
+
+<p><code>t.Helper()</code> is the other half and it is easy to skip. Without it, every failure is reported at the line
+  inside <code>assert.go</code>, which is the same line for every test in the suite and therefore tells you nothing.
+  With it, the testing package walks one frame up the stack and reports the <dfn>caller's</dfn> file and line — the line
+  in <code>templates_test.go</code> that you actually want to look at.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/templates_test.go — the call site</span><span class="lang">go</span></div>
+  <pre class="code">    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.Run(tt.name, <span class="kw">func</span>(t *testing.T) {
+            hd := humanDate(tt.tm)
+            assert.Equal(t, hd, tt.want)
+        })
+    }</pre>
+</div>
+
+<div class="note"><b>Sub-tests do not need a table.</b> <code>t.Run()</code> is useful on its own: any time a test has
+  two distinct things to check, giving each a name means <code>-run="^TestHumanDate$/^CET$"</code> runs just that one,
+  and the output says which part failed. The table is a convenience for the loop; the sub-test is the feature.</div>
+
+<h2 class="sec" id="s142">14.2 · Testing HTTP handlers</h2>
+<p>Handlers take a <code>ResponseWriter</code> and a <code>*http.Request</code> — which means a test can supply its own.
+  <code>httptest.NewRecorder()</code> gives you a <code>ResponseWriter</code> that writes into memory, and
+  <code>rr.Result()</code> turns what it collected into an <code>*http.Response</code> you can inspect: status code,
+  headers, body.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestPing(t *testing.T) {
+    <span class="com">// Create a new instance of our application struct. For now, this just</span>
+    <span class="com">// contains a couple of mock loggers (which discard anything written to</span>
+    <span class="com">// them).</span>
+    app := &application{
+        errorLog: log.New(io.Discard, <span class="str">""</span>, <span class="num">0</span>),
+        infoLog:  log.New(io.Discard, <span class="str">""</span>, <span class="num">0</span>),
+    }
+
+    <span class="com">// We then use the httptest.NewRequest() function to create a new</span>
+    <span class="com">// dummy request, passing the HTTP method, URL path, and request body</span>
+    <span class="com">// as parameters.</span>
+    r, err := http.NewRequest(http.MethodGet, <span class="str">"/"</span>, <span class="kw">nil</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+
+    <span class="com">// Create a new recorder to act as our http.ResponseWriter.</span>
+    rr := httptest.NewRecorder()
+
+    app.ping(rr, r)
+
+    rs := rr.Result()
+
+    <span class="kw">if</span> rs.StatusCode != http.StatusOK {
+        t.Errorf(<span class="str">"want %d; got %d"</span>, http.StatusOK, rs.StatusCode)
+    }
+
+    <span class="kw">defer</span> rs.Body.Close()
+    body, err := io.ReadAll(rs.Body)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+    bytes.TrimSpace(body)
+
+    <span class="kw">if</span> <span class="kw">string</span>(body) != <span class="str">"OK"</span> {
+        t.Errorf(<span class="str">"want %q; got %q"</span>, <span class="str">"OK"</span>, body)
+    }
+}</pre>
+</div>
+
+<p>That is a complete handler test: no server, no port, no listener, no goroutine. Just a function called with two
+  arguments, and an in-memory recorder it wrote into. The <b><code>t.Fatal</code></b> calls in it are deliberate and the
+  distinction from <code>t.Errorf</code> is the point: if <code>http.NewRequest</code> fails, or the body cannot be
+  read, the test is not in a position to make an assertion about the result at all, so it should stop rather than
+  continue and report a misleading second failure.</p>
+
+<h3>Testing middleware</h3>
+<p><code>secureHeaders</code> from chapter 6 is a function that takes a handler and returns a handler. So the test
+  passes it a mock handler and calls the returned value:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/middleware_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestSecureHeaders(t *testing.T) {
+    <span class="com">// Create a dummy httptest.ResponseRecorder and http.Request.</span>
+    rr := httptest.NewRecorder()
+    r, err := http.NewRequest(http.MethodGet, <span class="str">"/"</span>, <span class="kw">nil</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+
+    <span class="com">// Create a mock HTTP handler that we can pass to our secureHeaders</span>
+    <span class="com">// middleware, which writes a 200 status code and an "OK" response</span>
+    <span class="com">// body.</span>
+    next := http.HandlerFunc(<span class="kw">func</span>(w http.ResponseWriter, r *http.Request) {
+        w.Write([]<span class="kw">byte</span>(<span class="str">"OK"</span>))
+    })
+
+    <span class="com">// Pass the mock HTTP handler to our secureHeaders middleware. Because</span>
+    <span class="com">// secureHeaders *returns* an http.Handler we can call its</span>
+    <span class="com">// ServeHTTP() method to execute the middleware and the mock handler</span>
+    <span class="com">// chain.</span>
+    secureHeaders(next).ServeHTTP(rr, r)
+
+    rs := rr.Result()
+    expectedValue := <span class="str">"default-src 'self'; style-src 'self' fonts.googleapis.com; font-src fonts.gstatic.com"</span>
+    <span class="kw">if</span> rs.Header.Get(<span class="str">"Content-Security-Policy"</span>) != expectedValue {
+        t.Errorf(<span class="str">"want %q; got %q"</span>, expectedValue, rs.Header.Get(<span class="str">"Content-Security-Policy"</span>))
+    }
+
+    <span class="com">// ... Referrer-Policy, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection</span>
+
+    <span class="com">// Also check that the body written by the mock handler made it through.</span>
+    <span class="kw">if</span> rs.StatusCode != http.StatusOK {
+        t.Errorf(<span class="str">"want %d; got %d"</span>, http.StatusOK, rs.StatusCode)
+    }
+}</pre>
+</div>
+
+<p>The five headers are asserted one at a time, so a failure names the one that broke. The last assertion — that the
+  body still says <code>OK</code> — is not padding: it proves the middleware called <code>next</code> and did not
+  swallow the request. A middleware that sets all the right headers and then returns early would pass every other
+  assertion in that test.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 14 controls</h3>
+    <span class="live"><i></i><span id="ch14State">connecting…</span></span>
+    <a class="btn" href="http://localhost:__PORT__/testing" target="_blank" rel="noopener" style="margin-left:auto">Open the test runner ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>14.1–14.7 The suite</strong>
+      <span style="color:#7b8b93;font-size:14px">— six test functions, run for real against a real
+      implementation</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch14="verbose">go test -v ./...</button>
+      <button class="btn" data-ch14="plain">go test ./...</button>
+      <button class="btn" data-ch14="buggy">Before the fix (p. 338)</button>
+      <button class="btn" data-ch14="suite">go test -list</button>
+    </div>
+    <div class="resp" data-ch14-slot="tests" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>14.4 The flags</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>-run</code>, <code>-skip</code>, <code>-failfast</code> and
+      the test cache, each applied to a real run</span></p>
+    <div class="row">
+      <button class="btn" data-ch14="flag-run">-run="^TestPing$"</button>
+      <button class="btn" data-ch14="flag-sub">-run="…$/^UTC$"</button>
+      <button class="btn" data-ch14="flag-skip">-skip="UserSignup"</button>
+      <button class="btn" data-ch14="flag-failfast">-failfast</button>
+      <button class="btn" data-ch14="flag-cached">(cached)</button>
+      <button class="btn" data-ch14="flag-count">-count=1</button>
+    </div>
+    <div class="resp" data-ch14-slot="flags" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>14.3 The end-to-end test</strong>
+      <span style="color:#7b8b93;font-size:14px">— <code>GET /ping</code> through the router, before and after the route
+      is registered</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch14="server-missing">Run it (route missing)</button>
+      <button class="btn" data-ch14="server-ok">Add the route, run again</button>
+    </div>
+    <div class="resp" data-ch14-slot="server" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>14.5–14.7 Mocks, CSRF and the database</strong>
+      <span style="color:#7b8b93;font-size:14px">— the mock model, a real CSRF token round-trip, and the integration
+      test that <code>-short</code> skips</span></p>
+    <div class="row">
+      <button class="btn" data-ch14="mock">Mock SnippetModel</button>
+      <button class="btn" data-ch14="csrf">The CSRF round-trip</button>
+      <button class="btn" data-ch14="integration">TestUserModelExists</button>
+      <button class="btn" data-ch14="integration-short">…with -short</button>
+    </div>
+    <div class="resp" data-ch14-slot="models" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>14.8 Coverage</strong>
+      <span style="color:#7b8b93;font-size:14px">— measured with V8's coverage profiler while the suite runs; the
+      percentage is a count, not a claim</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch14="coverage">go test -cover</button>
+      <button class="btn" data-ch14="coverage-sat">-covermode=count</button>
+    </div>
+    <div class="resp" data-ch14-slot="coverage" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Pages: <code>/testing</code> · <code>POST /api/ch14</code> — every panel above runs the suite in the server
+      process, except coverage, which forks one</span>
+    <a href="http://localhost:__PORT__/testing#coverage" target="_blank" rel="noopener">Coverage, line by line ↗</a>
+  </div>
+</div>
+
+<h2 class="sec" id="s143">14.3 · End-to-end testing</h2>
+<p>Handler tests check one function. They do not check the router: a handler can be perfect and still be unreachable
+  because nobody registered a route for it. That is the gap this section closes, using
+  <code>httptest.NewTLSServer(app.routes())</code> — a real HTTPS server on a random local port, torn down at the end of
+  the test.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/testutils_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="com">// Create a newTestApplication helper which returns an instance of our</span>
+<span class="com">// application struct containing mocked dependencies.</span>
+<span class="kw">func</span> newTestApplication(t *testing.T) *application {
+    <span class="kw">return</span> &amp;application{
+        errorLog:      log.New(io.Discard, <span class="str">""</span>, <span class="num">0</span>),
+        infoLog:       log.New(io.Discard, <span class="str">""</span>, <span class="num">0</span>),
+        snippets:      &amp;mocks.SnippetModel{},
+        users:         &amp;mocks.UserModel{},
+        templateCache: templateCache,
+        sessionManager: sessions.New(sessions.Config{Cookie: <span class="str">"session_id"</span>}),
+    }
+}
+
+<span class="com">// Define a custom testServer type which embeds a httptest.Server instance.</span>
+<span class="kw">type</span> testServer <span class="kw">struct</span> {
+    *httptest.Server
+}
+
+<span class="com">// Create a newTestServer helper which initalizes and returns a new instance</span>
+<span class="com">// of our testServer type.</span>
+<span class="kw">func</span> newTestServer(t *testing.T, h http.Handler) *testServer {
+    <span class="com">// Initialize the test server with a TLS certificate.</span>
+    ts := &amp;testServer{}
+
+    ts.Server = httptest.NewTLSServer(h)
+
+    <span class="com">// Initialize a new cookie jar.</span>
+    jar, err := cookiejar.New(<span class="kw">nil</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+
+    <span class="com">// Add the cookie jar to the client, so that response cookies are</span>
+    <span class="com">// stored and then sent with subsequent requests.</span>
+    ts.Client().Jar = jar
+
+    <span class="com">// Disable redirect-following for the client. Essentially this function</span>
+    <span class="com">// is called after a 3xx response is received by the client, and returning</span>
+    <span class="com">// the http.ErrUseLastResponse error forces it to immediately return the</span>
+    <span class="com">// received response.</span>
+    ts.Client().CheckRedirect = <span class="kw">func</span>(req *http.Request, via []*http.Request) <span class="kw">error</span> {
+        <span class="kw">return</span> http.ErrUseLastResponse
+    }
+
+    <span class="kw">return</span> ts
+}</pre>
+</div>
+
+<p>Both client tweaks are load-bearing, and both fail silently if you forget them.</p>
+
+<ul>
+  <li><b>The cookie jar</b> is what makes chapter 11's flow testable: a <code>POST /user/login</code> sets a session
+      cookie, and the next request needs to send it back. An <code>http.Client</code> with no jar drops every cookie
+      it is given, so the "logged in" test would fail with a 401 and look like an authentication bug.</li>
+  <li><b><code>CheckRedirect</code></b> stops the client following 3xx responses. Every successful POST in Snippetbox
+      answers <code>303 See Other</code>, and following it would mean the test asserts against the <em>destination</em>
+      page instead of the redirect. Returning <code>http.ErrUseLastResponse</code> tells the client "stop here and
+      give me the 303".</li>
+</ul>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers_test.go — the routeless failure</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestPing(t *testing.T) {
+    app := newTestApplication(t)
+
+    ts := newTestServer(t, app.routes())
+    <span class="kw">defer</span> ts.Close()
+
+    code, _, body := ts.get(t, <span class="str">"/ping"</span>)
+
+    <span class="kw">if</span> code != http.StatusOK {
+        t.Errorf(<span class="str">"want %d; got %d"</span>, http.StatusOK, code)
+    }
+
+    <span class="kw">if</span> body != <span class="str">"OK"</span> {
+        t.Errorf(<span class="str">"want: %q; got: %q"</span>, <span class="str">"OK"</span>, body)
+    }
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — the test is right, the app is wrong</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test ./cmd/web/</span>
+<span class="fail">--- FAIL: TestPing (0.00s)
+    handlers_test.go:41: got 404; want 200
+    handlers_test.go:51: got: Not Found; want: OK
+FAIL
+FAIL    snippetbox.alexedwards.net/cmd/web      0.007s</span></pre>
+</div>
+
+<p>A 404. The handler was already tested and it works; the problem is that
+  <code>router.HandlerFunc(http.MethodGet, "/ping", app.ping)</code> does not exist yet, so the router has no route to
+  match and httprouter answers 404 itself. One line fixes it — and that is the value of the test: it found a gap that no
+  amount of reading the handler would reveal.</p>
+
+<div class="note"><b>The loggers are not decoration.</b> <code>newTestApplication</code> sets <code>errorLog</code> and
+  <code>infoLog</code> to <code>log.New(io.Discard, "", 0)</code> — loggers that throw their output away. They are
+  required because <code>logRequest</code> and <code>recoverPanic</code> are in the middleware chain on every route, and
+  both write to them. Leave them <code>nil</code> and the very first end-to-end test panics on a nil pointer, which
+  looks like a bug in the middleware rather than a missing line in the test setup. Discarding rather than collecting the
+  output also keeps the test output clean: 200 requests logged twice would bury the assertion that failed.</div>
+
+<h2 class="sec" id="s144">14.4 · Running tests, flags and the cache</h2>
+<p><code>go test ./...</code> runs every package's tests; <code>./cmd/web</code> runs one. The flags worth knowing are
+  fewer than the <code>go test</code> help text suggests, and each answers a specific question.</p>
+
+<table>
+  <thead><tr><th>Flag</th><th>What it does</th><th>The question it answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>-v</code></td><td>Prints <code>=== RUN</code> and <code>--- PASS</code> lines for every test and sub-test</td><td>Which one actually ran?</td></tr>
+    <tr><td><code>-run="^TestPing$"</code></td><td>Runs only matching top-level tests</td><td>I am working on one test.</td></tr>
+    <tr><td><code>-run="^TestHumanDate$/^UTC$"</code></td><td>Two levels, split on <code>/</code>: the test, then the sub-test</td><td>I am working on one row of a table.</td></tr>
+    <tr><td><code>-skip="UserSignup"</code></td><td>Removes matching tests from the run entirely</td><td>This one is slow and I know it passes.</td></tr>
+    <tr><td><code>-failfast</code></td><td>Stops after the first failure <b>in a package</b></td><td>I know something is broken, stop early.</td></tr>
+    <tr><td><code>-short</code></td><td>Sets a flag the tests can read with <code>testing.Short()</code></td><td>Skip the database, run the unit tests.</td></tr>
+    <tr><td><code>-count=1</code></td><td>Bypasses the test cache for this run</td><td>I do not believe that <code>(cached)</code>.</td></tr>
+    <tr><td><code>-parallel=4</code></td><td>Caps parallel sub-tests (default: <code>GOMAXPROCS</code>)</td><td>How many at once?</td></tr>
+    <tr><td><code>-race</code></td><td>Enables the data race detector</td><td>Is anything touching shared state unsafely?</td></tr>
+  </tbody>
+</table>
+
+<h3>The cache</h3>
+<p>Run the same command twice with nothing changed and the second run is instant:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test ./...</span>
+<span class="out">ok      snippetbox.alexedwards.net/cmd/web    0.006s
+ok      snippetbox.alexedwards.net/internal/models    0.005s</span>
+<span class="prompt">$ go test ./...</span>
+<span class="out">ok      snippetbox.alexedwards.net/cmd/web    (cached)
+ok      snippetbox.alexedwards.net/internal/models    (cached)</span></pre>
+</div>
+
+<p><code>(cached)</code> means the tests did not run. Go hashed the test binary, the package source, the compiler
+  version, the build flags and the environment, found an identical result from a previous run, and printed that. It is
+  correct almost always and it is exactly wrong when a test depends on something outside the package — a clock, a
+  network service, a file, the database. Then <code>-count=1</code> forces the run, and <code>go clean -testcache</code>
+  clears the lot.</p>
+
+<h3>Parallelism</h3>
+<p><code>t.Parallel()</code> marks a test as safe to run alongside other parallel tests. Two details are worth knowing
+  because they make the feature smaller than it sounds:</p>
+
+<ul>
+  <li>A parallel test only runs in parallel with <b>other parallel tests</b>. Everything else in the package still
+      waits for it. One <code>t.Parallel()</code> in a package of twenty tests buys you nothing.</li>
+  <li>The default cap is <code>GOMAXPROCS</code>, which is the number of CPUs unless you override it; <code>-parallel=4</code>
+      sets it explicitly. Tests pause at the <code>t.Parallel()</code> call, resume when the parent returns, and run in
+      a group.</li>
+</ul>
+
+<h3>The race detector</h3>
+<p><code>go test -race</code> compiles the test binary with instrumentation that watches every memory access. If two
+  goroutines touch the same variable without synchronisation, and at least one of them writes, it reports the race with
+  both stacks. It is a <b>runtime</b> detector, not static analysis: it can only find races on code paths that actually
+  executed under the test, so a race on an error branch your tests never reach will not show up. It also makes the
+  binary considerably slower and is worth running before a release rather than on every save.</p>
+
+<h2 class="sec" id="s145">14.5 · Mocking dependencies</h2>
+<p>The handler test in 14.2 worked because <code>ping</code> needs nothing. <code>snippetView</code> needs a database.
+  Opening MySQL in a unit test would make it slow, order-dependent and impossible to run on a machine without MySQL —
+  so the dependency gets replaced with a mock.</p>
+
+<p>This works because of a property of Go interfaces: a type implements an interface by having the right methods, not by
+  declaring that it does. The model is used through a small surface — <code>Get</code> and <code>Insert</code> and a
+  handful of others — so a hand-written struct with those methods is a complete substitute.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/mocks/snippets.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">package</span> mocks
+
+<span class="kw">import</span> (
+    <span class="str">"snippetbox.alexedwards.net/internal/models"</span>
+)
+
+<span class="kw">type</span> SnippetModel <span class="kw">struct</span>{}
+
+<span class="kw">func</span> (m *SnippetModel) Insert(title <span class="kw">string</span>, content <span class="kw">string</span>, expires <span class="kw">int</span>) (int, <span class="kw">error</span>) {
+    <span class="kw">return</span> <span class="num">2</span>, <span class="kw">nil</span>
+}
+
+<span class="kw">func</span> (m *SnippetModel) Get(id <span class="kw">int</span>) (*models.Snippet, <span class="kw">error</span>) {
+    <span class="kw">switch</span> id {
+    <span class="kw">case</span> <span class="num">1</span>:
+        <span class="kw">return</span> &amp;models.Snippet{
+            ID:      <span class="num">1</span>,
+            Title:   <span class="str">"An old silent pond"</span>,
+            Content: <span class="str">`An old silent pond...`</span>,
+            Created: time.Now(),
+            Expires: time.Now(),
+        }, <span class="kw">nil</span>
+    <span class="kw">default</span>:
+        <span class="kw">return</span> <span class="kw">nil</span>, models.ErrNoRecord
+    }
+}
+
+<span class="kw">func</span> (m *SnippetModel) Latest() ([]*models.Snippet, <span class="kw">error</span>) {
+    <span class="kw">return</span> <span class="kw">nil</span>, <span class="kw">nil</span>
+}</pre>
+</div>
+
+<p>One snippet — id 1 — and <code>ErrNoRecord</code> for everything else. That is enough to test the 200 path and the
+  404 path of the handler, deterministically, in microseconds. The book's point is that a mock should be small and
+  boring: if it starts growing switch statements for the state of the world, the test is testing the mock.</p>
+
+<h3>The compile error that forces an interface</h3>
+<p>Pass <code>&amp;mocks.SnippetModel{}</code> to something expecting <code>*models.SnippetModel</code> and it does not
+  compile — and it should not, because they are different types that happen to share method names:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Compiler</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test ./cmd/web/</span>
+<span class="err">cmd/web/handlers_test.go:30:10: cannot use &amp;mocks.SnippetModel{} (value of type *mocks.SnippetModel)
+    as type *models.SnippetModel in struct literal</span></pre>
+</div>
+
+<p>The fix is not a cast. It is an interface in the <code>models</code> package, and a change to the
+  <code>application</code> struct to depend on the interface rather than the concrete type:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/models.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">type</span> SnippetModelInterface <span class="kw">interface</span> {
+    Insert(title <span class="kw">string</span>, content <span class="kw">string</span>, expires <span class="kw">int</span>) (int, <span class="kw">error</span>)
+    Get(id <span class="kw">int</span>) (*Snippet, <span class="kw">error</span>)
+    Latest() ([]*Snippet, <span class="kw">error</span>)
+}
+
+<span class="kw">type</span> UserModelInterface <span class="kw">interface</span> {
+    Insert(name, email, password <span class="kw">string</span>) <span class="kw">error</span>
+    Authenticate(email, password <span class="kw">string</span>) (int, <span class="kw">error</span>)
+    Exists(id <span class="kw">int</span>) (<span class="kw">bool</span>, <span class="kw">error</span>)
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/main.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">type</span> application <span class="kw">struct</span> {
+    errorLog       *log.Logger
+    infoLog        *log.Logger
+    snippets       models.SnippetModelInterface   <span class="com">// change from *models.SnippetModel</span>
+    users          models.UserModelInterface      <span class="com">// change from *models.UserModel</span>
+    templateCache  map[<span class="kw">string</span>]*template.Template
+    formDecoder    *form.Decoder
+    sessionManager *sessions.SessionManager
+}</pre>
+</div>
+
+<p>This is a design change prompted by a test, and it is an improvement on its own terms — the <code>application</code>
+  now depends on what it uses rather than on the thing that happens to implement it. It is also the smallest possible
+  version of the idea: two interfaces, defined by the consumer, with no framework and no code generation.</p>
+
+<h3>The handler test</h3>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestSnippetView(t *testing.T) {
+    app := newTestApplication(t)
+
+    ts := newTestServer(t, app.routes())
+    <span class="kw">defer</span> ts.Close()
+
+    tests := []<span class="kw">struct</span> {
+        name     <span class="kw">string</span>
+        urlPath  <span class="kw">string</span>
+        wantCode int
+        wantBody <span class="kw">string</span>
+    }{
+        {<span class="str">"Valid ID"</span>, <span class="str">"/snippet/view/1"</span>, http.StatusOK, <span class="str">"An old silent pond..."</span>},
+        {<span class="str">"Non-existent ID"</span>, <span class="str">"/snippet/view/2"</span>, http.StatusNotFound, <span class="str">""</span>},
+        {<span class="str">"Negative ID"</span>, <span class="str">"/snippet/view/-1"</span>, http.StatusNotFound, <span class="str">""</span>},
+        {<span class="str">"Decimal ID"</span>, <span class="str">"/snippet/view/1.23"</span>, http.StatusNotFound, <span class="str">""</span>},
+        {<span class="str">"String ID"</span>, <span class="str">"/snippet/view/foo"</span>, http.StatusNotFound, <span class="str">""</span>},
+        {<span class="str">"Empty ID"</span>, <span class="str">"/snippet/view/"</span>, http.StatusNotFound, <span class="str">""</span>},
+    }
+
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.Run(tt.name, <span class="kw">func</span>(t *testing.T) {
+            code, _, body := ts.get(t, tt.urlPath)
+
+            <span class="kw">if</span> code != tt.wantCode {
+                t.Errorf(<span class="str">"want %d; got %d"</span>, tt.wantCode, code)
+            }
+
+            <span class="kw">if</span> !strings.Contains(body, tt.wantBody) {
+                t.Errorf(<span class="str">"want body to contain %q"</span>, tt.wantBody)
+            }
+        })
+    }
+}</pre>
+</div>
+
+<p>Six rows, and only the first reaches the model at all. The other five are rejected by <code>strconv.Atoi</code> or
+  the <code>id &lt; 1</code> check that chapter 7's handler already had — which is exactly the sort of thing a table
+  makes visible. Note also the sub-test names: Go canonicalises them, so <code>"Valid ID"</code> is reported as
+  <code>Valid_ID</code>. Spaces become underscores so that the name can be used in a <code>-run</code> pattern.</p>
+
+<h2 class="sec" id="s146">14.6 · Testing a form end-to-end</h2>
+<p><code>TestUserSignup</code> is the most complete test in the book, because the signup form has the most ways to be
+  wrong: a bad CSRF token, a blank field, a malformed email, a short password, an address already taken. Each case is a
+  row, and the client has to do a real round trip for each one.</p>
+
+<p>Which raises the CSRF problem from chapter 11.7: the POST needs a token that is only obtainable from the GET. The
+  test does it in three steps.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: cmd/web/handlers_test.go — getting a token</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestUserSignup(t *testing.T) {
+    app := newTestApplication(t)
+    ts := newTestServer(t, app.routes())
+    <span class="kw">defer</span> ts.Close()
+
+    <span class="com">// Make a GET /user/signup request and then extract the CSRF token from</span>
+    <span class="com">// the response body.</span>
+    _, _, body := ts.get(t, <span class="str">"/user/signup"</span>)
+    csrfToken := extractCSRFToken(t, body)
+
+    tests := []<span class="kw">struct</span> {
+        name         <span class="kw">string</span>
+        userName     <span class="kw">string</span>
+        userEmail    <span class="kw">string</span>
+        userPassword <span class="kw">string</span>
+        csrfToken    <span class="kw">string</span>
+        wantCode     int
+        wantFormTag  <span class="kw">string</span>
+    }{
+        {<span class="str">"Valid submission"</span>, <span class="str">"Bob"</span>, <span class="str">"bob@example.com"</span>, <span class="str">"validPa$$word"</span>, csrfToken, http.StatusSeeOther, <span class="str">""</span>},
+        {<span class="str">"Invalid CSRF Token"</span>, <span class="str">"Bob"</span>, <span class="str">"bob@example.com"</span>, <span class="str">"validPa$$word"</span>, <span class="str">"wrongToken"</span>, http.StatusBadRequest, <span class="str">""</span>},
+        {<span class="str">"Empty name"</span>, <span class="str">""</span>, <span class="str">"bob@example.com"</span>, <span class="str">"validPa$$word"</span>, csrfToken, http.StatusUnprocessableEntity, formTag},
+        <span class="com">// ... empty email, empty password, invalid email, short password, duplicate email</span>
+    }
+
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.Run(tt.name, <span class="kw">func</span>(t *testing.T) {
+            form := url.Values{}
+            form.Add(<span class="str">"name"</span>, tt.userName)
+            form.Add(<span class="str">"email"</span>, tt.userEmail)
+            form.Add(<span class="str">"password"</span>, tt.userPassword)
+            form.Add(<span class="str">"csrf_token"</span>, tt.csrfToken)
+
+            code, _, body := ts.postForm(t, <span class="str">"/user/signup"</span>, form)
+
+            <span class="kw">if</span> code != tt.wantCode {
+                t.Errorf(<span class="str">"want %d; got %d"</span>, tt.wantCode, code)
+            }
+
+            <span class="kw">if</span> !strings.Contains(body, tt.wantFormTag) {
+                t.Errorf(<span class="str">"want body to contain %q"</span>, tt.wantFormTag)
+            }
+        })
+    }
+}
+
+<span class="kw">func</span> extractCSRFToken(t *testing.T, body <span class="kw">string</span>) <span class="kw">string</span> {
+    <span class="com">// Use a regular expression to find the CSRF token in the body.</span>
+    re := regexp.MustCompile(`&lt;input type='hidden' name='csrf_token' value='(.+)'&gt;`)
+    matches := re.FindStringSubmatch(body)
+    <span class="kw">if</span> len(matches) &lt; <span class="num">2</span> {
+        t.Fatal(<span class="str">"no csrf token found in body"</span>)
+    }
+
+    <span class="com">// Because we are using html/template to render the form, the CSRF token</span>
+    <span class="com">// is automatically escaped... we need to unescape it.</span>
+    <span class="kw">return</span> html.UnescapeString(matches[<span class="num">1</span>])
+}</pre>
+</div>
+
+<p><b>The <code>html.UnescapeString</code> is not paranoia.</b> A CSRF token is 32 random bytes in base64, so the
+  character <code>+</code> appears in it about once every ten tokens. <code>html/template</code> escapes
+  <code>+</code> as <code>&#43;</code> when it renders the value into an attribute, so the regexp finds the escaped
+  form, and POSTing that back sends the literal four characters <code>&#43;</code> instead of the one character
+  <code>+</code>. The comparison fails and the handler answers 400. Which means the failure is intermittent — it
+  depends on the random token — and it looks like a bug in the CSRF middleware. Every attempt to debug it by reading the
+  handler will fail, because the handler is right.</p>
+
+<p>With <code>t.Logf</code> and <code>-v</code>, the token is visible and the token is the thing you need:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test -v -run="^TestUserSignup$" ./cmd/web/</span>
+<span class="out">=== RUN   TestUserSignup
+    handlers_test.go:86: CSRF token is: "C92tcpQpL1n6aIUaF8XAonwy+YjcVnyaAaOvfkdl6vJqoNSbgaTtdBRC61pFMoGP2ojV+sZ1d0SUikah3mfREQ="</span>
+<span class="out">=== RUN   TestUserSignup/Valid_submission
+...</span></pre>
+</div>
+
+<p><code>t.Logf</code> output is buffered and only printed when the test fails — unless <code>-v</code> is set, in which
+  case it is printed immediately. That is why the book's instruction is "add <code>-v</code> if you want to see
+  it": a <code>t.Logf</code> in a passing test is invisible by default, which is the right default, because a suite that
+  prints on every green run is a suite nobody reads.</p>
+
+<div class="aside">
+  <h4>Why every failure expects 422 and the CSRF one expects 400</h4>
+  <p>The CSRF check runs <b>before</b> any validation, in the middleware. So a mismatched token never reaches
+    <code>userSignupPost</code> at all, and the middleware answers <code>400 Bad Request</code>. Every other failure in
+    the table gets as far as the handler, which re-renders the form with errors and answers
+    <code>422 Unprocessable Entity</code>. The status codes are a map of where in the chain the request stopped.</p>
+</div>
+
+<h2 class="sec" id="s147">14.7 · Integration testing</h2>
+<p>Mocks test the handler. They cannot test the SQL. <code>TestUserModelExists</code> is the other kind of test: it
+  opens a real MySQL connection, runs two SQL scripts, and checks that <code>Exists()</code> returns the right answer
+  for a row that is really there.</p>
+
+<p>It needs a second database and a second user, so the test database is never the development one:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>MySQL — a database that exists only for tests</span><span class="lang">sql</span></div>
+  <pre class="code"><span class="kw">CREATE DATABASE</span> test_snippetbox <span class="kw">CHARACTER SET</span> utf8mb4 <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+<span class="kw">CREATE USER</span> <span class="str">'test_web'</span>@<span class="str">'localhost'</span>;
+<span class="kw">GRANT</span> <span class="kw">CREATE</span>, <span class="kw">DROP</span>, <span class="kw">ALTER</span>, <span class="kw">INDEX</span>, <span class="kw">SELECT</span>, <span class="kw">INSERT</span>, <span class="kw">UPDATE</span>, <span class="kw">DELETE</span>
+    <span class="kw">ON</span> test_snippetbox.* <span class="kw">TO</span> <span class="str">'test_web'</span>@<span class="str">'localhost'</span>;
+<span class="kw">ALTER USER</span> <span class="str">'test_web'</span>@<span class="str">'localhost'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'pass'</span>;</pre>
+</div>
+
+<p>Then the setup and teardown scripts live in <code>internal/models/testdata/</code> — a directory name the Go tool
+  ignores by design, so that test fixtures never end up in a build or a package archive. <code>newTestDB</code> runs
+  one, and <code>t.Cleanup</code> guarantees the other:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/testutils_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> newTestDB(t *testing.T) *sql.DB {
+    <span class="com">// Establish a new database connection using the test DSN, which points at</span>
+    <span class="com">// the test_snippetbox database rather than the production one.</span>
+    db, err := sql.Open(<span class="str">"mysql"</span>, <span class="str">"test_web:pass@/test_snippetbox?parseTime=true&amp;multiStatements=true"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+
+    <span class="com">// Execute the setup SQL script to create the schema and load fixtures.</span>
+    script, err := os.ReadFile(<span class="str">"./testdata/setup.sql"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+    _, err = db.Exec(<span class="kw">string</span>(script))
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        t.Fatal(err)
+    }
+
+    <span class="com">// Register a cleanup function to run the teardown script and close the</span>
+    <span class="com">// connection when the test finishes.</span>
+    t.Cleanup(<span class="kw">func</span>() {
+        script, err := os.ReadFile(<span class="str">"./testdata/teardown.sql"</span>)
+        <span class="kw">if</span> err != <span class="kw">nil</span> {
+            t.Fatal(err)
+        }
+        _, err = db.Exec(<span class="kw">string</span>(script))
+        <span class="kw">if</span> err != <span class="kw">nil</span> {
+            t.Fatal(err)
+        }
+        db.Close()
+    })
+
+    <span class="kw">return</span> db
+}</pre>
+</div>
+
+<p><code>multiStatements=true</code> in the DSN is required and is easy to miss: a <code>.sql</code> file is several
+  statements separated by semicolons, and the driver refuses to send more than one per <code>Exec</code> unless told
+  otherwise. Without it the setup fails with a syntax error at the second statement, which reads like a problem with the
+  SQL.</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>File: internal/models/users_test.go</span><span class="lang">go</span></div>
+  <pre class="code"><span class="kw">func</span> TestUserModelExists(t *testing.T) {
+    <span class="com">// Skip the test if the -short flag is being used.</span>
+    <span class="kw">if</span> testing.Short() {
+        t.Skip(<span class="str">"models: skipping integration test"</span>)
+    }
+
+    db := newTestDB(t)
+
+    m := UserModel{DB: db}
+
+    tests := []<span class="kw">struct</span> {
+        name   <span class="kw">string</span>
+        userID int
+        want   <span class="kw">bool</span>
+    }{
+        {<span class="str">"Valid ID"</span>, <span class="num">1</span>, <span class="kw">true</span>},
+        {<span class="str">"Zero ID"</span>, <span class="num">0</span>, <span class="kw">false</span>},
+        {<span class="str">"Non-existent ID"</span>, <span class="num">2</span>, <span class="kw">false</span>},
+    }
+
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.Run(tt.name, <span class="kw">func</span>(t *testing.T) {
+            exists, err := m.Exists(tt.userID)
+            <span class="kw">if</span> err != <span class="kw">nil</span> {
+                t.Fatal(err)
+            }
+            <span class="kw">if</span> exists != tt.want {
+                t.Errorf(<span class="str">"want %t; got %t"</span>, tt.want, exists)
+            }
+        })
+    }
+}</pre>
+</div>
+
+<p>Then the numbers that make the reason for <code>-short</code> obvious:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — one second versus a few milliseconds</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test -v ./internal/models/</span>
+<span class="out">=== RUN   TestUserModelExists
+=== RUN   TestUserModelExists/Valid_ID
+=== RUN   TestUserModelExists/Zero_ID
+=== RUN   TestUserModelExists/Non-existent_ID
+--- PASS: TestUserModelExists (1.02s)
+    --- PASS: TestUserModelExists/Valid_ID (0.03s)
+    --- PASS: TestUserModelExists/Zero_ID (0.00s)
+    --- PASS: TestUserModelExists/Non-existent_ID (0.00s)
+PASS
+ok      snippetbox.alexedwards.net/internal/models    1.023s</span>
+<span class="prompt">$ go test -short -v ./internal/models/</span>
+<span class="out">=== RUN   TestUserModelExists
+    users_test.go:15: models: skipping integration test
+--- SKIP: TestUserModelExists (0.00s)
+PASS
+ok      snippetbox.alexedwards.net/internal/models    0.012s</span></pre>
+</div>
+
+<p>1.023s against 0.012s. Every other test in this chapter reports <code>0.00s</code>. That is the trade: a test against
+  real infrastructure buys you confidence that the SQL is right, and pays for it in time and in dependencies. Which is
+  why it is a convention in Go that integration tests check <code>testing.Short()</code> and skip, so that
+  <code>go test -short ./...</code> is the fast loop you run on every save and <code>go test ./...</code> is the full
+  one you run before a commit.</p>
+
+<div class="note"><b><code>t.Cleanup</code>, not <code>defer</code>.</b> Both would work in this function, but
+  <code>t.Cleanup</code> is registered on the <em>test</em> rather than on the function, so it also runs when the test
+  ends via <code>t.Fatal</code> or <code>t.Skip</code> — and, crucially, cleanups registered inside a sub-test run when
+  that sub-test finishes. That makes it the right tool for anything that has to be undone per sub-test, such as a row
+  inserted by that row's own case.</div>
+
+<h2 class="sec" id="s148">14.8 · Profiling test coverage</h2>
+<p><code>go test -cover</code> instruments the package, counts which statements executed, and reports a percentage:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test -cover ./...</span>
+<span class="out">ok      snippetbox.alexedwards.net/cmd/web            0.007s  coverage: 46.1% of statements
+ok      snippetbox.alexedwards.net/internal/models    1.021s  coverage: 6.5% of statements</span></pre>
+</div>
+
+<p>Six and a half percent on the models package is not a scandal: <code>Exists</code> is tested and everything else in
+  that package is not, because everything else needs a mock-free database and a full request. The number is honest, and
+  honesty is the point.</p>
+
+<p>Then the profile, which is where the usefulness is:</p>
+
+<div class="codeblock">
+  <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Terminal — per function</span><span class="lang">shell</span></div>
+  <pre class="term"><span class="prompt">$ go test -coverprofile=/tmp/profile.out ./cmd/web</span>
+<span class="out">ok      snippetbox.alexedwards.net/cmd/web    0.007s  coverage: 46.1% of statements</span>
+<span class="prompt">$ go tool cover -func=/tmp/profile.out</span>
+<span class="out">snippetbox.alexedwards.net/cmd/web/handlers.go:18:    ping            100.0%
+snippetbox.alexedwards.net/cmd/web/handlers.go:76:    snippetView      92.9%
+snippetbox.alexedwards.net/cmd/web/helpers.go:17:     serverError      0.0%
+snippetbox.alexedwards.net/cmd/web/main.go:23:        main             0.0%
+snippetbox.alexedwards.net/cmd/web/templates.go:87:    render           58.3%
+...
+total:                                                (statements)    38.1%</span></pre>
+</div>
+
+<p>Now the number has a shape. <code>main</code> at 0% is not a problem — it starts the server, and a test that called it
+  would be testing <code>http.ListenAndServe</code>. <code>render</code> at 58.3% is the interesting one: the error paths
+  in template rendering are exactly the paths a test can reach by passing a broken template, and nobody has. A per-function
+  breakdown turns a verdict into a list of decisions.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch14-01}}" alt="A browser showing the Go coverage report, with a dropdown selecting handlers.go at 35.7% and green and red statement highlighting below.">
+  <figcaption><b>Figure 14.1</b> — <code>go tool cover -html=/tmp/profile.out</code>. Every statement is coloured by
+    whether the tests reached it; the dropdown moves between files and shows each one's percentage.</figcaption>
+</figure>
+
+<p>The HTML view is the same data again, and it is the version that answers "which line?" rather than "which
+  function?". Green is covered, red is not, and hovering over a block tells you how many times it ran.</p>
+
+<figure class="shot">
+  <img src="{{IMG:ch14-02}}" alt="The same Go coverage report, showing a per-function count that totals 38.1% for the package.">
+  <figcaption><b>Figure 14.2</b> — the total at the bottom of the HTML report: 38.1% of statements for
+    <code>cmd/web</code>, which is the number <code>go tool cover -func</code> printed as a verdict.</figcaption>
+</figure>
+
+<h3>Modes</h3>
+<p>The default <code>-covermode=set</code> records only whether a statement ran. <code>-covermode=count</code> records
+  how many times, and the HTML report becomes a heat map — useful for finding the loop bodies that every test case
+  traverses versus the branches only one case reaches. The cost is that the counters are plain integers, so if any test
+  calls <code>t.Parallel()</code> the increments race; <code>-covermode=atomic</code> uses atomic operations instead and
+  is the mode to use with parallel tests.</p>
+
+<h3>What the number does not mean</h3>
+<p>100% coverage means every statement ran at least once. It does not mean every statement was <em>checked</em>: a test
+  with no assertions, calling every function in the package, would report 100%. It does not mean the error paths were
+  exercised with the values that matter. And it does not mean the application works. The book's position — and it is
+  the right one — is that coverage is a diagnostic tool for finding code you forgot about, not a target. A project with
+  a coverage threshold in CI will get tests that exist to raise the number.</p>
+
+<h2 class="sec" id="ch14-takeaways">What chapter 14 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>Tests live in <code>*_test.go</code>, in <code>func TestXxx(t *testing.T)</code></td><td>six test functions, listed by <code>go test -list</code></td></tr>
+    <tr><td><code>t.Errorf</code> records a failure and continues; <code>t.Fatal</code> stops</td><td>the p. 338 run reports both bad rows, not just the first</td></tr>
+    <tr><td>Table-driven tests: a slice of anonymous structs plus <code>t.Run</code></td><td><code>TestHumanDate</code>, <code>TestSnippetView</code>, <code>TestUserSignup</code></td></tr>
+    <tr><td>Sub-tests do not need a table</td><td><code>TestSecureHeaders</code> — six named checks, no loop</td></tr>
+    <tr><td><code>assert.Equal[T comparable]</code> + <code>t.Helper()</code></td><td>failures report the caller's line, not <code>assert.go</code></td></tr>
+    <tr><td><code>httptest.NewRecorder()</code> and <code>rr.Result()</code></td><td>the handler tests run with no server at all</td></tr>
+    <tr><td>A middleware test passes a mock <code>next</code></td><td>the five headers, and that <code>next</code> was called</td></tr>
+    <tr><td><code>httptest.NewTLSServer(app.routes())</code></td><td>the end-to-end test, which finds the missing route</td></tr>
+    <tr><td>A test client needs a cookie jar and no redirect-following</td><td>the CSRF round-trip only works because of both</td></tr>
+    <tr><td>Test loggers must be set, or the middleware panics</td><td><code>log.New(io.Discard, "", 0)</code> in <code>newTestApplication</code></td></tr>
+    <tr><td><code>-run</code> has two levels, split on <code>/</code></td><td><code>^TestHumanDate$/^UTC$</code> runs one row</td></tr>
+    <tr><td><code>-skip</code> removes a test; <code>-short</code> lets the test decide</td><td>both behaviours, on the same suite</td></tr>
+    <tr><td><code>-failfast</code> stops within a package only</td><td>the second package still runs to completion</td></tr>
+    <tr><td><code>(cached)</code> means the tests did not run</td><td><code>-count=1</code> bypasses it; <code>go clean -testcache</code> clears it</td></tr>
+    <tr><td><code>t.Parallel()</code> only parallels against other parallel tests</td><td>stated, with the <code>GOMAXPROCS</code> default</td></tr>
+    <tr><td><code>-race</code> is a runtime detector, not static analysis</td><td>only races on executed paths are found</td></tr>
+    <tr><td>A mock needs an interface; the concrete type will not do</td><td>the compile error, then <code>SnippetModelInterface</code></td></tr>
+    <tr><td><code>html/template</code> escapes <code>+</code> as <code>&#43;</code></td><td>the token round-trip shows the escaped value</td></tr>
+    <tr><td>Integration tests skip on <code>testing.Short()</code></td><td>1.023s → <code>--- SKIP</code></td></tr>
+    <tr><td><code>multiStatements=true</code> for a multi-statement <code>.sql</code> file</td><td>setup and teardown both need it</td></tr>
+    <tr><td><code>-cover</code>, <code>-coverprofile</code>, <code>go tool cover -func</code> / <code>-html</code></td><td>measured live: 92.0% of <code>snippetviews.js</code></td></tr>
+    <tr><td>Coverage finds forgotten code; it is not a target</td><td>the uncovered lines here are the unreachable 500s</td></tr>
+  </tbody>
+</table>
+
+<p>Chapter 15, <em>Conclusion</em>, starts on page 389 — and it is three pages. Where to go next: the further reading on
+  testing, the arguments for and against a framework in place of the standard library, and a short list of the things
+  this application deliberately leaves out. Then chapter 16's <em>Further Reading</em> and chapter 17's
+  <em>Exercises</em>.</p>
