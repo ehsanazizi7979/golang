@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–8 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–9 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–8 · pp. 1–386</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–9 · pp. 1–426</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -406,18 +406,36 @@ footer{
   <a href="#ch8-semaphore">13 · The semaphore package</a>
   <a href="#ch8-stats">14 · Concurrent statistics app</a>
   <a href="#ch8-summary">15 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 9 · Building Web Services</div>
+  <a href="#ch9-overview">Chapter at a glance</a>
+  <a href="#ch9-nethttp">1 · The net/http package</a>
+  <a class="sub" href="#ch9-structs">Response, Request, Transport</a>
+  <a href="#ch9-server">2 · Creating a web server</a>
+  <a href="#ch9-statsapp">3 · Updating the statistics app</a>
+  <a class="sub" href="#ch9-handlers">handlers.go</a>
+  <a class="sub" href="#ch9-statmain">main() in stats.go</a>
+  <a href="#ch9-docker">4 · Creating a Docker image</a>
+  <a href="#ch9-clients">5 · Developing web clients</a>
+  <a class="sub" href="#ch9-newrequest">Improving with http.NewRequest()</a>
+  <a href="#ch9-errgroup">6 · Using errGroup</a>
+  <a href="#ch9-statclient">7 · Client for the statistics service</a>
+  <a href="#ch9-timeouts">8 · Timing out HTTP connections</a>
+  <a class="sub" href="#ch9-setdeadline">Using SetDeadline()</a>
+  <a class="sub" href="#ch9-clienttimeout">Client-side timeout</a>
+  <a class="sub" href="#ch9-servertimeout">Server-side timeout</a>
+  <a href="#ch9-summary">9 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–8 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–9 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)<br>Ch. 5: Reflection and Interfaces (pp. 153–199)<br>Ch. 6: Go Packages and Functions (pp. 201–263)<br>Ch. 7: Telling a UNIX System What to Do (pp. 265–318)<br>Ch. 8: Go Concurrency (pp. 321–386)<br>Ch. 9: Building Web Services (pp. 387–426)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">159 code listings</span>
+      <span class="badge">182 code listings</span>
       <span class="badge">12 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -11285,19 +11303,1166 @@ queue and a given local queue are empty, then <strong>work-stealing</strong> tak
   <li>The implementation of the Go scheduler — <a href="https://go.dev/src/runtime/proc.go">go.dev/src/runtime/proc.go</a></li>
 </ul>
 
+</section>
+
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch9-top">
+  <div class="kicker">Chapter 9</div>
+  <h2>Building Web Services</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 387–426</p>
+  <div class="meta">
+    <span class="badge">net/http</span>
+    <span class="badge">HTTP servers &amp; clients</span>
+    <span class="badge">Docker · timeouts</span>
+    <span class="badge plain">23 code listings</span>
+  </div>
+</div>
+
+<!-- ================= 9.0 OVERVIEW ================= -->
+<section id="ch9-overview">
+<h2><span class="num">9.0</span>Chapter at a glance</h2>
+<p class="lead">This chapter shows how to work with HTTP in Go: how to create <strong>HTTP
+servers</strong> and <strong>HTTP clients</strong>, how to convert a Go application into a
+<strong>Docker image</strong>, and how to <strong>time out HTTP connections</strong> that take
+too long to finish — both on the server side and on the client side. The statistics application
+of the previous chapters is converted into a web application that serves plain-text data over
+HTTP, and a cobra-based command line client is written for it.</p>
+<ul>
+  <li><strong>The chapter covers:</strong> the net/http package and its three main data
+      structures · creating a web server · updating the statistics application into a web
+      service · creating a Docker image · developing web clients · using the errGroup package ·
+      creating a client for the statistics service · timing out HTTP connections.</li>
+  <li><strong>This chapter has no figures</strong> — all the material is code and terminal
+      sessions.</li>
+  <li><strong>Looking ahead:</strong> REST APIs are the subject of Chapter 11,
+      <i>Working with REST APIs</i>; before that, Chapter 10 covers TCP/IP, TCP, UDP, and
+      WebSocket.</li>
+</ul>
+</section>
+
+<!-- ================= 9.1 THE NET/HTTP PACKAGE ================= -->
+<section id="ch9-nethttp">
+<h2><span class="num">9.1</span>The net/http package</h2>
+<p class="lead">The <code class="inl">net/http</code> package provides everything needed for
+both HTTP clients and servers. The functions you are most likely to use are
+<code class="inl">http.Get()</code>, <code class="inl">http.NewRequest()</code>,
+<code class="inl">http.ListenAndServe()</code>, and <code class="inl">http.HandleFunc()</code>.</p>
+<p>An HTTP server responds to client requests; the request data is stored in an
+<code class="inl">http.Request</code> structure and the response is built around an
+<code class="inl">http.Response</code> structure. Understanding these two structures — plus
+<code class="inl">http.Transport</code>, which implements the client-side HTTP methods — is the
+key to working with the package.</p>
+<h3 id="ch9-structs">The three main data structures</h3>
+<p>The <code class="inl">http.Response</code> structure (go doc http.Response) holds all the
+information of an HTTP response — status, protocol, headers, and the body:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 net/http — the http.Response structure</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;388</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Key excerpt: the full definition as printed by the book (go doc http.Response).</div>
+  <pre class="code"><code data-lang="go">type Response struct {
+    Status     string // e.g. &quot;200 OK&quot;
+    StatusCode int    // e.g. 200
+    Proto      string // e.g. &quot;HTTP/1.0&quot;
+    ProtoMajor int    // e.g. 1
+    ProtoMinor int    // e.g. 0
+    Header Header
+    Body io.ReadCloser
+    ContentLength int64
+    TransferEncoding []string
+    Close bool
+    Uncompressed bool
+    Trailer Header
+    Request *Request
+    TLS *tls.ConnectionState
+}</code></pre>
+  
+</div>
+<p>The <code class="inl">http.Request</code> structure (go doc http.Request) holds the client
+request — method, URL, headers, body, and the associated response once one arrives:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 net/http — the http.Request structure</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;388–389</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Key excerpt: the full definition as printed by the book (go doc http.Request).</div>
+  <pre class="code"><code data-lang="go">type Request struct {
+    Method string
+    URL *url.URL
+    Proto  string
+    ProtoMajor int
+    ProtoMinor int
+    Header Header
+    Body io.ReadCloser
+    GetBody func() (io.ReadCloser, error)
+    ContentLength int64
+    TransferEncoding []string
+    Close bool
+    Host string
+    Form url.Values
+    PostForm url.Values
+    MultipartForm *multipart.Form
+    Trailer Header
+    RemoteAddr string
+    RequestURI string
+    TLS *tls.ConnectionState
+    Cancel &lt;-chan struct{}
+    Response *Response
+}</code></pre>
+  
+</div>
+<p>The <code class="inl">http.Transport</code> structure (go doc http.Transport) implements the
+client-side HTTP methods and contains the fields that control how requests are made — dialing,
+TLS, keep-alives, timeouts, and HTTP/2:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 net/http — the http.Transport structure</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;389–390</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Key excerpt: the full definition as printed by the book (go doc http.Transport). http.Transport is a low-level structure compared to http.Client; if it is nil, http.DefaultTransport is used instead.</div>
+  <pre class="code"><code data-lang="go">type Transport struct {
+    Proxy func(*Request) (*url.URL, error)
+    DialContext func(ctx context.Context, network, addr string) (net.Conn, error)
+    Dial func(network, addr string) (net.Conn, error)
+    DialTLSContext func(ctx context.Context, network, addr string) (net.Conn, error)
+    DialTLS func(network, addr string) (net.Conn, error)
+    TLSClientConfig *tls.Config
+    TLSHandshakeTimeout time.Duration
+    DisableKeepAlives bool
+    DisableCompression bool
+    MaxIdleConns int
+    MaxIdleConnsPerHost int
+    MaxConnsPerHost int
+    IdleConnTimeout time.Duration
+    ResponseHeaderTimeout time.Duration
+    ExpectContinueTimeout time.Duration
+    TLSNextProto map[string]func(authority string, c *tls.Conn) RoundTripper
+    ProxyConnectHeader Header
+    GetProxyConnectHeader func(ctx context.Context, proxyURL *url.URL, target string) (Header, error)
+    MaxResponseHeaderBytes int64
+    WriteBufferSize int
+    ReadBufferSize int
+    ForceAttemptHTTP2 bool
+}</code></pre>
+  
+</div>
+</section>
+
+<!-- ================= 9.2 CREATING A WEB SERVER ================= -->
+<section id="ch9-server">
+<h2><span class="num">9.2</span>Creating a web server</h2>
+<p class="lead">The simplest possible Go web server needs only
+<code class="inl">http.HandleFunc()</code> to map URLs to handler functions and
+<code class="inl">http.ListenAndServe()</code> to start serving. The book serves plain HTTP
+rather than HTTPS: in production you would put a reverse proxy — Caddy or Nginx — in front of
+the Go application to handle TLS.</p>
+<p>A handler function has the signature <code class="inl">func(http.ResponseWriter,
+*http.Request)</code>. The first argument implements <code class="inl">io.Writer</code>, so
+<code class="inl">fmt.Fprintf(w, ...)</code> sends data back to the HTTP client, while
+<code class="inl">fmt.Printf(...)</code> prints on the terminal that the web server runs
+on.</p>
+
+<div class="card" data-session="c9_wwwserver">
+  <div class="card-head">
+    <span class="fname">📄 wwwServer.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;391–392</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The port is :8001, not 8001: without a hostname, ListenAndServe() listens on all available network interfaces — the colon must be there even when no host is given. Using port number 0 gives you a randomly selected free port, handy for testing. Because no custom ServeMux is created, http.HandleFunc() uses DefaultServeMux — which is why the second parameter of http.ListenAndServe() is nil.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;time&quot;
+)
+
+func myHandler(w http.ResponseWriter, r *http.Request) {
+    fmt.Fprintf(w, &quot;Serving: %s\n&quot;, r.URL.Path)
+    fmt.Printf(&quot;Served: %s\n&quot;, r.Host)
+}
+
+func timeHandler(w http.ResponseWriter, r *http.Request) {
+    t := time.Now().Format(time.RFC1123)
+    Body := &quot;The current time is:&quot;
+    fmt.Fprintf(w, &quot;&lt;h1 align=\&quot;center\&quot;&gt;%s&lt;/h1&gt;&quot;, Body)
+    fmt.Fprintf(w, &quot;&lt;h2 align=\&quot;center\&quot;&gt;%s&lt;/h2&gt;\n&quot;, t)
+    fmt.Fprintf(w, &quot;Serving: %s\n&quot;, r.URL.Path)
+    fmt.Printf(&quot;Served time for: %s\n&quot;, r.Host)
+}
+
+func main() {
+    PORT := &quot;:8001&quot;
+    arguments := os.Args
+    if len(arguments) != 1 {
+        PORT = &quot;:&quot; + arguments[1]
+    }
+    fmt.Println(&quot;Using port number: &quot;, PORT)
+    http.HandleFunc(&quot;/time&quot;, timeHandler)
+    http.HandleFunc(&quot;/&quot;, myHandler)
+    err := http.ListenAndServe(PORT, nil)
+    if err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The <code class="inl">/</code> path matches every URL not matched by other handlers, so
+associating <code class="inl">myHandler()</code> with <code class="inl">/</code> makes it the
+<strong>default handler</strong> — a request for <code class="inl">/doesNotExist</code> is
+still served by it, as the terminal session shows.</p>
+</section>
+
+<!-- ================= 9.3 UPDATING THE STATISTICS APPLICATION ================= -->
+<section id="ch9-statsapp">
+<h2><span class="num">9.3</span>Updating the statistics application</h2>
+<p class="lead">The statistics application becomes a web service. Three tasks are needed:
+defining the API along with the endpoints, implementing the API, and deciding how data is
+exchanged between server and clients. The book examines four approaches — <strong>plain
+text, HTML, JSON,</strong> or a <strong>hybrid</strong> of plain text and JSON — and chooses
+<strong>plain text</strong>, because JSON is explored in Chapter 11 and HTML would force the
+client to separate data from tags.</p>
+<p>The API supports five URLs:</p>
+<ul>
+  <li><code class="inl">/list</code> — lists all available entries.</li>
+  <li><code class="inl">/insert/name/d1/d2/d3/...</code> — inserts a new dataset; the number
+      of elements varies, so the URL carries a variable number of values.</li>
+  <li><code class="inl">/delete/name/</code> — deletes an entry based on the dataset name.</li>
+  <li><code class="inl">/search/name/</code> — searches for an entry based on the dataset
+      name.</li>
+  <li><code class="inl">/status</code> — an extra URL that returns the number of entries.</li>
+</ul>
+<p>The list of endpoints does <em>not</em> follow standard REST conventions — REST is the
+subject of Chapter 11. This time the <strong>default Go router is not used</strong>: a custom
+<code class="inl">http.NewServeMux()</code> variable is defined and configured. A handler
+function must then be converted into an <code class="inl">http.HandlerFunc</code> type — the
+conversion is done explicitly with <code class="inl">mux.Handle("/time",
+http.HandlerFunc(timeHandler))</code>, where <code class="inl">http.HandlerFunc</code> acts as
+an <strong>adapter</strong> that allows ordinary functions with the required signature to be
+used as HTTP handlers. With <code class="inl">DefaultServeMux</code>, the conversion happens
+automatically inside <code class="inl">http.HandleFunc()</code> — or you can call the
+<code class="inl">HandleFunc()</code> method of the ServeMux type to get the same implicit
+conversion.</p>
+<h3 id="ch9-handlers">Implementing the handlers — handlers.go</h3>
+<p>The new version lives in <code class="inl">~/go/src/github.com/mactsouk/mGo4th/ch09/server</code>.
+The <code class="inl">stats.go</code> file defines the operation of the web server; handlers
+are placed in a separate file, <code class="inl">handlers.go</code>, within the same
+<code class="inl">main</code> package. The file starts with the imports, the default port,
+the default handler, and the delete handler:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 handlers.go — defaultHandler() and deleteHandler()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;396</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined listing of the parts shown by the book on pp. 396–397. deleteHandler() splits the URL to read the dataset name; too few parameters produce http.StatusNotFound, and a failed deleteEntry() returns 404 with the error text.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;log&quot;
+    &quot;net/http&quot;
+    &quot;strconv&quot;
+    &quot;strings&quot;
+)
+
+const PORT = &quot;:1234&quot;
+
+func defaultHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    w.WriteHeader(http.StatusOK)
+    body := &quot;Thanks for visiting!\n&quot;
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}
+
+func deleteHandler(w http.ResponseWriter, r *http.Request) {
+    // Get dataset
+    paramStr := strings.Split(r.URL.Path, &quot;/&quot;)
+    fmt.Println(&quot;Path:&quot;, paramStr)
+    if len(paramStr) &lt; 3 {
+        w.WriteHeader(http.StatusNotFound)
+        fmt.Fprintln(w, &quot;Not found:&quot;, r.URL.Path)
+        return
+    }
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    dataset := paramStr[2]
+    err := deleteEntry(dataset)
+    if err != nil {
+        fmt.Println(err)
+        Body := err.Error() + &quot;\n&quot;
+        w.WriteHeader(http.StatusNotFound)
+        fmt.Fprintf(w, &quot;%s&quot;, Body)
+        return
+    }
+    body := dataset + &quot; deleted!\n&quot;
+    w.WriteHeader(http.StatusOK)
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}</code></pre>
+  
+</div>
+<p>The remaining handlers follow the same pattern — split the URL, validate, set the status
+code with <code class="inl">w.WriteHeader()</code>, and write the body with
+<code class="inl">fmt.Fprintf()</code>. <code class="inl">listHandler()</code> and
+<code class="inl">statusHandler()</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 handlers.go — listHandler() and statusHandler()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;397–398</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">func listHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    w.WriteHeader(http.StatusOK)
+    body := list()
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}
+
+func statusHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    w.WriteHeader(http.StatusOK)
+    body := fmt.Sprintf(&quot;Total entries: %d\n&quot;, len(data))
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}</code></pre>
+  
+</div>
+<p><code class="inl">list()</code> cannot fail, so <code class="inl">/list</code> always
+returns <code class="inl">http.StatusOK</code> — although its body can be the empty string.
+<code class="inl">/status</code> returns the number of entries and can be used to verify that
+the web service works fine. The insert handler needs at least four URL elements; anything
+shorter produces <code class="inl">http.StatusBadRequest</code> with a &quot;Not enough
+arguments&quot; message, and values that fail <code class="inl">strconv.ParseFloat()</code>
+are silently skipped:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 handlers.go — insertHandler()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;398</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">A failed insert() returns 304 — Not Modified — with a &quot;Failed to add record&quot; body; success returns 200 with &quot;New record added successfully&quot;.</div>
+  <pre class="code"><code data-lang="go">func insertHandler(w http.ResponseWriter, r *http.Request) {
+    paramStr := strings.Split(r.URL.Path, &quot;/&quot;)
+    fmt.Println(&quot;Path:&quot;, paramStr)
+    if len(paramStr) &lt; 4 {
+        w.WriteHeader(http.StatusBadRequest)
+        fmt.Fprintln(w, &quot;Not enough arguments: &quot;+r.URL.Path)
+        return
+    }
+    dataset := paramStr[2]
+    // These are string values
+    dataStr := paramStr[3:]
+    data := make([]float64, 0)
+    for _, v := range dataStr {
+        val, err := strconv.ParseFloat(v, 64)
+        if err == nil {
+            data = append(data, val)
+        }
+    }
+    entry := process(dataset, data)
+    err := insert(&amp;entry)
+    if err != nil {
+        w.WriteHeader(http.StatusNotModified)
+        Body := &quot;Failed to add record\n&quot;
+        fmt.Fprintf(w, &quot;%s&quot;, Body)
+    } else {
+        Body := &quot;New record added successfully\n&quot;
+        w.WriteHeader(http.StatusOK)
+        fmt.Fprintf(w, &quot;%s&quot;, Body)
+    }
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+}</code></pre>
+  
+</div>
+<p>The last handler of <code class="inl">handlers.go</code> serves the
+<code class="inl">/search</code> endpoint:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 handlers.go — searchHandler()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;399</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">func searchHandler(w http.ResponseWriter, r *http.Request) {
+    // Get Search value from URL
+    paramStr := strings.Split(r.URL.Path, &quot;/&quot;)
+    fmt.Println(&quot;Path:&quot;, paramStr)
+    if len(paramStr) &lt; 3 {
+        w.WriteHeader(http.StatusNotFound)
+        fmt.Fprintln(w, &quot;Not found: &quot;+r.URL.Path)
+        return
+    }
+    var body string
+    dataset := paramStr[2]
+    t := search(dataset)
+    if t == nil {
+        w.WriteHeader(http.StatusNotFound)
+        body = &quot;Could not be found: &quot; + dataset + &quot;\n&quot;
+    } else {
+        w.WriteHeader(http.StatusOK)
+        body = fmt.Sprintf(&quot;%s %d %f %f\n&quot;, t.Name, t.Len, t.Mean, t.StdDev)
+    }
+    log.Println(&quot;Serving:&quot;, r.URL.Path, &quot;from&quot;, r.Host)
+    fmt.Fprintf(w, &quot;%s&quot;, body)
+}</code></pre>
+  
+</div>
+<h3 id="ch9-statmain">main() in stats.go</h3>
+<p>The <code class="inl">main()</code> function initializes the application — data is stored
+internally in JSON format — and then builds the server around a custom ServeMux with timeouts
+for idle, read, and write operations:</p>
+
+<div class="card" data-session="c9_stats">
+  <div class="card-head">
+    <span class="fname">📄 stats.go — main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;400–401</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Both /search and /search/ are handled by searchHandler() even though /search fails — it lacks the required data. /delete is handled differently: only /delete/ is routed, so visiting /delete produces the Go router's &quot;Moved Permanently&quot; redirect message. Each mux.Handle() call can be replaced by the equivalent mux.HandleFunc() call. The http package uses multiple goroutines to interact with clients — the application runs concurrently — but there is no protection against data races yet (an exercise at the end of the chapter).</div>
+  <pre class="code"><code data-lang="go">func main() {
+    err := readJSONFile(JSONFILE)
+    if err != nil &amp;&amp; err != io.EOF {
+        fmt.Println(&quot;Error:&quot;, err)
+        return
+    }
+    createIndex()
+    mux := http.NewServeMux()
+    s := &amp;http.Server{
+        Addr:         PORT,
+        Handler:      mux,
+        IdleTimeout:  10 * time.Second,
+        ReadTimeout:  time.Second,
+        WriteTimeout: time.Second,
+    }
+    mux.Handle(&quot;/list&quot;, http.HandlerFunc(listHandler))
+    mux.Handle(&quot;/insert/&quot;, http.HandlerFunc(insertHandler))
+    mux.Handle(&quot;/insert&quot;, http.HandlerFunc(insertHandler))
+    mux.Handle(&quot;/search&quot;, http.HandlerFunc(searchHandler))
+    mux.Handle(&quot;/search/&quot;, http.HandlerFunc(searchHandler))
+    mux.Handle(&quot;/delete/&quot;, http.HandlerFunc(deleteHandler))
+    mux.Handle(&quot;/status&quot;, http.HandlerFunc(statusHandler))
+    mux.Handle(&quot;/&quot;, http.HandlerFunc(defaultHandler))
+    fmt.Println(&quot;Ready to serve at&quot;, PORT)
+    err = s.ListenAndServe()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 9.4 CREATING A DOCKER IMAGE ================= -->
+<section id="ch9-docker">
+<h2><span class="num">9.4</span>Creating a Docker image</h2>
+<p class="lead">This section converts the statistics web service into a Docker image using a
+multi-stage build: a <code class="inl">golang:alpine</code> builder stage compiles the
+application, and the final image is a minimal <code class="inl">alpine:latest</code> that
+only carries the compiled binary. (Rendered with the shell highlighter — the page has no
+Dockerfile grammar.)</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 buildDocker — the Dockerfile</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;404–405</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Git is installed because it is required for fetching the dependencies; the build step compiles stats.go and handlers.go into /pro/server, which the final stage copies out of the builder.</div>
+  <pre class="code"><code data-lang="sh">FROM golang:alpine AS builder
+# Install git.
+# Git is required for fetching the dependencies.
+RUN apk update &amp;&amp; apk add --no-cache git
+RUN mkdir $GOPATH/src/server
+ADD ./stats.go $GOPATH/src/server
+ADD ./handlers.go $GOPATH/src/server
+WORKDIR $GOPATH/src/server
+RUN go mod init
+RUN go mod tidy
+RUN mkdir /pro
+RUN go build -o /pro/server stats.go handlers.go
+FROM alpine:latest
+RUN mkdir /pro
+COPY --from=builder /pro/server /pro/server
+EXPOSE 1234
+WORKDIR /pro
+CMD [&quot;/pro/server&quot;]</code></pre>
+  
+</div>
+<p>The image is built with <code class="inl">docker build -f buildDocker -t goapp .</code>.
+To run it, the book uses a <code class="inl">docker-compose.yml</code> file — the important
+part is the <code class="inl">goapp</code> image name created in the previous step:</p>
+
+<div class="card" data-session="c9_docker">
+  <div class="card-head">
+    <span class="fname">📄 docker-compose.yml</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;405</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Warning from the book: once you disable the Docker image, all data is lost — the solutions are an external database or linking the internal data file to the local filesystem, both beyond the scope of the chapter. Stop the image with Ctrl + C.</div>
+  <pre class="code"><code data-lang="sh">version: &quot;3&quot;
+services:
+  goapp:
+    image: goapp
+    container_name: goapp
+    restart: always
+    ports:
+      - 1234:1234
+    networks:
+      - services
+networks:
+  services:
+    driver: bridge</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 9.5 DEVELOPING WEB CLIENTS ================= -->
+<section id="ch9-clients">
+<h2><span class="num">9.5</span>Developing web clients</h2>
+<p class="lead">This section develops HTTP clients, starting with a simplistic version and
+continuing with a more advanced one. In the simplistic version all of the work is done by the
+<code class="inl">http.Get()</code> call — convenient when you do not want to deal with lots
+of options and parameters, but it gives you no flexibility over the process.
+<code class="inl">http.Get()</code> returns an <code class="inl">*http.Response</code> value
+that contains all the information of the response.</p>
+
+<div class="card" data-session="c9_simpleclient">
+  <div class="card-head">
+    <span class="fname">📄 simpleClient.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;406–407</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">filepath.Base() returns the last element of a path — given os.Args[0], it returns the name of the executable binary file. io.Copy() reads from the data.Body reader and writes to os.Stdout, which is always open. Finally, data.Body.Close() is called to make the work of garbage collection easier.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;path/filepath&quot;
+)
+
+func main() {
+    if len(os.Args) != 2 {
+        fmt.Printf(&quot;Usage: %s URL\n&quot;, filepath.Base(os.Args[0]))
+        return
+    }
+    URL := os.Args[1]
+    data, err := http.Get(URL)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    _, err = io.Copy(os.Stdout, data.Body)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    data.Body.Close()
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p><code class="inl">simpleClient.go</code> verifies that the given URL exists and is
+reachable, but it offers no control over the process — the next subsection develops an
+advanced HTTP client that processes the server response.</p>
+<h3 id="ch9-newrequest">Using http.NewRequest() to improve the client</h3>
+<p>The advanced client reads a URL without using <code class="inl">http.Get()</code> and with
+more options — at the cost of writing more code. <code class="inl">url.Parse()</code> parses
+a string into a URL structure (an invalid argument is noticed there);
+<code class="inl">http.NewRequest()</code> returns an <code class="inl">http.Request</code>
+object given a method, a URL, and an optional body; and
+<code class="inl">c.Do(request)</code> does the job of <code class="inl">http.Get()</code> in
+a more detailed way. <code class="inl">httputil.DumpResponse()</code> with
+<code class="inl">false</code> prints only the header — useful for debugging; on the server
+side the equivalent is <code class="inl">httputil.DumpRequest()</code>. The last part
+discovers the size of the response by reading it in a loop:</p>
+
+<div class="card" data-session="c9_wwwclient">
+  <div class="card-head">
+    <span class="fname">📄 wwwClient.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;408–410</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Although using filepath.Base() is not necessary, it makes the output more professional. If ContentLength is -1 it is unknown, and the manual read loop counts the bytes until the body reader returns an error (EOF here) — the calculated length is 61870 for https://www.golang.org.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;net/http&quot;
+    &quot;net/http/httputil&quot;
+    &quot;net/url&quot;
+    &quot;os&quot;
+    &quot;path/filepath&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+func main() {
+    if len(os.Args) != 2 {
+        fmt.Printf(&quot;Usage: %s URL\n&quot;, filepath.Base(os.Args[0]))
+        return
+    }
+    URL, err := url.Parse(os.Args[1])
+    if err != nil {
+        fmt.Println(&quot;Error in parsing:&quot;, err)
+        return
+    }
+    c := &amp;http.Client{
+        Timeout: 15 * time.Second,
+    }
+    request, err := http.NewRequest(http.MethodGet, URL.String(), nil)
+    if err != nil {
+        fmt.Println(&quot;Get:&quot;, err)
+        return
+    }
+    httpData, err := c.Do(request)
+    if err != nil {
+        fmt.Println(&quot;Error in Do():&quot;, err)
+        return
+    }
+    fmt.Println(&quot;Status code:&quot;, httpData.Status)
+    header, _ := httputil.DumpResponse(httpData, false)
+    fmt.Print(string(header))
+    contentType := httpData.Header.Get(&quot;Content-Type&quot;)
+    characterSet := strings.SplitAfter(contentType, &quot;charset=&quot;)
+    if len(characterSet) &gt; 1 {
+        fmt.Println(&quot;Character Set:&quot;, characterSet[1])
+    }
+    if httpData.ContentLength == -1 {
+        fmt.Println(&quot;ContentLength is unknown!&quot;)
+    } else {
+        fmt.Println(&quot;ContentLength:&quot;, httpData.ContentLength)
+    }
+    length := 0
+    var buffer [1024]byte
+    r := httpData.Body
+    for {
+        n, err := r.Read(buffer[0:])
+        if err != nil {
+            fmt.Println(err)
+                break
+        }
+        length = length + n
+    }
+    fmt.Println(&quot;Calculated response data length:&quot;, length)
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 9.6 USING ERRGROUP ================= -->
+<section id="ch9-errgroup">
+<h2><span class="num">9.6</span>Using errGroup</h2>
+<p class="lead">The <strong>errgroup package</strong> — from the external
+<code class="inl">golang.org/x/sync/errgroup</code> package — fetches multiple URLs
+concurrently. <code class="inl">eGroup.go</code> lives at
+<code class="inl">~/go/src/github.com/mactsouk/mGo4th/ch09/eGroup</code> and needs
+<code class="inl">go mod init</code> and <code class="inl">go mod tidy</code> before it can
+run. <code class="inl">g.Go()</code> calls the desired function as a goroutine, and the
+closured <code class="inl">url := url</code> variable makes each goroutine process the correct
+URL.</p>
+
+<div class="card" data-session="c9_errgroup">
+  <div class="card-head">
+    <span class="fname">📄 eGroup.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;412–413</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The book presents the code in two parts; this is the complete file. g.Wait() returns the first non-nil error from the goroutines. Note the two different outputs: on macOS both URLs succeed, while on the author's Arch Linux machine the second one fails with an x509 certificate error — and the program still reports the first URL as OK.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;golang.org/x/sync/errgroup&quot;
+)
+
+func main() {
+    if len(os.Args) == 1 {
+        fmt.Println(&quot;Not enough arguments!&quot;)
+        return
+    }
+    g := new(errgroup.Group)
+    for _, url := range os.Args[1:] {
+        url := url
+        g.Go(func() error {
+            resp, err := http.Get(url)
+            if err != nil {
+                return err
+            }
+            defer resp.Body.Close()
+            fmt.Println(url, &quot;is OK.&quot;)
+            return nil
+        })
+    }
+    err := g.Wait()
+    if err != nil {
+        fmt.Println(&quot;Error:&quot;, err)
+        return
+    }
+    fmt.Println(&quot;Everything went fine!&quot;)
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 9.7 CLIENT FOR THE STATISTICS SERVICE ================= -->
+<section id="ch9-statclient">
+<h2><span class="num">9.7</span>Creating a client for the statistics service</h2>
+<p class="lead">A command line utility interacts with the statistics web service, built with
+the <strong>cobra</strong> package and stored in
+<code class="inl">~/go/src/github.com/mactsouk/mGo4th/ch09/client</code>. The initial steps:</p>
+<ul>
+  <li><code class="inl">go mod init</code>, then <code class="inl">~/go/bin/cobra init</code></li>
+  <li><code class="inl">cobra add search</code>, <code class="inl">cobra add insert</code>,
+      <code class="inl">cobra add delete</code>, <code class="inl">cobra add status</code>,
+      <code class="inl">cobra add list</code></li>
+</ul>
+<p>The result is a utility with five commands. The global parameters — <code class="inl">server</code>
+(-S, default localhost) and <code class="inl">port</code> (-P, default 1234) — are defined as
+persistent flags of the root command and handled by viper in the
+<code class="inl">init()</code> function of <code class="inl">root.go</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client — root.go, init()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;414</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">func init() {
+    rootCmd.PersistentFlags().StringP(&quot;server&quot;, &quot;S&quot;, &quot;localhost&quot;, &quot;Server&quot;)
+    rootCmd.PersistentFlags().StringP(&quot;port&quot;, &quot;P&quot;, &quot;1234&quot;, &quot;Port number&quot;)
+    viper.BindPFlag(&quot;server&quot;, rootCmd.PersistentFlags().Lookup(&quot;server&quot;))
+    viper.BindPFlag(&quot;port&quot;, rootCmd.PersistentFlags().Lookup(&quot;port&quot;))
+}</code></pre>
+  
+</div>
+<p>The <code class="inl">status</code> command reads the two global parameters, constructs the
+full URL, sends a GET request with <code class="inl">http.Get()</code>, checks the HTTP status
+code, reads the entire body with <code class="inl">io.ReadAll()</code>, and prints it as a
+string. The <code class="inl">list</code> command is almost identical — only the URL differs
+(<code class="inl">/list</code> instead of <code class="inl">/status</code>):</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client — status.go (Run implementation)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;414–415</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined excerpt: the book presents status.go as four fragments interleaved with prose; the list command lives in list.go and differs only in the URL.</div>
+  <pre class="code"><code data-lang="go">SERVER := viper.GetString(&quot;server&quot;)
+PORT := viper.GetString(&quot;port&quot;)
+// Create request
+URL := &quot;http://&quot; + SERVER + &quot;:&quot; + PORT + &quot;/status&quot;
+data, err := http.Get(URL)
+if err != nil {
+    fmt.Println(err)
+    return
+}
+// Check HTTP Status Code
+if data.StatusCode != http.StatusOK {
+    fmt.Println(&quot;Status code:&quot;, data.StatusCode)
+    return
+}
+// Read data
+responseData, err := io.ReadAll(data.Body)
+if err != nil {
+    fmt.Println(err)
+    return
+}
+fmt.Print(string(responseData))</code></pre>
+  
+</div>
+<p>The <code class="inl">delete</code> command also reads a local
+<code class="inl">dataset</code> flag — defined in the <code class="inl">init()</code>
+function of <code class="inl">delete.go</code> — and returns if it has no value (the book's
+message says &quot;Number is empty!&quot;). The <code class="inl">search</code> command is
+implemented the same way, except that the URL is built as
+<code class="inl">/search/ + dataset</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client — delete.go (Run implementation)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;415–416</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined excerpt of the delete command as printed by the book.</div>
+  <pre class="code"><code data-lang="go">        SERVER := viper.GetString(&quot;server&quot;)
+        PORT := viper.GetString(&quot;port&quot;)
+        dataset, _ := cmd.Flags().GetString(&quot;dataset&quot;)
+        if dataset == &quot;&quot; {
+            fmt.Println(&quot;Number is empty!&quot;)
+            return
+        }
+        URL := &quot;http://&quot; + SERVER + &quot;:&quot; + PORT + &quot;/delete/&quot; + dataset
+        data, err := http.Get(URL)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        if data.StatusCode != http.StatusOK {
+            fmt.Println(&quot;Status code:&quot;, data.StatusCode)
+            return
+        }
+        responseData, err := io.ReadAll(data.Body)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        fmt.Print(string(responseData))</code></pre>
+  
+</div>
+<p>The last command is <code class="inl">insert</code>, which supports two local parameters —
+<code class="inl">dataset</code> (-d) and <code class="inl">values</code> (-v). The value of
+<code class="inl">values</code> must be a comma-separated list of floating-point values; the
+code checks each element with <code class="inl">strconv.ParseFloat()</code> and builds a
+<code class="inl">/value1/value2/. . ./valueN/</code> string attached to the end of the
+request URL:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 client — insert.go (flags + Run implementation)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;417–418</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Combined excerpt of the insert command as printed by the book. If you try to insert the same dataset name more than once, the server output is going to be Status code: 304.</div>
+  <pre class="code"><code data-lang="go">// the local flags, defined in the init() function of insert.go
+    insertCmd.Flags().StringP(&quot;dataset&quot;, &quot;d&quot;, &quot;&quot;, &quot;Dataset name&quot;)
+    insertCmd.Flags().StringP(&quot;values&quot;, &quot;v&quot;, &quot;&quot;, &quot;List of values&quot;)
+
+// the Run implementation of the insert command
+        SERVER := viper.GetString(&quot;server&quot;)
+        PORT := viper.GetString(&quot;port&quot;)
+        dataset, _ := cmd.Flags().GetString(&quot;dataset&quot;)
+        if dataset == &quot;&quot; {
+            fmt.Println(&quot;Dataset is empty!&quot;)
+            return
+        }
+        values, _ := cmd.Flags().GetString(&quot;values&quot;)
+        if values == &quot;&quot; {
+            fmt.Println(&quot;No data!&quot;)
+            return
+        }
+        VALS := strings.Split(values, &quot;,&quot;)
+        vSend := &quot;&quot;
+        for _, v := range VALS {
+            _, err := strconv.ParseFloat(v, 64)
+            if err == nil {
+                vSend = vSend + &quot;/&quot; + v
+            }
+        }
+        URL := &quot;http://&quot; + SERVER + &quot;:&quot; + PORT + &quot;/insert/&quot;
+        URL = URL + &quot;/&quot; + dataset + &quot;/&quot; + vSend + &quot;/&quot;
+        data, err := http.Get(URL)
+        if err != nil {
+            fmt.Println(&quot;**&quot;, err)
+            return
+        }
+        if data.StatusCode != http.StatusOK {
+            fmt.Println(&quot;Status code:&quot;, data.StatusCode)
+            return
+        }
+        responseData, err := io.ReadAll(data.Body)
+        if err != nil {
+            fmt.Println(&quot;*&quot;, err)
+            return
+        }
+        fmt.Print(string(responseData))</code></pre>
+  
+</div>
+<p>The client application generates the following kind of output:</p>
+
+<div class="card" data-session="c9_clientrun">
+  <div class="card-head">
+    <span class="fname">📄 client — output of the commands</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;418–419</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The insert example uses -v 1,2,3,-4,0,0 — six values, four of them zero-ish; the server computes statistics over the parsed floats.</div>
+  <pre class="code"><code data-lang="sh">$ go run main.go list
+List of entries:
+d6    4    2.325000    1.080220
+d4    5    2.860000    1.441666
+d2    9    1.000000    0.000000
+v1    5    3.000000    1.414214
+v2    7    1.000000    3.422614
+
+$ go run main.go status
+Total entries: 5
+
+$ go run main.go search -d v1
+v1 5 3.000000 1.414214
+
+$ go run main.go search -d notThere
+Status code: 404
+
+$ go run main.go delete -d v1
+v1 deleted!
+
+$ go run main.go insert -d n1 -v 1,2,3,-4,0,0
+New record added successfully</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 9.8 TIMING OUT HTTP CONNECTIONS ================= -->
+<section id="ch9-timeouts">
+<h2><span class="num">9.8</span>Timing out HTTP connections</h2>
+<p class="lead">This section presents techniques for timing out HTTP connections that take
+too long to finish, and the techniques work either on the server or the client side.</p>
+<h3 id="ch9-setdeadline">Using SetDeadline()</h3>
+<p>The <code class="inl">SetDeadline()</code> function of the net package sets the read and
+write deadlines of network connections — it must be called <em>before</em> any read or write
+operation. Go uses deadlines to implement timeouts, so there is no need to reset the timeout
+every time the application receives or sends data. In
+<code class="inl">withDeadline.go</code>, the <code class="inl">Timeout()</code> function is
+wired into the client via <code class="inl">http.Transport&#123;Dial: Timeout&#125;</code> and
+<code class="inl">http.Client&#123;Transport: &amp;t&#125;</code> — when
+<code class="inl">client.Get()</code> is called, <code class="inl">Timeout</code> is used
+automatically, and if it returns before the server response is received, we have a
+timeout:</p>
+
+<div class="card" data-session="c9_withdeadline">
+  <div class="card-head">
+    <span class="fname">📄 withDeadline.go — the Timeout() function</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;420</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">The first run succeeds (faster than 1 second); the second — against a server that takes too long to answer — times out with an i/o timeout error.</div>
+  <pre class="code"><code data-lang="go">var timeout = time.Duration(time.Second)
+
+func Timeout(network, host string) (net.Conn, error) {
+    conn, err := net.DialTimeout(network, host, timeout)
+    if err != nil {
+        return nil, err
+    }
+    conn.SetDeadline(time.Now().Add(timeout))
+    return conn, nil
+}</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch9-clienttimeout">Setting the timeout period on the client side</h3>
+<p>If the client does not receive a response from the server in the desired time, it closes
+the connection. <code class="inl">timeoutClient.go</code> defines a global
+<code class="inl">delay</code> variable (default 5), reads the URL directly, and converts the
+delay argument with <code class="inl">strconv.Atoi()</code>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 timeoutClient.go — imports, delay variable, argument parsing</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;421–422</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Part 1 of the file as presented by the book. If no delay argument is given, the default of 5 seconds stays in effect.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;strconv&quot;
+    &quot;time&quot;
+)
+
+var delay int = 5
+
+func main() {
+    if len(os.Args) == 1 {
+        fmt.Println(&quot;Need a URL and a delay!&quot;)
+        os.Exit(1)
+    }
+    url := os.Args[1]
+    if len(os.Args) == 3 {
+      t, err := strconv.Atoi(os.Args[2])
+      if err != nil {
+         fmt.Println(err)
+         return
+      }
+      delay = t
+   }
+    fmt.Println(&quot;Delay:&quot;, delay)</code></pre>
+  
+</div>
+<p>The rest of <code class="inl">main()</code> initializes a context with
+<code class="inl">context.WithTimeout()</code>, associates it with the request via
+<code class="inl">http.NewRequestWithContext()</code>, and sends it with
+<code class="inl">http.DefaultClient.Do()</code>. If the timeout period is exceeded, the
+context created with <code class="inl">WithTimeout()</code> expires:</p>
+
+<div class="card" data-session="c9_timeoutclient">
+  <div class="card-head">
+    <span class="fname">📄 timeoutClient.go — the rest of main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;422</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">    ctx, cncl := context.WithTimeout(context.Background(), time.Second * time.Duration(delay))
+    defer cncl()
+    req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    res, err := http.DefaultClient.Do(req.WithContext(ctx))
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    defer res.Body.Close()
+    body, err := io.ReadAll(res.Body)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(string(body))</code></pre>
+  <div class="term"></div>
+</div>
+<h3 id="ch9-servertimeout">Setting the timeout period on the server side</h3>
+<p>Server-side timeouts are much more important: a server with too many open connections might
+not be able to process additional requests unless some of the already open connections close.
+This usually happens for two reasons — software bugs, or a <strong>Denial of Service
+(DoS)</strong> attack. The <code class="inl">ReadTimeout</code> field specifies the maximum
+duration allowed to read the entire client request, including the body, whereas
+<code class="inl">WriteTimeout</code> specifies the maximum time duration before timing out
+the sending of the client response:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 timeoutServer.go — main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;423</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Working with timeoutServer.go generates no output. However, if a client connects to it without sending any requests, the client connection will end after 3 seconds — and the same happens if it takes the client more than 3 seconds to receive the server response.</div>
+  <pre class="code"><code data-lang="go">func main() {
+    PORT := &quot;:8001&quot;
+    arguments := os.Args
+    if len(arguments) != 1 {
+        PORT = &quot;:&quot; + arguments[1]
+    }
+    fmt.Println(&quot;Using port number: &quot;, PORT)
+    m := http.NewServeMux()
+    srv := &amp;http.Server{
+        Addr:         PORT,
+        Handler:      m,
+        ReadTimeout:  3 * time.Second,
+        WriteTimeout: 3 * time.Second,
+    }
+    m.HandleFunc(&quot;/time&quot;, timeHandler)
+    m.HandleFunc(&quot;/&quot;, myHandler)
+    err := srv.ListenAndServe()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+}</code></pre>
+  
+</div>
+</section>
+
+<!-- ================= 9.9 SUMMARY ================= -->
+<section id="ch9-summary">
+<h2><span class="num">9.9</span>Summary &amp; exercises</h2>
+<p>In this chapter we learned how to work with HTTP and how to create Docker images from Go
+code, as well as how to develop HTTP clients and servers. We also converted the statistics
+application into a web application and programmed a command line client for it, and we learned
+how to time out HTTP connections. We are now ready to begin developing powerful and concurrent
+HTTP applications — however, we are not done yet with HTTP: Chapter 11, <i>Working with REST
+APIs</i>, is going to connect the dots, but first we need to learn about working with TCP/IP,
+TCP, UDP, and WebSocket — the subjects of the next chapter.</p>
+<h3>Exercises</h3>
+<ul>
+  <li>Modify <code class="inl">wwwClient.go</code> to save the HTML output to an external
+      file.</li>
+  <li>Use <code class="inl">sync.Mutex</code> in order to avoid race conditions in the
+      statistics application.</li>
+  <li>Implement a simple version of <code class="inl">ab(1)</code> using goroutines and
+      channels. <code class="inl">ab(1)</code> is an Apache HTTP server benchmarking
+      tool.</li>
+</ul>
+<h3>Additional resources</h3>
+<ul>
+  <li>Caddy server — <a href="https://caddyserver.com/">caddyserver.com</a></li>
+  <li>Nginx server — <a href="https://nginx.org/en/">nginx.org</a></li>
+  <li>The net/http package — <a href="https://pkg.go.dev/net/http">pkg.go.dev/net/http</a></li>
+  <li>Official Docker Go images — <a href="https://hub.docker.com/_/golang/">hub.docker.com/_/golang</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
   2024 — Chapter 1: "A Quick Introduction to Go" (pp. 1–44), Chapter 2: "Basic Go Data Types"
   (pp. 47–104), Chapter 3: "Composite Data Types" (pp. 105–131), Chapter 4: "Go Generics"
   (pp. 133–152), Chapter 5: "Reflection and Interfaces" (pp. 153–199), Chapter 6: "Go Packages
-  and Functions" (pp. 201–263), Chapter 7: "Telling a UNIX System What to Do" (pp. 265–318), and
-  Chapter 8: "Go Concurrency" (pp. 321–386), taken from the PDF stored in this repository.</p>
+  and Functions" (pp. 201–263), Chapter 7: "Telling a UNIX System What to Do" (pp. 265–318),
+  Chapter 8: "Go Concurrency" (pp. 321–386), and Chapter 9: "Building Web Services"
+  (pp. 387–426), taken from the PDF stored in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" or "combined" are partial or fragmented code shown by the book
-  itself — complete files live in the book's GitHub repository (ch01–ch08). Generated as a single
+  itself — complete files live in the book's GitHub repository (ch01–ch09). Generated as a single
   self-contained HTML file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -11314,6 +12479,7 @@ queue and a given local queue are empty, then <strong>work-stealing</strong> tak
 <script>Object.assign(window.SESSIONS, {"c6_runpkg": [{"t": "cmd", "text": "go run aPackage.go"}, {"t": "err", "text": "go run: cannot run non-main package"}, {"t": "note", "text": "# apart from main, Go packages are not autonomous programs"}], "c6_functions": [{"t": "cmd", "text": "go run functions.go"}, {"t": "out", "text": "Double of 10 is 20"}, {"t": "out", "text": "Square of 10 is 100"}, {"t": "out", "text": "anF of 10 is 100"}, {"t": "out", "text": "-3 1"}, {"t": "out", "text": "-1 0"}], "c6_namedreturn": [{"t": "cmd", "text": "go run namedReturn.go 1 -2"}, {"t": "out", "text": "-2 1"}, {"t": "out", "text": "-2 1"}, {"t": "note", "text": "# the bare return in minMax() returns min, max in declaration order"}], "c6_sorting": [{"t": "cmd", "text": "go run sorting.go"}, {"t": "out", "text": "It is NOT sorted!"}, {"t": "out", "text": "By Grade: [{M. Tsoukalos 7} {D. Tsoukalos 8} {J. Lewis 9} {J. Lewis 10}]"}], "c6_returnfn": [{"t": "cmd", "text": "go run returnFunction.go"}, {"t": "out", "text": "func(int) int"}, {"t": "out", "text": "func(int) int 0x100d446c0"}, {"t": "out", "text": "j 0x100d446c0 10"}, {"t": "out", "text": "100"}, {"t": "out", "text": "-20"}, {"t": "note", "text": "# i and j hold DIFFERENT anonymous functions — same input 10,"}], "c6_variadic": [{"t": "cmd", "text": "go run variadic.go"}, {"t": "out", "text": "Adding numbers..."}, {"t": "out", "text": "Sum: 24.36"}, {"t": "out", "text": "Adding numbers..."}, {"t": "out", "text": "Sum: 6.36"}, {"t": "out", "text": "[[-1000 2.12 3.14]]"}, {"t": "out", "text": "[]"}, {"t": "out", "text": "[]"}, {"t": "out", "text": "[[One Two Three] [One Two Three] [One Two Three]]"}, {"t": "note", "text": "# addFloats() set s[0] = -1000; everything(s) passes the whole"}], "c6_defer": [{"t": "cmd", "text": "go run defer.go"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "0 0 0"}, {"t": "out", "text": "1 2 3"}, {"t": "note", "text": "# d1: LIFO order; d2: the closure sees i = 0 after the loop;"}], "c6_build": [{"t": "cmd", "text": "go build -o sqlite06.a sqlite06.go"}, {"t": "cmd", "text": "file sqlite06.a"}, {"t": "out", "text": "sqlite06.a: current ar archive"}, {"t": "note", "text": "# the manual way to compile a package and check it for errors"}], "c6_testsqlite": [{"t": "cmd", "text": "go run testSQLite.go"}, {"t": "out", "text": "SQLite3 version: 3.42.0"}, {"t": "note", "text": "# remember: go mod init and go mod tidy before the first run"}], "c6_connect": [{"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch06/"}, {"t": "out", "text": "connectSQLite3"}, {"t": "out", "text": "go: to add module requirements and sums:"}, {"t": "out", "text": "    go mod tidy"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package github.com/mattn/go-sqlite3"}, {"t": "out", "text": "go: found github.com/mattn/go-sqlite3 in github.com/mattn/go-sqlite3 "}, {"t": "out", "text": "v1.14.17"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run connectSQLite3.go"}, {"t": "out", "text": "6 2023-08-16 21:12:00 +0300 EEST Description: 6"}, {"t": "out", "text": "7 2023-08-16 21:12:00 +0300 EEST Description: 7"}, {"t": "out", "text": "8 2023-08-16 21:12:00 +0300 EEST Description: 8"}, {"t": "out", "text": "9 2023-08-16 21:12:00 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:00 +0300 EEST Description: 10"}, {"t": "out", "text": "9 2023-08-16 21:12:01 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:01 +0300 EEST Description: 10"}, {"t": "out", "text": "9 2023-08-16 21:12:01 +0300 EEST Description: 9"}, {"t": "out", "text": "10 2023-08-16 21:12:01 +0300 EEST Description: 10"}, {"t": "out", "text": "count(*): 9"}, {"t": "note", "text": "# the book's recorded output — your timestamps will differ"}], "c6_createtables": [{"t": "cmd", "text": "sqlite3 ch06.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .read createTables.sql"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "sqlite3 ch06.db"}, {"t": "out", "text": "SQLite version 3.39.5 2022-10-14 20:58:05"}, {"t": "out", "text": "Enter \".help\" for usage hints."}, {"t": "out", "text": "sqlite> .tables"}, {"t": "out", "text": "Userdata  Users"}, {"t": "out", "text": "sqlite> .schema"}, {"t": "out", "text": "CREATE TABLE Users ("}, {"t": "out", "text": "    ID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "    Username TEXT"}, {"t": "out", "text": ");"}, {"t": "out", "text": "CREATE TABLE Userdata ("}, {"t": "out", "text": "    UserID INTEGER NOT NULL,"}, {"t": "out", "text": "    Name TEXT,"}, {"t": "out", "text": "    Surname TEXT,"}, {"t": "out", "text": "    Description TEXT"}, {"t": "out", "text": ");"}], "c6_sqlitego": [{"t": "cmd", "text": "go run sqliteGo.go"}, {"t": "out", "text": "Adding username: yzpon"}, {"t": "out", "text": "User with ID 1 deleted!"}, {"t": "out", "text": "User with ID 1 does not exist"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run sqliteGo.go"}, {"t": "out", "text": "{1 vjyps AWJTWCI YIXXXQHSQA Thu, 17 Aug 2023 23:26:40 EEST}"}, {"t": "out", "text": "Adding username: cqrxf"}, {"t": "out", "text": "User with ID 2 deleted!"}, {"t": "out", "text": "User with ID 2 does not exist"}, {"t": "note", "text": "# the second run lists the user added by the first — more runs,"}], "c6_godoc": [{"t": "cmd", "text": "go doc document.go"}, {"t": "out", "text": "package document // import \"command-line-arguments\""}, {"t": "out", "text": "The package works on 2 tables on an SQLite database."}, {"t": "out", "text": "The names of the tables are:"}, {"t": "out", "text": "  - Users"}, {"t": "out", "text": "  - Userdata"}, {"t": "out", "text": "The definitions of the tables are:"}, {"t": "out", "text": "        CREATE TABLE Users ("}, {"t": "out", "text": "            ID INTEGER PRIMARY KEY,"}, {"t": "out", "text": "            Username TEXT"}, {"t": "out", "text": "        );"}, {"t": "out", "text": "        CREATE TABLE Userdata ("}, {"t": "out", "text": "            UserID INTEGER NOT NULL,"}, {"t": "out", "text": "            Name TEXT,"}, {"t": "out", "text": "            Surname TEXT,"}, {"t": "out", "text": "            Description TEXT"}, {"t": "out", "text": "        );"}, {"t": "out", "text": "        This is rendered as code"}, {"t": "out", "text": "This is not rendered as code"}, {"t": "out", "text": "var Filename = \"\""}, {"t": "out", "text": "func AddUser(d Userdata) int"}, {"t": "out", "text": "func DeleteUser(id int) error"}, {"t": "out", "text": "func UpdateUser(d Userdata) error"}, {"t": "out", "text": "type Userdata struct{ ... }"}, {"t": "out", "text": "    func ListUsers() ([]Userdata, error)"}, {"t": "out", "text": "BUG: Function ListUsers() not working as expected"}, {"t": "out", "text": "BUG: Function AddUser() is too slow"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go doc document.go ListUsers"}, {"t": "out", "text": "package document // import \"command-line-arguments\""}, {"t": "out", "text": "func ListUsers() ([]Userdata, error)"}, {"t": "out", "text": "    ListUsers() lists all users in the database."}, {"t": "out", "text": "    Returns a slice of Userdata to the calling function."}, {"t": "note", "text": "# only the documentation of public elements is displayed"}], "c6_work": [{"t": "cmd", "text": "go work use ./util"}, {"t": "cmd", "text": "cat go.work"}, {"t": "out", "text": "go 1.21.0"}, {"t": "out", "text": "use ./util"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go work use ./sqlite06"}, {"t": "cmd", "text": "cat go.work"}, {"t": "out", "text": "go 1.21.0"}, {"t": "out", "text": "use ("}, {"t": "out", "text": "    ./sqlite06"}, {"t": "out", "text": "    ./util"}, {"t": "out", "text": ")"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# go.work still needs the replace directive:"}, {"t": "out", "text": "replace github.com/mactsouk/sqlite06 => ./sqlite06"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run ./util/sqliteGo.go"}, {"t": "out", "text": "Connection string: &{{{} {} 0} {ch06.db 0x14000072020} {{} {} 0} {0 "}, {"t": "out", "text": "0} [] map[] 0 0 0x1400001c120 false map[] map[] 0 0 0 0 0x1001512d0}"}, {"t": "note", "text": "# the local, modified version of the sqlite06 module ran!"}], "c6_version": [{"t": "cmd", "text": "export VERSION=$(git rev-list -1 HEAD)"}, {"t": "cmd", "text": "go build -ldflags \"-X main.VERSION=$VERSION\" gitVersion.go"}, {"t": "cmd", "text": "./gitVersion version"}, {"t": "out", "text": "Version: 4dc3d6b5fd030bf7075ed26f9ab471e8835a8a77"}, {"t": "note", "text": "# GitHub generates random, unique values — you will never get the"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c7_iointerface": [{"t": "cmd", "text": "go run ioInterface.go"}, {"t": "out", "text": "{4 Hello}"}, {"t": "note", "text": "# the first line of output shows the contents of s1var"}, {"t": "out", "text": "Give me your name: Mike"}, {"t": "note", "text": "# Read() gets the value from the terminal — we are misusing"}, {"t": "note", "text": "# the Go interfaces here on purpose!"}, {"t": "out", "text": "Read: Mike"}, {"t": "out", "text": "Hello There! Hello There! Hello There! Hello There!"}, {"t": "note", "text": "# Write() prints its buffer parameter F1 = 4 times"}, {"t": "out", "text": "** 2 He"}, {"t": "out", "text": "** 2 ll"}, {"t": "out", "text": "** 2 o "}, {"t": "out", "text": "** 2 wo"}, {"t": "out", "text": "** 2 rl"}, {"t": "out", "text": "** 2 d!"}, {"t": "out", "text": "** 1 !"}, {"t": "note", "text": "# reading s2var.text with a two-byte buffer — the last Read()"}, {"t": "note", "text": "# returns 1 byte because only one character is left"}], "c7_byline": [{"t": "cmd", "text": "go run byLine.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# a simplified version of cat(1) — use your own plain text file"}], "c7_byword": [{"t": "cmd", "text": "go run byWord.go ~/csv.data"}, {"t": "out", "text": "Dimitris,Tsoukalos,2101112223,1600665563"}, {"t": "out", "text": "Mihalis,Tsoukalos,2109416471,1600665563"}, {"t": "out", "text": "Jane,Doe,0800123456,1608559903"}, {"t": "note", "text": "# ~/csv.data contains no whitespace, so each line is one word"}], "c7_bychar": [{"t": "cmd", "text": "go run byCharacter.go ~/csv.data | head"}, {"t": "out", "text": "D"}, {"t": "out", "text": "..."}, {"t": "out", "text": ","}, {"t": "out", "text": "T"}, {"t": "note", "text": "# filtered with head(1) — each character is printed in a"}, {"t": "note", "text": "# distinct line; use fmt.Print() for a compressed output"}], "c7_devrandom": [{"t": "cmd", "text": "go run devRandom.go"}, {"t": "out", "text": "Seed: 422907465220227415"}, {"t": "note", "text": "# /dev/random generates random data — a good place to get the"}, {"t": "note", "text": "# seed for your random number generator; yours will differ"}], "c7_readsize": [{"t": "cmd", "text": "go run readSize.go 12 readSize.go"}, {"t": "out", "text": "package main"}, {"t": "note", "text": "# 12 characters read from readSize.go itself, because of the 12"}], "c7_writefile": [{"t": "cmd", "text": "ls -l /tmp/f?.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f1.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f2.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel   14 Aug  5 11:30 /tmp/f3.txt"}, {"t": "out", "text": "-rw-r--r--@ 1 mtsouk  wheel  101 Aug  5 11:30 /tmp/f4.txt"}, {"t": "note", "text": "# after running writeFile.go — the same 14 bytes in f1, f2, f3:"}, {"t": "note", "text": "# the writing techniques are equivalent; f4 got 5 x 14 + 31 = 101"}], "c7_jsonmarshal": [{"t": "cmd", "text": "go run encodeDecode.go"}, {"t": "out", "text": "Value {\"username\":\"Mike\",\"surname\":\"Tsoukalos\",\"created\":2023}"}, {"t": "out", "text": "Data type: main.UseAll with value {M. Ts 2024}"}, {"t": "note", "text": "# the number one JSON bug: not exporting the structure fields"}, {"t": "note", "text": "# (uppercase first letter) — start debugging from there"}], "c7_jsontags": [{"t": "cmd", "text": "go run tagsJSON.go"}, {"t": "out", "text": "noEmptyVar decoded with value {username\":\"Mihalis\",\"surname\":\"\"}"}, {"t": "out", "text": "password decoded with value {\"username\":\"Mihalis\"}"}, {"t": "note", "text": "# output exactly as printed in the book. Year is dropped by"}, {"t": "note", "text": "# omitempty; Surname (no omitempty) is kept even when empty;"}, {"t": "note", "text": "# Pass is dropped entirely by the json:\"-\" tag"}], "c7_jsonstreams": [{"t": "cmd", "text": "go run JSONstreams.go"}, {"t": "out", "text": "After Serialize:[{\"key\":\"RESZD\",\"value\":63},{\"key\":\"XUEYA\",\"value\":13}]"}, {"t": "out", "text": "After DeSerialize:"}, {"t": "out", "text": "0 {RESZD 63}"}, {"t": "out", "text": "1 {XUEYA 13}"}, {"t": "note", "text": "# the utility generates random data — yours will differ"}], "c7_jsonpretty": [{"t": "cmd", "text": "go run prettyPrint.go"}, {"t": "out", "text": "Last record: {YJOML 63}"}, {"t": "out", "text": "{"}, {"t": "out", "text": "    \"key\": \"YJOML\","}, {"t": "out", "text": "    \"value\": 63"}, {"t": "out", "text": "}"}, {"t": "out", "text": "["}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"HXNIG\","}, {"t": "out", "text": "        \"value\": 79"}, {"t": "out", "text": "    },"}, {"t": "out", "text": "    {"}, {"t": "out", "text": "        \"key\": \"YJOML\","}, {"t": "out", "text": "        \"value\": 63"}, {"t": "out", "text": "    }"}, {"t": "out", "text": "]"}, {"t": "note", "text": "# a single record via MarshalIndent, then a stream via SetIndent"}], "c7_useviper": [{"t": "cmd", "text": "go build useViper.go"}, {"t": "cmd", "text": "./useViper.go --help"}, {"t": "out", "text": "Usage of ./useViper:"}, {"t": "out", "text": "  -n, --name string       Name parameter (default \"Mike\")"}, {"t": "out", "text": "  -p, --password string   Password (default \"hardToGuess\")"}, {"t": "out", "text": "pflag: help requested"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go"}, {"t": "out", "text": "Mike hardToGuess"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useViper.go -n mtsouk -p d1ff1cultPAssw0rd"}, {"t": "out", "text": "mtsouk d1ff1cultPAssw0rd"}, {"t": "out", "text": "GOMAXPROCS: 16"}, {"t": "note", "text": "# --pass and --ps work too — aliasNormalizeFunc() maps them to"}, {"t": "note", "text": "# --password; GOMAXPROCS: 16 comes from viper.Set()"}], "c7_jsonviper": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run jsonViper.go myConfig.json"}, {"t": "out", "text": "Using config: myConfig.json"}, {"t": "out", "text": "macos: pass_macos"}, {"t": "out", "text": "P: machine1 My: machine2 Mo: machine3"}, {"t": "out", "text": "DoesNotExist is not set!"}, {"t": "out", "text": "{"}, {"t": "out", "text": "  \"MacPass\": \"pass_macos\","}, {"t": "out", "text": "  \"LinuxPass\": \"pass_linux\","}, {"t": "out", "text": "  \"WindowsPass\": \"pass_windows\","}, {"t": "out", "text": "  \"PostHost\": \"machine1\","}, {"t": "out", "text": "  \"MySQLHost\": \"machine2\","}, {"t": "out", "text": "  \"MongoHost\": \"machine3\""}, {"t": "out", "text": "}"}, {"t": "note", "text": "# mapstructure tags (not json!) map the config keys onto the"}, {"t": "note", "text": "# fields of ConfigStructure; PrettyPrint() is from earlier"}], "c7_cobrainst": [{"t": "cmd", "text": "GO111MODULE=on go install github.com/spf13/cobra-cli@latest"}, {"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/"}, {"t": "cmd", "text": "mkdir go-cobra"}, {"t": "cmd", "text": "cd go-cobra"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "out", "text": "go: finding module for package github.com/spf13/viper"}, {"t": "out", "text": "go: finding module for package github.com/spf13/cobra"}, {"t": "out", "text": "go: downloading github.com/spf13/cobra v1.7.0"}, {"t": "out", "text": "..."}, {"t": "out", "text": "go: downloading github.com/rogpeppe/go-internal v1.9.0"}, {"t": "out", "text": "go: downloading github.com/kr/text v0.2.0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go"}, {"t": "out", "text": "A longer description that spans multiple lines and likely contains"}, {"t": "out", "text": "examples and usage of using your application. For example:"}, {"t": "out", "text": "Cobra is a CLI library for Go that empowers applications."}, {"t": "out", "text": "This application is a tool to generate the needed files"}, {"t": "out", "text": "to quickly create a Cobra application."}, {"t": "note", "text": "# the book renamed cobra-cli to cobra — otherwise use"}, {"t": "note", "text": "# ~/go/bin/cobra-cli in every command"}], "c7_cobraadd": [{"t": "cmd", "text": "~/go/bin/cobra add one"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "one created at /Users/mtsouk/go/src/github.com/mactsouk/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add two"}, {"t": "cmd", "text": "~/go/bin/cobra add three"}, {"t": "note", "text": "# three new files in the cmd folder: one.go, two.go, three.go —"}, {"t": "note", "text": "# the initial, naive implementations of the three commands"}], "c7_cobrasub": [{"t": "cmd", "text": "~/go/bin/cobra add list -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "list created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "cmd", "text": "~/go/bin/cobra add delete -p 'threeCmd'"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "delete created at /Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/go-cobra"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go three delete"}, {"t": "out", "text": "delete called"}, {"t": "cmd", "text": "go run main.go three list"}, {"t": "out", "text": "list called"}, {"t": "note", "text": "# go run main.go two list treats list as an argument of two —"}, {"t": "note", "text": "# ./cmd/list.go is not executed"}], "c7_embed": [{"t": "cmd", "text": "go build embedFiles.go"}, {"t": "cmd", "text": "./embedFiles 2"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "Data to write"}, {"t": "cmd", "text": "./embedFiles 1"}, {"t": "out", "text": "f1: 75072 f2: 14"}, {"t": "out", "text": "wrote 75072 bytes"}, {"t": "cmd", "text": "ls -l /tmp/temporary.png"}, {"t": "out", "text": "-rw-r--r--  1 mtsouk  wheel  75072 Feb 25 15:20 /tmp/temporary.png"}, {"t": "note", "text": "# the compiled binary carries both embedded files — no manual"}, {"t": "note", "text": "# download is needed when the binary is executed"}], "c7_readdir": [{"t": "cmd", "text": "go run ReadDirEntry.go /usr/bin"}, {"t": "out", "text": "Total Size: 240527817"}, {"t": "note", "text": "# recursive directory-tree size with os.ReadDir() and entry.Info()"}], "c7_iofs": [{"t": "cmd", "text": "go run ioFS.go"}, {"t": "out", "text": "Path=\".\", isDir=true"}, {"t": "out", "text": "Path=\"static\", isDir=true"}, {"t": "out", "text": "Path=\"static/file.txt\", isDir=false"}, {"t": "out", "text": "Path=\"static/image.png\", isDir=false"}, {"t": "out", "text": "Path=\"static/textfile\", isDir=false"}, {"t": "out", "text": "Found static/file.txt with size 14"}, {"t": "out", "text": "wrote 14 bytes"}, {"t": "note", "text": "# list() -> search() -> extract() over an embed.FS file system"}], "c7_slog": [{"t": "cmd", "text": "go run useSLog.go"}, {"t": "out", "text": "2023-08-22 21:49:18 ERROR This is an ERROR message"}, {"t": "out", "text": "2023-08-22 21:49:18 INFO This ia an INFO message"}, {"t": "out", "text": "2023-08-22 21:49:18 WARN This is a WARNING message"}, {"t": "note", "text": "# the slog.Debug() statement generated no output — the DEBUG"}, {"t": "note", "text": "# level is not printed by default (and 'ia an INFO' is the book's"}, {"t": "note", "text": "# own typo, reproduced exactly)"}, {"t": "out", "text": "Log level: LevelVar(INFO)"}, {"t": "out", "text": "time=2023-08-22T21:49:18.474+03:00 level=DEBUG msg=\"This is a DEBUG message\""}, {"t": "out", "text": "{\"time\":\"2023-08-22T21:49:18.474392+03:00\",\"level\":\"ERROR\",\"msg\":\"ERROR message in JSON\"}"}, {"t": "note", "text": "# the book wraps these two long lines across pages; joined here"}], "c7_discard": [{"t": "cmd", "text": "go run discard.go"}, {"t": "out", "text": "2023-08-22 21:35:17 Enabling logging!"}, {"t": "cmd", "text": "go run discard.go 1"}, {"t": "out", "text": "2023-08-22 21:35:21 Disabling logging!"}, {"t": "note", "text": "# 'NOT GOING TO GET THAT!' generates no output — it went to"}, {"t": "note", "text": "# io.Discard, which drops all Write() calls"}], "c7_statscobra": [{"t": "cmd", "text": "cd ~/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod init"}, {"t": "out", "text": "go: creating new go.mod: module github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "~/go/bin/cobra init"}, {"t": "out", "text": "Using config file: /Users/mtsouk/.cobra.yaml"}, {"t": "out", "text": "Your Cobra application is ready at"}, {"t": "out", "text": "/Users/mtsouk/go/src/github.com/mactsouk/mGo4th/ch07/stats"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "cmd", "text": "~/go/bin/cobra add list"}, {"t": "cmd", "text": "~/go/bin/cobra add delete"}, {"t": "cmd", "text": "~/go/bin/cobra add insert"}, {"t": "cmd", "text": "~/go/bin/cobra add search"}, {"t": "note", "text": "# four commands — list, delete, insert, search — plus the"}, {"t": "note", "text": "# --log/-l Boolean flag defined in root.go"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c8_maxprocs": [{"t": "cmd", "text": "go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a arm64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 10"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "GOMAXPROCS=100; go run maxprocs.go"}, {"t": "out", "text": "You are using gc on a amd64 machine"}, {"t": "out", "text": "Using Go version go1.21.0"}, {"t": "out", "text": "GOMAXPROCS: 100"}, {"t": "note", "text": "# the book prints the first run without a command line; the"}, {"t": "note", "text": "# second run temporarily changes GOMAXPROCS to 100"}], "c8_create": [{"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "10 * 15"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# '10' from the anonymous function, '* 15' from go printme(15)"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run create.go"}, {"t": "out", "text": "* 15"}, {"t": "out", "text": "10 Exiting..."}, {"t": "note", "text": "# a different order on the second run — the Go scheduler decides"}], "c8_multiple": [{"t": "cmd", "text": "go run multiple.go 15"}, {"t": "out", "text": "Going to create 15 goroutines."}, {"t": "out", "text": "3 0 8 4 5 6 7 11 9 12 14 13 1 2 10"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# run it many times and you get different outputs every time"}], "c8_vargoroutines": [{"t": "cmd", "text": "go run varGoroutines.go 15"}, {"t": "out", "text": "Going to create 10 goroutines."}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0x0}, sema:0x0}"}, {"t": "out", "text": "sync.WaitGroup{noCopy:sync.noCopy{}, state:atomic.Uint64{_:atomic."}, {"t": "out", "text": "noCopy{}, _:atomic.align64{}, v:0xa00000000}, sema:0x0}"}, {"t": "out", "text": "14 8 9 10 11 5 0 4 1 2 3 6 13 12 7"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# the book's own mismatch ('15' argument vs '10' in the message)"}, {"t": "note", "text": "# is reproduced exactly; the %#v prints show the WaitGroup state"}, {"t": "note", "text": "# before (v:0x0) and after Add() calls (v:0xa00000000)"}], "c8_adddone": [{"t": "cmd", "text": "go run addDone.go"}, {"t": "out", "text": "Going to create 20 goroutines."}, {"t": "out", "text": "19 3 4 5 6 7 8 9 10 11 12 13 14 15 16 2 1 17 18 0"}, {"t": "out", "text": "Exiting..."}, {"t": "err", "text": "panic: sync: negative WaitGroup counter"}, {"t": "note", "text": "# too many Done() calls — sync.Done() runs an Add(-1)"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run addDone.go 1"}, {"t": "out", "text": "19 1 2 11 12 13 14 15 16 17 18 6 3 4 5 8 7 9 0 10 fatal error: all"}, {"t": "err", "text": "goroutines are asleep - deadlock!"}, {"t": "note", "text": "# too few Done() calls — Wait() waits forever for a Done() that"}, {"t": "note", "text": "# is never going to happen; sometimes the program terminates"}, {"t": "note", "text": "# just fine when the system is busy — classic concurrency bug"}, {"t": "err", "text": "exit status 2"}], "c8_randomfiles": [{"t": "cmd", "text": "go run randomFiles.go"}, {"t": "out", "text": "Usage: randomFiles firstInt lastInt filename directory"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run randomFiles.go 3 5 masterGo /tmp"}, {"t": "out", "text": "/tmp/masterGo3 created!"}, {"t": "out", "text": "/tmp/masterGo5 created!"}, {"t": "out", "text": "/tmp/masterGo4 created!"}, {"t": "note", "text": "# one goroutine per file, each with a unique filename — the book"}, {"t": "note", "text": "# says 'four files' but its recorded output shows three; kept as"}, {"t": "note", "text": "# printed; creation order is random"}], "c8_channels": [{"t": "cmd", "text": "go run channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "note", "text": "# reading from the closed ch returns the zero value (false) —"}, {"t": "note", "text": "# but the program has a race condition, see the next sections"}], "c8_readclose": [{"t": "cmd", "text": "go run readCloseCh.go"}, {"t": "out", "text": "(0+0i)"}, {"t": "note", "text": "# the zero value of a complex64 — reading a closed channel is"}, {"t": "note", "text": "# fine; writing to one panics"}], "c8_race": [{"t": "cmd", "text": "go run -race channels.go"}, {"t": "out", "text": "Exit."}, {"t": "out", "text": "Read: 10"}, {"t": "out", "text": "Channel is closed!"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "true"}, {"t": "out", "text": "n: 3"}, {"t": "out", "text": "=================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Write at 0x00c000094010 by main goroutine:"}, {"t": "out", "text": "  runtime.recvDirect()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:348 +0x7c"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:54 +0x444"}, {"t": "out", "text": "Previous read at 0x00c000094010 by goroutine 10:"}, {"t": "out", "text": "  runtime.chansend1()"}, {"t": "out", "text": "      /opt/homebrew/Cellar/go/1.21.0/libexec/src/runtime/chan.go:146 +0x2c"}, {"t": "out", "text": "  main.printer()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x34"}, {"t": "out", "text": "  main.main.func3()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x34"}, {"t": "out", "text": "Goroutine 10 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2b8"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "out", "text": "false"}, {"t": "err", "text": "panic: send on closed channel"}, {"t": "out", "text": "goroutine 36 [running]:"}, {"t": "out", "text": "main.printer(0x0?)"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:14 +0x38"}, {"t": "out", "text": "created by main.main in goroutine 1"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/channels.go:40 +0x2bc"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# line 54 is close(ch), line 14 is ch <- true — the race; without"}, {"t": "note", "text": "# -race it might work, but repeated runs can panic"}], "c8_chrace": [{"t": "cmd", "text": "go run -race chRace.go"}, {"t": "out", "text": "true true true true true"}, {"t": "out", "text": "false false false false false false false false false false false false false false false"}, {"t": "note", "text": "# a single goroutine writing then closing cannot race — things"}, {"t": "note", "text": "# happen sequentially; 5 trues then 15 zero values (false)"}], "c8_select": [{"t": "cmd", "text": "go run select.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "13 0 2 8 12 4 13 15 14 19 Ended!"}, {"t": "out", "text": "time.After()!"}, {"t": "out", "text": "Exiting..."}, {"t": "note", "text": "# gen() has no return in the end branch (the book's demo bug), so"}, {"t": "note", "text": "# time.After(4 * time.Second) acts as a clever default branch"}], "c8_timeout1": [{"t": "cmd", "text": "go run timeOut1.go"}, {"t": "out", "text": "timeout c1"}, {"t": "out", "text": "c2 OK"}, {"t": "note", "text": "# 1s timeout vs a 3s goroutine -> timeout; 4s timeout -> OK."}, {"t": "note", "text": "# Linux is not a real-time OS: never assume scheduler behavior"}], "c8_timeout2": [{"t": "cmd", "text": "go run timeOut2.go 100"}, {"t": "out", "text": "Timeout period is 100ms"}, {"t": "out", "text": "Time out!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run timeOut2.go 5500"}, {"t": "out", "text": "Timeout period is 5.5s"}, {"t": "out", "text": "OK"}, {"t": "note", "text": "# the goroutine sleeps 5s: 100ms is too short, 5.5s is enough"}], "c8_closenil": [{"t": "cmd", "text": "go run closeNil.go"}, {"t": "err", "text": "panic: close of nil channel"}, {"t": "out", "text": "goroutine 1 [running]:"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "    ~/go/src/github.com/mactsouk/mGo4th/ch08/closeNil.go:5 +0x20"}, {"t": "err", "text": "exit status 2"}], "c8_bufchannel": [{"t": "cmd", "text": "go run bufChannel.go"}, {"t": "out", "text": "About to process 0"}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "About to process 4"}, {"t": "out", "text": "No space for 5 No space for 6 No space for 7 No space for 8 No space for 9"}, {"t": "out", "text": "*0 *1 *4 *9 *16 Nothing left to read!"}, {"t": "note", "text": "# the book elides iterations 1-4 with '. . .'; capacity 5 fills"}, {"t": "note", "text": "# up, the select default branch rejects the rest; squares printed"}], "c8_nilchannel": [{"t": "cmd", "text": "go run nilChannel.go"}, {"t": "out", "text": "11168960"}, {"t": "note", "text": "# a random sum — different every run; when the timer fires, c ="}, {"t": "note", "text": "# nil blocks send() forever and the program can exit"}], "c8_wpools": [{"t": "cmd", "text": "go run wPools.go 8 5"}, {"t": "out", "text": "Client ID: 0    int: 0    square: 0"}, {"t": "out", "text": "Client ID: 1    int: 1    square: 1"}, {"t": "out", "text": "Client ID: 2    int: 2    square: 4"}, {"t": "out", "text": "Client ID: 3    int: 3    square: 9"}, {"t": "out", "text": "Client ID: 4    int: 4    square: 16"}, {"t": "out", "text": "Client ID: 5    int: 5    square: 25"}, {"t": "out", "text": "Client ID: 6    int: 6    square: 36"}, {"t": "out", "text": "Finished: true"}, {"t": "note", "text": "# the book's recorded output stops at Client ID 6 even for 8 jobs"}, {"t": "note", "text": "# — reproduced exactly as printed"}], "c8_defineorder": [{"t": "cmd", "text": "go run defineOrder.go"}, {"t": "out", "text": "A()!"}, {"t": "out", "text": "B()!"}, {"t": "out", "text": "C()!"}, {"t": "out", "text": "D()! D()! D()! D()!"}, {"t": "note", "text": "# close(x) triggers A; each function closes the next channel;"}, {"t": "note", "text": "# D() runs four times and can be started in any order"}], "c8_signals": [{"t": "cmd", "text": "go run signals.go"}, {"t": "out", "text": "Process ID: 70153"}, {"t": "out", "text": "+^CExecution time: 631.533125ms"}, {"t": "out", "text": "+Caught: user defined signal 1"}, {"t": "out", "text": "+Caught: urgent I/O condition"}, {"t": "out", "text": "+signal: killed"}, {"t": "note", "text": "# ^C sends SIGINT; kill -USR1 and kill -9 on another terminal"}, {"t": "note", "text": "# produce the last lines — SIGKILL (9) cannot be handled"}], "c8_mutex": [{"t": "cmd", "text": "go run -race mutex.go 10"}, {"t": "out", "text": "0 -> 1-> 2-> 3-> 4-> 5-> 6-> 7-> 8-> 9* -> 0-> 0"}, {"t": "note", "text": "# the mutex makes the shared v1 race-free; '*' at 10 resets it"}], "c8_forgetmutex": [{"t": "cmd", "text": "go run forgetMutex.go"}, {"t": "out", "text": "Locked!"}, {"t": "err", "text": "fatal error: all goroutines are asleep - deadlock!"}, {"t": "out", "text": "goroutine 1 [semacquire]:"}, {"t": "out", "text": "sync.runtime_Semacquire(0x140000021a0?)"}, {"t": "out", "text": "sync.(*WaitGroup).Wait(0x100fa1710)"}, {"t": "out", "text": "main.main()"}, {"t": "out", "text": "goroutine 34 [sync.Mutex.Lock]:"}, {"t": "out", "text": "sync.(*Mutex).lockSlow(0x100fa1520)"}, {"t": "out", "text": "main.function()"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# the second goroutine blocks forever on Lock() — always unlock"}, {"t": "note", "text": "# mutexes as soon as possible"}], "c8_rwmutex": [{"t": "cmd", "text": "go run rwMutex.go"}, {"t": "out", "text": "Change() function"}, {"t": "note", "text": "# executed but cannot acquire the mutex — taken by show() readers"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Change() function"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Pass value: myPass"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Show function locked!"}, {"t": "out", "text": "Pass value: 54321"}, {"t": "out", "text": "Change() Locked"}, {"t": "out", "text": "Change() UnLocked"}, {"t": "out", "text": "Current password value: 123456"}, {"t": "note", "text": "# multiple readers (RLock) at once, one writer (Lock); your exact"}, {"t": "note", "text": "# interleaving will differ — that is the nature of concurrency"}], "c8_atomic": [{"t": "cmd", "text": "go run -race atomic.go"}, {"t": "out", "text": "400"}, {"t": "note", "text": "# 100 goroutines x 4 increments via atomic.AddInt64 — no race"}], "c8_monitor": [{"t": "cmd", "text": "go run monitor.go 10"}, {"t": "out", "text": "Going to create 10 random numbers."}, {"t": "out", "text": "98 22 5 84 20 26 45 36 0 16"}, {"t": "out", "text": "Last value: 16"}, {"t": "note", "text": "# all traffic goes through monitor()'s select — sharing by"}, {"t": "note", "text": "# communicating instead of communicating by sharing"}], "c8_closure": [{"t": "cmd", "text": "go run goClosure.go"}, {"t": "out", "text": "3 7 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21"}, {"t": "note", "text": "# i is closured: evaluated when the goroutines run, by which"}, {"t": "note", "text": "# time the for loop ended with i = 21"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run -race goClosure.go"}, {"t": "out", "text": "5 4 5 5 =================="}, {"t": "err", "text": "WARNING: DATA RACE"}, {"t": "out", "text": "Read at 0x00c00011e028 by goroutine 6:"}, {"t": "out", "text": "  main.main.func1()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:11 +0x34"}, {"t": "out", "text": "Previous write at 0x00c00011e028 by main goroutine:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:9 +0x5c"}, {"t": "out", "text": "Goroutine 6 (running) created at:"}, {"t": "out", "text": "  main.main()"}, {"t": "out", "text": "      ~/go/src/github.com/mactsouk/mGo4th/ch08/goClosure.go:10 +0x44"}, {"t": "out", "text": "=================="}, {"t": "out", "text": "8 8 6 10 12 11 15 15 15 18 20 20 21 15 21 21 21"}, {"t": "err", "text": "Found 1 data race(s)"}, {"t": "err", "text": "exit status 66"}], "c8_closurecorrect": [{"t": "cmd", "text": "go run -race goClosureCorrect.go"}, {"t": "out", "text": "0 1 2 4 3 5 6 9 8 7 10 11 13 12 14 16 15 17 18 20 19"}, {"t": "out", "text": "0 1 2 3 4 5 6 7 8 10 9 12 13 11 14 15 16 17 18 19 20"}, {"t": "note", "text": "# i := i (shadowing, valid but not good practice) and passing i"}, {"t": "note", "text": "# as a parameter both fix it — and Go 1.22 removes the issue"}], "c8_context": [{"t": "cmd", "text": "go run useContext.go 3"}, {"t": "out", "text": "Delay: 3"}, {"t": "out", "text": "f1(): 2023-08-28 16:23:22.300595 +0300 EEST m=+3.001225751"}, {"t": "out", "text": "f2(): 2023-08-28 16:23:25.302122 +0300 EEST m=+6.002730959"}, {"t": "out", "text": "f3(): 2023-08-28 16:23:28.303326 +0300 EEST m=+9.00391262"}, {"t": "note", "text": "# normal operation — the time.After() values are the times After()"}, {"t": "note", "text": "# sent the current time on the returned channel"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run useContext.go 13"}, {"t": "out", "text": "Delay: 13"}, {"t": "out", "text": "f1() Done: context canceled"}, {"t": "out", "text": "f2() Done: context canceled"}, {"t": "out", "text": "f3() Done: context canceled"}, {"t": "note", "text": "# bigger delay -> the operations are canceled (4s goroutines)"}], "c8_cancelcause": [{"t": "cmd", "text": "go run withCancelCause.go"}, {"t": "out", "text": "Canceled!"}, {"t": "out", "text": "Canceled by timeout"}, {"t": "note", "text": "# takingTooLong() returns context.Cause(ctx) — the customized"}, {"t": "note", "text": "# cancellation cause defined with errors.New(...)"}], "c8_semaphore": [{"t": "cmd", "text": "go run semaphore.go 3"}, {"t": "out", "text": "0 -> 0"}, {"t": "out", "text": "1 -> 1"}, {"t": "out", "text": "2 -> 4"}, {"t": "note", "text": "# each line: input -> output; the semaphore keeps things in order"}], "c8_stats": [{"t": "cmd", "text": "wc dataset/*"}, {"t": "out", "text": " 1518653 1518653 4119086 dataset/1.5M"}, {"t": "out", "text": " 2531086 2531086 6918628 dataset/2.5M"}, {"t": "out", "text": " 4049739 4049739 11037714 dataset/4.0M"}, {"t": "out", "text": " 8099478 8099478 22075428 total"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "time go run stats.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m1.240s"}, {"t": "out", "text": "user    0m6.259s"}, {"t": "out", "text": "sys     0m0.528s"}, {"t": "cmd", "text": "time go run statsNC.go ./dataset/* ./dataset/* ./dataset/*"}, {"t": "out", "text": "real    0m3.267s"}, {"t": "out", "text": "user    0m7.766s"}, {"t": "out", "text": "sys     0m0.535s"}, {"t": "note", "text": "# the concurrent version is about three times faster than the"}, {"t": "note", "text": "# sequential one when processing nine files"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c9_wwwserver": [{"t": "cmd", "text": "go run wwwServer.go"}, {"t": "out", "text": "Using port number:  :8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "out", "text": "Served time for: localhost:8001"}, {"t": "out", "text": "Served: localhost:8001"}, {"t": "note", "text": "# wwwServer.go does not terminate automatically — stop it yourself"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001"}, {"t": "out", "text": "Serving: /"}, {"t": "note", "text": "# the / path is served by myHandler(), the default handler"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/time"}, {"t": "out", "text": "<h1 align=\"center\">The current time is:</h1><h2 align=\"center\">Thu, 31 Aug 2023 22:37:37 EEST</h2>"}, {"t": "out", "text": "Serving: /time"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:8001/doesNotExist"}, {"t": "out", "text": "Serving: /doesNotExist"}, {"t": "note", "text": "# unmatched paths fall through to the default handler myHandler()"}], "c9_stats": [{"t": "cmd", "text": "go run stats.go handlers.go"}, {"t": "out", "text": "Ready to serve at :1234"}, {"t": "out", "text": "2023-08-31 17:10:10 Serving: /list from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:20 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d2]"}, {"t": "out", "text": "2023-08-31 17:10:22 Serving: /delete/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ delete d1]"}, {"t": "out", "text": "2023-08-31 17:10:23 Serving: /delete/d1 from localhost:1234"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "out", "text": "2023-08-31 17:11:01 Serving: /status from localhost:1234"}, {"t": "out", "text": "Path: [ search d3]"}, {"t": "out", "text": "2023-08-31 17:11:26 Serving: /search/d3 from localhost:1234"}, {"t": "out", "text": "Path: [ search d2]"}, {"t": "out", "text": "2023-08-31 17:11:29 Serving: /search/d2 from localhost:1234"}, {"t": "out", "text": "Path: [ search d5]"}, {"t": "out", "text": "2023-08-31 17:11:30 Serving: /search/d5 from localhost:1234"}, {"t": "out", "text": "Path: [ search d4]"}, {"t": "out", "text": "2023-08-31 17:11:32 Serving: /search/d4 from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:23 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v1 1.0 2 3 4 5 ]"}, {"t": "out", "text": "2023-08-31 17:16:34 Serving: /insert/v1/1.0/2/3/4/5/ from localhost:1234"}, {"t": "out", "text": "Path: [ insert v2 1.0 2 3 4 5 -5 -3 ]"}, {"t": "out", "text": "2023-08-31 17:17:21 Serving: /insert/v2/1.0/2/3/4/5/-5/-3/ from localhost:1234"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "curl localhost:1234/list"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d1    6    2.216667    1.949715"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "d0    12    0.333333    0.942809"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d2"}, {"t": "out", "text": "d2 deleted!"}, {"t": "cmd", "text": "curl localhost:1234/delete/d1"}, {"t": "out", "text": "d1 cannot be found!"}, {"t": "cmd", "text": "curl localhost:1234/status"}, {"t": "out", "text": "Total entries: 3"}, {"t": "cmd", "text": "curl localhost:1234/search/d3"}, {"t": "out", "text": "Could not be found: d3"}, {"t": "cmd", "text": "curl localhost:1234/search/d4"}, {"t": "out", "text": "d4 5 2.860000 1.44166"}, {"t": "cmd", "text": "curl localhost:1234/delete"}, {"t": "out", "text": "<a href=\"/delete/\">Moved Permanently</a>."}, {"t": "note", "text": "# generated by the Go router — the routes define /delete/ but not"}, {"t": "note", "text": "# /delete, so the redirect message appears"}, {"t": "cmd", "text": "curl localhost:1234/insert/v1/1.0/2/3/4/5/"}, {"t": "out", "text": "New record added successfully"}, {"t": "cmd", "text": "curl localhost:1234/insert/v2/1.0/2/3/4/5/-5/-3/"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting an existing name returns no response other than"}, {"t": "note", "text": "# 304 – Not Modified"}], "c9_docker": [{"t": "cmd", "text": "docker build -f buildDocker -t goapp ."}, {"t": "out", "text": ". . ."}, {"t": "out", "text": "Successfully built 56d0b84b0ab5"}, {"t": "out", "text": "Successfully tagged goapp:latest"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "docker-compose up"}, {"t": "out", "text": "[+] Running 2/0"}, {"t": "out", "text": "  Network server_services  Created  0.0s"}, {"t": "out", "text": "  Container goapp          Created  0.0s"}, {"t": "out", "text": "Attaching to goapp"}, {"t": "out", "text": "goapp  | Ready to serve at :1234"}, {"t": "out", "text": "goapp  | 2023-08-31 13:32:54 Serving: /status from think:1234"}, {"t": "note", "text": "# after that, interact with the web service via curl(1); Ctrl + C"}, {"t": "note", "text": "# stops the Docker image from running"}], "c9_simpleclient": [{"t": "cmd", "text": "go run simpleClient.go https://www.golang.org"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "<html lang=\"en\" data-theme=\"auto\">"}, {"t": "out", "text": "<head>"}, {"t": "out", "text": "<link rel=\"preconnect\" href=\"https://www.googletagmanager.com\">"}, {"t": "out", "text": "..."}, {"t": "out", "text": "</body>"}, {"t": "out", "text": "</html>"}, {"t": "note", "text": "# abbreviated, as in the book — io.Copy() writes the response body"}, {"t": "note", "text": "# reader to os.Stdout; close Body afterwards to ease GC"}], "c9_wwwclient": [{"t": "cmd", "text": "go run wwwClient.go https://www.golang.org"}, {"t": "out", "text": "Status code: 200 OK"}, {"t": "out", "text": "HTTP/2.0 200 OK"}, {"t": "out", "text": "Cache-Control: private"}, {"t": "out", "text": "Content-Security-Policy: connect-src 'self' www.google-analytics.com stats.g.doubleclick.net ; default-src 'self' ; font-src 'self' fonts.googleapis.com fonts.gstatic.com data: ; frame-ancestors 'self' ; frame-src 'self' www.google.com feedback.googleusercontent.com www.googletagmanager.com scone-pa.clients6.google.com www.youtube.com player.vimeo.com ; img-src 'self' www.google.com www.google-analytics.com ssl.gstatic.com www.gstatic.com gstatic.com data: * ; object-src 'none' ; script-src 'self' 'sha256-n6OdwTrm52KqKm6aHYgD0TFUdMgww4a0GQlIAVrMzck=' 'sha256-4ryYrf7Y5daLOBv0CpYtyBIcJPZkRD2eBPdfqsN3r1M=' 'sha256-sVKX08+SqOmnWhiySYk3xC7RDUgKyAkmbXV2GWts4fo=' www.google.com apis.google.com www.gstatic.com gstatic.com support.google.com www.googletagmanager.com www.google-analytics.com ssl.google-analytics.com tagmanager.google.com ; style-src 'self' 'unsafe-inline' fonts.googleapis.com feedback.googleusercontent.com www.gstatic.com gstatic.com tagmanager.google.com ;"}, {"t": "out", "text": "Content-Type: text/html; charset=utf-8"}, {"t": "out", "text": "Date: Fri, 01 Sep 2023 19:12:13 GMT"}, {"t": "out", "text": "Server: Google Frontend"}, {"t": "out", "text": "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"}, {"t": "out", "text": "Vary: Accept-Encoding"}, {"t": "out", "text": "X-Cloud-Trace-Context: 63a0ba25023e0ff4d5b5ccb87ef286bc"}, {"t": "note", "text": "# the header dump (httputil.DumpResponse with body=false) as"}, {"t": "note", "text": "# printed in the book, wrap-joined"}, {"t": "out", "text": "Character Set: utf-8"}, {"t": "out", "text": "ContentLength is unknown!"}, {"t": "out", "text": "EOF"}, {"t": "out", "text": "Calculated response data length: 61870"}], "c9_errgroup": [{"t": "cmd", "text": "go mod init"}, {"t": "cmd", "text": "go mod tidy"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://www.mtsoukalos.eu/ is OK."}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "out", "text": "Everything went fine!"}, {"t": "note", "text": "# the macOS run of the book"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run eGroup.go https://golang.org https://www.mtsoukalos.eu/"}, {"t": "out", "text": "https://golang.org is OK."}, {"t": "err", "text": "Error: Get \"https://www.mtsoukalos.eu/\": tls: failed to verify certificate: x509: certificate signed by unknown authority"}, {"t": "note", "text": "# the Arch Linux run — different output; the closured"}, {"t": "note", "text": "# 'url := url' makes each goroutine process the correct URL"}], "c9_clientrun": [{"t": "cmd", "text": "go run main.go list"}, {"t": "out", "text": "List of entries:"}, {"t": "out", "text": "d6    4    2.325000    1.080220"}, {"t": "out", "text": "d4    5    2.860000    1.441666"}, {"t": "out", "text": "d2    9    1.000000    0.000000"}, {"t": "out", "text": "v1    5    3.000000    1.414214"}, {"t": "out", "text": "v2    7    1.000000    3.422614"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go status"}, {"t": "out", "text": "Total entries: 5"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d v1"}, {"t": "out", "text": "v1 5 3.000000 1.414214"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go search -d notThere"}, {"t": "out", "text": "Status code: 404"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go delete -d v1"}, {"t": "out", "text": "v1 deleted!"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run main.go insert -d n1 -v 1,2,3,-4,0,0"}, {"t": "out", "text": "New record added successfully"}, {"t": "note", "text": "# inserting the same dataset name more than once gives"}, {"t": "note", "text": "# Status code: 304 from the server"}], "c9_withdeadline": [{"t": "cmd", "text": "go run withDeadline.go http://www.golang.org"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "out", "text": "<!DOCTYPE html>"}, {"t": "out", "text": "..."}, {"t": "note", "text": "# successful — took less than 1 second, no timeout"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run withDeadline.go http://localhost:80"}, {"t": "out", "text": "Timeout value: 1s"}, {"t": "err", "text": "Get \"http://localhost:80\": read tcp 127.0.0.1:52492->127.0.0.1:80: i/o timeout"}, {"t": "note", "text": "# this time a timeout — the server took too long to answer"}], "c9_timeoutclient": [{"t": "cmd", "text": "go run timeoutClient.go http://localhost:1234 5"}, {"t": "out", "text": "Delay: 5"}, {"t": "err", "text": "Get \"http://localhost:1234\": context deadline exceeded"}, {"t": "note", "text": "# the context created with WithTimeout() expired before the"}, {"t": "note", "text": "# response arrived"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
