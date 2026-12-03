@@ -1175,6 +1175,37 @@
     });
   });
 
+  /* ----------------------------------------------------------- chapter 16 */
+
+  var CH16_SLOT = { list: 'list', 'list-style': 'list', 'list-tutorials': 'list', 'list-packages': 'list',
+                    gaps: 'gaps', concurrency: 'gaps', closing: 'closing' };
+
+  function ch16Payload(key) {
+    if (key.indexOf('list-') === 0) return { kind: 'list', section: key.slice(5) };
+    if (key === 'list') return { kind: 'list' };
+    return { kind: key };
+  }
+
+  document.querySelectorAll('[data-ch16]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-ch16');
+      var slot = document.querySelector('[data-ch16-slot="' + (CH16_SLOT[key] || 'list') + '"]');
+      btn.disabled = true;
+      slot.hidden = false;
+      slot.innerHTML = '<div class="resp__bar"><span class="status">...</span>' +
+        '<span style="margin-left:auto;color:#6d7c84">searching this summary</span></div>';
+      fetch(DEMO + '/api/ch16', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ch16Payload(key)),
+        cache: 'no-store'
+      }).then(function (r) { return r.json(); })
+        .then(function (d) { message(slot, d.status || 200, d.label, d.text); })
+        .catch(failOn(slot))
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
   /* --------------------------------------------------------- live badges */
 
   function badge(id) {
@@ -1203,6 +1234,7 @@
   badge('ch13State');
   badge('ch14State');
   badge('ch15State');
+  badge('ch16State');
 
   /* ------------------------------------------------------- replica form */
 

@@ -1,0 +1,179 @@
+<h2 class="sec" id="ch16" style="margin-top:0">Chapter 16 — Further reading and useful links</h2>
+<h3>“A reading list is also a map of what a book chose not to cover”</h3>
+<p class="lead">One page. Four headings, nineteen links, no prose, no figures. It is the only chapter in the book with
+  nothing to explain, which makes it an odd thing to summarise — so this page does the one thing that is genuinely
+  useful: it keeps the links exactly as the book gives them, and then says which of them point at something the book
+  actually does, and which point at something it never touches.</p>
+
+<p>The structure is the whole chapter:</p>
+
+<ul>
+  <li><b>Coding and style guidelines</b> — six links on how to write Go that reads like Go.</li>
+  <li><b>Recommended tutorials</b> — eleven, on pointers, interfaces, races, modules, errors, tooling, gotchas,
+      internationalisation, concurrency and benchmarks.</li>
+  <li><b>Third-party package lists</b> — two indexes: <em>Awesome Go</em> and the Go wiki's project list.</li>
+</ul>
+
+<p>All nineteen URLs were read from the PDF's own link annotations rather than re-typed, which matters more than it
+  sounds: one of them is <code>http://</code> rather than <code>https://</code>, two of them point at the same talk by
+  Dave Cheney, and several have links anchored on a URL that is a redirect by now. What follows is the book's list, not
+  a remembered version of it.</p>
+
+<h2 class="sec" id="s161">16.1 · The list, and what backs it up</h2>
+<p>A reading list makes a claim with every entry — <em>this is worth your time</em> — and there is no way to check that
+  claim from inside a book. What <em>can</em> be checked is a narrower question: does this link's subject appear
+  anywhere in the sixteen chapters that precede it? The demo answers that by searching its own files, and the answer
+  splits the list three ways.</p>
+
+<table>
+  <thead><tr><th>Link</th><th>What it teaches</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td>Effective Go</td><td>receiver methods, interfaces, formatting</td><td>backed — in most chapter fragments</td></tr>
+    <tr><td>Clear is better than clever</td><td>readability over cleverness</td><td>backed — quoted in 13.2</td></tr>
+    <tr><td>Go Code Review Comments</td><td>error naming, comments, error strings</td><td>backed — the <code>models:</code> prefix</td></tr>
+    <tr><td>Practical Go</td><td>maintainable Go in practice</td><td>backed — same receiver-method shape</td></tr>
+    <tr><td>What's in a name?</td><td>naming: short names, no stutter</td><td>backed — <code>tt</code>, <code>re</code>, <code>db</code></td></tr>
+    <tr><td>Go Proverbs</td><td>clear &gt; clever; errors are values</td><td>backed — <code>errors.Is</code>, eleven uses</td></tr>
+    <tr><td>Don't fear the pointer</td><td>when a pointer is the right parameter</td><td>backed — <code>*models.Snippet</code>, <code>&amp;form</code></td></tr>
+    <tr><td>Interfaces Explained</td><td>implicit satisfaction</td><td>backed — <code>SnippetModelInterface</code></td></tr>
+    <tr><td>Data Races vs Race Conditions</td><td>a race is not a race condition</td><td>backed — <code>-race</code> in 14.4</td></tr>
+    <tr><td>Understanding Mutexes</td><td><code>sync.Mutex</code></td><td><b>not covered</b> — the book never uses one</td></tr>
+    <tr><td>Go 1.11 Modules</td><td><code>go.mod</code>, semantic import versioning</td><td>backed — 4.3 reads it, 15 counts it</td></tr>
+    <tr><td>Error Value FAQ</td><td>wrapping, sentinel errors</td><td>backed — <code>ErrNoRecord</code> and friends</td></tr>
+    <tr><td>An Overview of Go's Tooling</td><td><code>go build</code>, <code>go test</code>, the module cache</td><td>backed — 14.4, all the flags</td></tr>
+    <tr><td>Traps, Gotchas, and Common Mistakes</td><td>the mistakes everyone makes once</td><td>backed — <code>&amp;#43;</code>, the context key type</td></tr>
+    <tr><td>Go Internationalization &amp; Localization</td><td>message catalogs, plurals, locales</td><td><b>not covered</b> — English-only</td></tr>
+    <tr><td>Learning Go's Concurrency Through Illustrations</td><td>goroutines, channels, select</td><td>backed — 3, 6 and 14</td></tr>
+    <tr><td>How to write benchmarks in Go</td><td><code>func BenchmarkXxx</code>, <code>-benchmem</code></td><td><b>not covered</b> — no benchmark exists in the book</td></tr>
+    <tr><td>Awesome Go</td><td>the package index</td><td>index — a list, not a technique</td></tr>
+    <tr><td>Go Projects</td><td>real codebases to read</td><td>index — a list, not a technique</td></tr>
+  </tbody>
+</table>
+
+<p>Fourteen of the nineteen point at something the book actually does, and each row names the file where the evidence
+  lives. Two are indexes, and cannot be anything else. The remaining three are the interesting ones.</p>
+
+<div class="note"><b>What the three gaps say about the book.</b> <em>Understanding Mutexes</em>: Snippetbox has no
+  shared mutable state outside the database, so there is no lock to take. <em>Benchmarks</em>: the book tests behaviour
+  and never measures speed — chapter 14.8 reports coverage, not throughput. <em>Internationalisation</em>: the
+  application is English-only; the closest it comes is formatting times in UTC in 14.1, which is necessary for i18n and
+  nowhere near sufficient. None of those is a defect in a book about building an application, and all three are exactly
+  the kind of thing a reading list should send you elsewhere for.</div>
+
+<h3>One link worth more than a citation</h3>
+<p><em>Learning Go's Concurrency Through Illustrations</em> is the only tutorial in the list whose subject the book
+  actively demonstrates, and it demonstrates the sharp edge of it. Chapter 6.4 makes the point that the
+  <code>recoverPanic</code> middleware cannot help you with a goroutine:</p>
+
+<div class="quote">
+  <p>“If a panic occurs in a goroutine spawned by a handler, it will not be recovered by
+    <code>recoverPanic()</code> — the goroutine has its own stack.”</p>
+  <p class="quote__src">Chapter 6.4, paraphrased — see the panic demo</p>
+</div>
+
+<p>That is the difference between a panic in a handler, which becomes a 500 and a log line, and a panic in a goroutine,
+  which takes the whole process down with every other request it was serving. The demo below runs the harmless half —
+  three goroutines and a channel — and says plainly why it will not run the other half.</p>
+
+<div class="demo">
+  <div class="demo__head">
+    <h3>Chapter 16 controls</h3>
+    <span class="live"><i></i><span id="ch16State">connecting…</span></span>
+    <a class="btn" href="http://localhost:__PORT__/reading" target="_blank" rel="noopener" style="margin-left:auto">Open the reading list ↗</a>
+  </div>
+  <div class="demo__body">
+    <p style="margin:0 0 10px"><strong>The list, with the receipts</strong>
+      <span style="color:#7b8b93;font-size:14px">— every link read from the PDF, every verdict produced by searching
+      this summary</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch16="list">All nineteen links</button>
+      <button class="btn" data-ch16="list-style">Style guidelines</button>
+      <button class="btn" data-ch16="list-tutorials">Tutorials</button>
+      <button class="btn" data-ch16="list-packages">Package lists</button>
+    </div>
+    <div class="resp" data-ch16-slot="list" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>What the book did not cover</strong>
+      <span style="color:#7b8b93;font-size:14px">— three of the nineteen, and why each is absent</span></p>
+    <div class="row">
+      <button class="btn btn--green" data-ch16="gaps">The three gaps</button>
+      <button class="btn" data-ch16="concurrency">Goroutines and a channel, run</button>
+    </div>
+    <div class="resp" data-ch16-slot="gaps" hidden></div>
+
+    <hr class="rule" style="margin:22px 0">
+
+    <p style="margin:0 0 10px"><strong>Where the book ends</strong>
+      <span style="color:#7b8b93;font-size:14px">— chapter 17's six exercises, and the end of this summary</span></p>
+    <div class="row">
+      <button class="btn" data-ch16="closing">The end of the book</button>
+    </div>
+    <div class="resp" data-ch16-slot="closing" hidden></div>
+  </div>
+  <div class="demo__foot">
+    <span>Page: <code>/reading</code> · <code>POST /api/ch16</code> — the nineteen links are real anchors; none of them
+      is fetched by the demo</span>
+    <a href="http://localhost:__PORT__/reading#gaps" target="_blank" rel="noopener">The gaps ↗</a>
+  </div>
+</div>
+
+<div class="aside">
+  <h4>A note on the links</h4>
+  <p>The demo does not fetch the nineteen URLs, and does not print a status code for them. This environment cannot reach
+    the network, and a page that said “19 links checked” while showing a response it never received would be the exact
+    kind of invented output this summary has spent fifteen chapters not doing. The links are real anchors: clicking one
+    opens the book's URL in your browser, where it either works or does not, and you will know which.</p>
+</div>
+
+<h2 class="sec" id="s162">16.2 · After the last page</h2>
+<p>Chapter 16 is the end of the prose. Chapter 17, from p. 392, is the guided-exercises appendix, and it is worth naming
+  even though this summary does not work through it, because it is the book's own answer to what to do next:</p>
+
+<table>
+  <thead><tr><th>Exercise</th><th>Page</th><th>What it reuses</th></tr></thead>
+  <tbody>
+    <tr><td>17.1 Add an ‘About’ page</td><td>393</td><td>a new template, a new route — chapters 5 and 7</td></tr>
+    <tr><td>17.2 Add a debug mode</td><td>397</td><td>a <code>flag.Bool</code> and a config branch — chapter 3</td></tr>
+    <tr><td>17.3 Test the <code>snippetCreate</code> handler</td><td>401</td><td>the handler test pattern — chapter 14</td></tr>
+    <tr><td>17.4 Add an ‘Account’ page</td><td>404</td><td>a session read and a model call — chapters 9 and 11</td></tr>
+    <tr><td>17.5 Redirect appropriately after login</td><td>411</td><td>the <code>redirect</code> helper and the return URL</td></tr>
+    <tr><td>17.6 Implement a ‘Change Password’</td><td>414</td><td>a form, validation, bcrypt — chapters 8 and 11</td></tr>
+  </tbody>
+</table>
+
+<p>Two of them build on each other, and the book recommends working through them in order. That is the right
+  instruction: each one is small enough to finish in an evening and just different enough from the book's own code that
+  you cannot copy your way through it.</p>
+
+<h3>What this summary adds up to</h3>
+<p>Sixteen chapters, a demo server with working code behind every one of them, and one page of reading list at the end.
+  The pages that follow this one in the book are an appendix; this is where the summary stops.</p>
+
+<p>If you have followed along, the nineteen links above are where you go next — and the three gaps are the honest
+  signposts, because they point at things this book deliberately did not teach. If you have not, chapter 17 is the
+  better starting point: it is the same material again, applied to a slightly different problem, which is the only way
+  any of it sticks.</p>
+
+<h2 class="sec" id="ch16-takeaways">What chapter 16 leaves you with</h2>
+<table>
+  <thead><tr><th>Concept</th><th>Where it is demonstrated live</th></tr></thead>
+  <tbody>
+    <tr><td>Nineteen links, four headings, no prose — a reading list is a chapter too</td><td>“All nineteen links” — read from the PDF's annotations</td></tr>
+    <tr><td>Fourteen point at something the book does</td><td>each row names the file where the evidence lives</td></tr>
+    <tr><td>Three point at what it does not: mutexes, benchmarks, i18n</td><td>“The three gaps” — with the reason for each</td></tr>
+    <tr><td>Two are indexes, not techniques</td><td><em>Awesome Go</em>, <em>Go Projects</em> — marked as such</td></tr>
+    <tr><td><code>Effective Go</code> is the one to read first</td><td>receiver methods, interfaces, formatting — most-cited here</td></tr>
+    <tr><td>“Clear is better than clever” is the book's own rule</td><td>quoted in 13.2 as the reason not to use generics</td></tr>
+    <tr><td><code>go.mod</code> has a whole wiki page, and chapter 4.3 is why</td><td>“Go 1.11 Modules” — backed by 4.3 and 15</td></tr>
+    <tr><td><code>errors.Is</code> is the answer, not string comparison</td><td>“Error Value FAQ” — eleven uses in this summary</td></tr>
+    <tr><td>The tooling post is chapter 14's flags, explained</td><td>“An Overview of Go's Tooling” — 34 flag occurrences</td></tr>
+    <tr><td>A panic in a goroutine escapes the middleware</td><td>“Goroutines and a channel, run” — and why the panic half is not run</td></tr>
+    <tr><td>Chapter 17 is six exercises, and the right next step</td><td>“The end of the book” — all six, with pages</td></tr>
+    <tr><td>Nothing here is fetched, and the page says so</td><td>the links are real anchors; no invented status codes</td></tr>
+  </tbody>
+</table>
+
+<p><em>End of the summary.</em> The book has one more appendix — chapter 17, <em>Guided exercises</em>, from p. 392 — and
+  this page stops before it deliberately: an exercise you have not done is not something a summary can do for you.</p>

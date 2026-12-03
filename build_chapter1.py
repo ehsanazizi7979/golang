@@ -222,6 +222,7 @@ def verify_pages() -> None:
         387: "It’s easy to see exactly which statements get executed",
         389: "I also wanted the book to convey that you don’t need a framework",
         390: "FURTHER15",
+        391: "Further reading and useful links",
     }
     for pno, needle in checks.items():
         text = doc[pno - 1].get_text()
@@ -358,7 +359,7 @@ HERO = f"""
 <div class="hero">
   <div class="wrap">
     <p class="kicker">Let’s Go · Alex Edwards · 2nd edition, v2.20.0</p>
-    <h1>Chapters 1–15 — <span>Introduction</span><br>&amp; Foundations to a Finished Application</h1>
+    <h1>Chapters 1–16 — <span>Introduction</span><br>&amp; Foundations to a Finished Application</h1>
     <p>Build Snippetbox: a web app for pasting and sharing snippets of text. Chapter one sets the destination and
        the toolchain; chapter two builds the whole foundations of the app — modules, routing, headers, query
        strings, project structure, templates and static files. Chapter three adds nothing visible and makes
@@ -379,12 +380,13 @@ HERO = f"""
        generic assertion helper, handler tests with <code>httptest</code>, end-to-end tests against the real router,
        mocks that force an interface into existence, a CSRF round-trip, an integration test against MySQL, and coverage
        measured rather than admired. Chapter fifteen is two pages and makes the argument the previous fourteen were
-       building: seven third-party modules, twenty-two standard-library packages, and no framework.</p>
+       building: seven third-party modules, twenty-two standard-library packages, and no framework. Chapter sixteen is
+       the reading list — nineteen links, and an honest account of the three subjects the book never touches.</p>
     <div class="meta">
-      <span>385 pages of source (pp. 6–390)</span>
+      <span>386 pages of source (pp. 6–391)</span>
       <span>all 73 images embedded</span>
       <span>Live demo on port {DEMO_PORT}</span>
-      <span>Reading time ≈ 210 min</span>
+      <span>Reading time ≈ 212 min</span>
     </div>
   </div>
 </div>
@@ -541,6 +543,12 @@ TOC = """
       <li><a href="#s152">15.2 Reviewing the code</a></li>
       <li><a href="#ch15-takeaways">Takeaways</a></li>
     </ol>
+    <p class="part">Chapter 16 · Further reading</p>
+    <ol>
+      <li><a href="#s161">16.1 The list, audited</a></li>
+      <li><a href="#s162">16.2 After the last page</a></li>
+      <li><a href="#ch16-takeaways">Takeaways</a></li>
+    </ol>
   </nav>
 """
 
@@ -565,6 +573,7 @@ def build() -> str:
     ch13 = (ROOT / "content" / "chapter13.html").read_text(encoding="utf-8")
     ch14 = (ROOT / "content" / "chapter14.html").read_text(encoding="utf-8")
     ch15 = (ROOT / "content" / "chapter15.html").read_text(encoding="utf-8")
+    ch16 = (ROOT / "content" / "chapter16.html").read_text(encoding="utf-8")
 
     # chapter 1's hero/toc listed a "Where it goes next" section; keep its content
     # but retitle it so it reads as a bridge into chapter 2.
@@ -610,6 +619,8 @@ def build() -> str:
         + ch14.strip()
         + '\n<hr class="rule" id="chapter15">\n'
         + ch15.strip()
+        + '\n<hr class="rule" id="chapter16">\n'
+        + ch16.strip()
         + "\n</article></div>"
     )
 
@@ -618,7 +629,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let&#39;s Go — chapters 1–15 summary</title>
+<title>Let&#39;s Go — chapters 1–16 summary</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -626,13 +637,13 @@ def build() -> str:
 {body}
 <footer>
   <div class="wrap">
-    Summary of chapters 1–15 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
+    Summary of chapters 1–16 of <em>Let’s Go: Learn to build professional web applications with Go</em> by
     Alex Edwards (2nd edition, v2.20.0), generated from <code>Let’s Go [Alex Edwards].pdf</code> in this repository:
     pages 6–10 for chapter 1, 11–61 for chapter 2, 62–85 for chapter 3, 86–126 for chapter 4, 127–161 for
     chapter 5, 162–179 for chapter 6, 180–192 for chapter 7, 193–224 for chapter 8, 225–241 for chapter 9, 242–259 for
-    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12, 321–332 for chapter 13, 333–388 for chapter 14 and
-    389–390 for chapter 15. All 73 images — the book cover, the app mock-up, and 71 figures (chapters 3 and 12 have
-    none) — were
+    chapter 10, 260–312 for chapter 11, 313–320 for chapter 12, 321–332 for chapter 13, 333–388 for chapter 14,
+    389–390 for chapter 15 and 391 for chapter 16. All 73 images — the book cover, the app mock-up, and 71 figures
+    (chapters 3, 12 and 16 have none) — were
     extracted with PyMuPDF and inlined as base64, so this file needs no network access.<br>
     Live demo: <code>web/snippetbox/</code> — the book’s own templates, static directory, flags and loggers, served by
     <code>web/server.js</code> on port {DEMO_PORT}. Rebuild this page with
@@ -646,6 +657,12 @@ def build() -> str:
 </body>
 </html>
 """
+
+    # The demo fragments keep their /demo links as http://localhost:__PORT__/...
+    # so the port lives in one place; SCRIPT gets it above, the fragments need it
+    # here. Without this the ch.14-16 buttons linked to a literal "__PORT__".
+    html = html.replace("__PORT__", str(DEMO_PORT))
+    assert "__PORT__" not in html, "unresolved port placeholder"
 
     # inline every {{IMG:name}} placeholder
     used = set()
