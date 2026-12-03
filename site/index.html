@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mastering Go — Chapters 1–3 Summaries — figures + code embedded</title>
+<title>Mastering Go — Chapters 1–4 Summaries — figures + code embedded</title>
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333; --border:#2d3646;
@@ -189,7 +189,7 @@ footer{
 
 <nav class="side">
   <div class="brand">Mastering Go · 4th Ed.</div>
-  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–3 · pp. 1–131</div>
+  <div class="book">Mihalis Tsoukalos<br>Packt · 2024<br>Chapters 1–4 · pp. 1–152</div>
   <a href="#overview">Chapter at a glance</a>
   <a href="#introducing">1 · Introducing Go</a>
   <a class="sub" href="#history">History of Go</a>
@@ -260,18 +260,34 @@ footer{
   <a href="#ch3-csv">4 · Working with CSV files</a>
   <a href="#ch3-stats3">5 · Updated statistics app</a>
   <a href="#ch3-summary">6 · Summary &amp; exercises</a>
+  <div class="nav-sep">Chapter 4 · Go Generics</div>
+  <a href="#ch4-overview">Chapter at a glance</a>
+  <a href="#ch4-intro">1 · Introduction to generics</a>
+  <a class="sub" href="#ch4-hello">Hello, generics!</a>
+  <a href="#ch4-constraints">2 · Constraints</a>
+  <a class="sub" href="#ch4-create">Creating constraints</a>
+  <a class="sub" href="#ch4-underlying">Supporting underlying types</a>
+  <a class="sub" href="#ch4-slicesany">Slices of any type</a>
+  <a href="#ch4-newdt">3 · Defining new data types</a>
+  <a class="sub" href="#ch4-gstructs">Generics in structures</a>
+  <a href="#ch4-cmp">4 · The cmp package</a>
+  <a href="#ch4-slices">5 · The slices package</a>
+  <a class="sub" href="#ch4-copies">Shallow &amp; deep copies</a>
+  <a href="#ch4-maps">6 · The maps package</a>
+  <a href="#ch4-when">7 · When to use generics</a>
+  <a href="#ch4-summary">8 · Summary &amp; exercises</a>
 </nav>
 
 <main>
 <header class="hero">
   <div class="hero-inner">
     <div class="kicker">Book summary · with embedded figures &amp; code</div>
-    <h1>Mastering <span class="go">Go</span><br>Chapters 1–3 Summaries</h1>
-    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)</div>
+    <h1>Mastering <span class="go">Go</span><br>Chapters 1–4 Summaries</h1>
+    <div class="sub">by Mihalis Tsoukalos · Packt, 4th Edition (2024)<br>Ch. 1: A Quick Introduction to Go (pp. 1–44) · Ch. 2: Basic Go Data Types (pp. 47–104)<br>Ch. 3: Composite Data Types (pp. 105–131)<br>Ch. 4: Go Generics (pp. 133–152)</div>
     <div class="meta">
       <span class="badge">25 keywords</span>
       <span class="badge">goroutines &amp; channels</span>
-      <span class="badge">54 code listings</span>
+      <span class="badge">65 code listings</span>
       <span class="badge">7 figures</span>
       <span class="badge plain">▶ interactive terminal replay</span>
     </div>
@@ -4068,17 +4084,714 @@ of the value.
   <li>The regexp package documentation: <a href="https://pkg.go.dev/regexp">pkg.go.dev/regexp</a></li>
 </ul>
 
+</section>
+
+
+<!-- ================= CHAPTER DIVIDER ================= -->
+<div class="chap-divider" id="ch4-top">
+  <div class="kicker">Chapter 4</div>
+  <h2>Go Generics</h2>
+  <p>by Mihalis Tsoukalos · Packt, 4th Edition (2024) · pages 133–152</p>
+  <div class="meta">
+    <span class="badge">generics</span>
+    <span class="badge">constraints</span>
+    <span class="badge">cmp · slices · maps packages</span>
+    <span class="badge plain">11 code listings</span>
+    <span class="badge plain">Go 1.18+ (packages: Go 1.21+)</span>
+  </div>
+</div>
+
+<!-- ================= 4.0 OVERVIEW ================= -->
+<section id="ch4-overview">
+<h2><span class="num">4.0</span>Chapter at a glance</h2>
+<p class="lead">This chapter is about <strong>generics</strong> — the new syntax for writing
+<strong>generic functions</strong> and <strong>generic data types</strong>. Generic programming is
+a paradigm that allows you to implement a function using one or more data types that are going to
+be provided <strong>at a later time</strong>. Go generics came with <strong>Go 1.18</strong>
+(February 2022), so they are now old news — yet the Go community is still trying to make sense of
+them, and <strong>most Go developers already do their job without generics</strong>.</p>
+<div class="note"><span class="t">You do not have to use generics</span>
+You can still write wonderful, efficient, maintainable, and correct software in Go without
+generics. And the fact that you <i>can</i> support lots of data types does not mean you
+<i>should</i> — <b>always support the required data types, no more, no less</b>, while keeping an
+eye on the future of your data. If the chapter does not interest you right now, feel free to skip
+it and come back later — but the author suggests reading it even if it does not interest you at
+this point of your learning journey.
+</div>
+<h4>This chapter covers</h4>
+<ul>
+  <li>An introduction to generics · Constraints</li>
+  <li>Defining new data types with generics · When to use generics</li>
+  <li>The <code class="inl">cmp</code> package · The <code class="inl">slices</code> package · The
+      <code class="inl">maps</code> package</li>
+</ul>
+</section>
+
+<!-- ================= 4.1 INTRODUCTION ================= -->
+<section id="ch4-intro">
+<h2><span class="num">4.1</span>An introduction to generics</h2>
+<p>Generics allow the capability of <strong>not precisely specifying the data type of one or more
+function parameters</strong>, mainly because you want your functions to be as universal as
+possible. Generics let functions process several data types <strong>without writing any special
+code</strong>, as is the case with the empty interface and interfaces in general (Chapter 5,
+Reflection and Interfaces). Here is a function that clearly shows where generics come in handy:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 PrintSlice() (key fragment)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;134</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <pre class="code"><code data-lang="go">func PrintSlice[T any](s []T) {
+    for _, v := range s {
+        fmt.Println(v)
+    }
+}</code></pre>
+  
+</div>
+<ul>
+  <li><code class="inl">[]T</code> in the signature says the function accepts a slice, and
+      <code class="inl">[T any]</code> says <strong>all data types are accepted</strong>.</li>
+  <li><code class="inl">[T any]</code> tells the compiler that the data type T is <strong>not
+      determined at execution time</strong>, but it is still going to be
+      <strong>determined and enforced at compile time</strong> based on the type provided by the
+      calling code.</li>
+  <li>You are free to use multiple generics data types with the
+      <code class="inl">[T, U, W any]</code> notation — after which you use T, U, and W in the
+      function signature.</li>
+  <li>The <code class="inl">any</code> keyword tells the compiler there are <strong>no
+      constraints</strong> on the data type of T — more on constraints below.</li>
+</ul>
+<div class="note"><span class="t">Generics vs interfaces</span>
+When working with interfaces in Go, you must write <b>extra code to determine the data type</b> of
+the interface variable you are working with — which is not the case with generics.
+</div>
+<p>Imagine writing separate functions implementing the same PrintSlice() functionality for slices
+of integers, strings, floating-point numbers, complex values, and so on — a profound case where
+generics simplify the code and our programming efforts. However, <strong>not all cases are so
+obvious, and we should be very careful about overusing
+<code class="inl">any</code></strong>.</p>
+
+<h3 id="ch4-hello">Hello, generics!</h3>
+<p>hw.go calls the same PrintSlice() with three different data types — the Go compiler does not
+complain, and executes the code <strong>as if we had three separate functions, one for each data
+type</strong>:</p>
+
+<div class="card" data-session="c4_hw">
+  <div class="card-head">
+    <span class="fname">📄 hw.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;135</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+)
+
+func PrintSlice[T any](s []T) {
+    for _, v := range s {
+        fmt.Print(v, &quot; &quot;)
+    }
+    fmt.Println()
+}
+
+func main() {
+    PrintSlice([]int{1, 2, 3})
+    PrintSlice([]string{&quot;a&quot;, &quot;b&quot;, &quot;c&quot;})
+    PrintSlice([]float64{1.2, -2.33, 4.55})
+}</code></pre>
+  <div class="term"></div>
+</div>
+</section>
+
+<!-- ================= 4.2 CONSTRAINTS ================= -->
+<section id="ch4-constraints">
+<h2><span class="num">4.2</span>Constraints</h2>
+<p>Say you have a generic function that multiplies two numeric values — should it work with
+<strong>all</strong> data types? Can you multiply two strings or two structures? The solution for
+avoiding that kind of issue is <strong>type constraints</strong>: they let you specify the list of
+data types you want to work with, to avoid logical errors and bugs. Go 1.18 came with
+<strong>predefined type constraints</strong> — one of them is called
+<code class="inl">comparable</code> and includes data types that can be compared for equality or
+inequality. For more predefined constraints, look at the
+<a href="https://pkg.go.dev/golang.org/x/exp/constraints"><code class="inl">constraints</code>
+package</a>.</p>
+<p>The Same() function in allowed.go uses the predefined <code class="inl">comparable</code>
+constraint instead of <code class="inl">any</code> — in reality, comparable is just a
+<strong>predefined interface that includes all data types that can be compared with
+<code class="inl">==</code> or <code class="inl">!=</code></strong>. We do not have to write any
+extra code for checking our input — <strong>the function signature makes sure we deal with
+acceptable and functional data types only</strong>:</p>
+
+<div class="card" data-session="c4_allowed">
+  <div class="card-head">
+    <span class="fname">📄 allowed.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;136–137</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <div class="excerpt-note">Shown in two fragments in the book (the function and main()) — combined here.</div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+)
+
+func Same[T comparable](a, b T) bool {
+    // Or
+    // return a == b
+    if a == b {
+        return true
+    }
+    return false
+}
+
+func main() {
+    fmt.Println(&quot;4 = 3 is&quot;, Same(4,3))
+    fmt.Println(&quot;aa = aa is&quot;, Same(&quot;aa&quot;,&quot;aa&quot;))
+    fmt.Println(&quot;4.1 = 4.15 is&quot;, Same(4.1,4.15))
+}</code></pre>
+  <div class="term"></div>
+</div>
+<div class="warn"><span class="t">Why the compiler rejected the slice comparison</span>
+Two slices cannot be compared directly — that functionality should be implemented manually. Note
+that <b>you are allowed to compare two arrays</b>!
+</div>
+
+<h3 id="ch4-create">Creating constraints</h3>
+<p>numeric.go defines the allowed data types using an interface — a <strong>type
+union</strong> with the <code class="inl">|</code> operator:</p>
+
+<div class="card" data-session="c4_numeric">
+  <div class="card-head">
+    <span class="fname">📄 numeric.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;137–138</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+)
+
+type Numeric interface {
+    int | int8 | int16 | int32 | int64 | float64
+}
+
+func Add[T Numeric](a, b T) T {
+    return a + b
+}
+
+func main() {
+    fmt.Println(&quot;4 + 3 =&quot;, Add(4,3))
+    fmt.Println(&quot;4.1 + 3.2 =&quot;, Add(4.1,3.2))
+}</code></pre>
+  <div class="term"></div>
+</div>
+<ul>
+  <li>You can use any data type you want in the union as long as it makes sense for the generic
+      function — here <code class="inl">string</code> would make no sense, while
+      <code class="inl">uint</code> could be added.</li>
+  <li>The Go rules still apply: calling <code class="inl">Add(4.1, 3)</code> does not
+      <strong>compile</strong>, because Add() expects two parameters of the
+      <strong>same data type</strong> — 4.1 is a float64 while 3 is an int.</li>
+</ul>
+
+<h3 id="ch4-underlying">Supporting underlying data types</h3>
+<p>Go treats different data types differently <strong>even if the underlying data type is
+the same</strong> — a new type based on int (like <code class="inl">type aType int</code>) is not
+supported by Numeric as it is not specified. With <strong>supertypes</strong>, we add support for
+the underlying data type — the real one — using the <code class="inl">~</code> operator. The
+AllInts constraint below allows AnotherInt (which is really an int) to be
+supported:</p>
+
+<div class="card" data-session="c4_supertypes">
+  <div class="card-head">
+    <span class="fname">📄 supertypes.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;139–140</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">type AnotherInt int
+
+type AllInts interface {
+    ~int
+}
+
+func AddElements[T AllInts](s []T) T {
+    sum := T(0)
+    for _, v := range s {
+        sum = sum + v
+    }
+    return sum
+}
+
+func main() {
+    s := []AnotherInt{0, 1, 2}
+    fmt.Println(AddElements(s))
+}</code></pre>
+  <div class="term"></div>
+</div>
+<p>The use of supertypes in type constraints allows Go to deal with the
+<strong>actual underlying data type</strong>.</p>
+
+<h3 id="ch4-slicesany">Supporting slices of any type</h3>
+<p>sliceConstraint.go restricts a parameter to a slice of any data type — all three functions are
+<strong>equivalent</strong>:</p>
+
+<div class="card" data-session="">
+  <div class="card-head">
+    <span class="fname">📄 sliceConstraint.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;140</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    
+  </div>
+  <div class="excerpt-note">Compile-only in the book: f1(), f2() and f3() are equivalent ways to express the constraint.</div>
+  <pre class="code"><code data-lang="go">func f1[S interface{ ~[]E }, E interface{}](x S) int {
+    return len(x)
+}
+
+func f2[S ~[]E, E interface{}](x S) int {
+    return len(x)
+}
+
+func f3[S ~[]E, E any](x S) int {
+    return len(x)
+}</code></pre>
+  
+</div>
+<ul>
+  <li><code class="inl">~[]E</code> specifies that the underlying data type should be a
+      <strong>slice</strong> even if it is a type by a different name.</li>
+  <li><code class="inl">f1()</code> is the long version:
+      <code class="inl">interface{ ~[]E }</code>. <code class="inl">f2()</code> omits the enclosing
+      <code class="inl">interface{}</code> — Go allows that for interfaces in the constraint
+      position. <code class="inl">f3()</code> replaces <code class="inl">interface{}</code> with
+      its predefined equivalent <code class="inl">any</code> — the simplest and easiest to
+      understand.</li>
+</ul>
+</section>
+
+<!-- ================= 4.3 NEW DATA TYPES ================= -->
+<section id="ch4-newdt">
+<h2><span class="num">4.3</span>Defining new data types with generics</h2>
+<p>newDT.go creates a new data type named <code class="inl">TreeLast</code> with generics — the
+statement <code class="inl">type TreeLast[T any] []T</code> declares it. The replaceLast() method
+operates on TreeLast variables; apart from the function signature, there is nothing else that
+shows the use of generics:</p>
+
+<div class="card" data-session="c4_newdt">
+  <div class="card-head">
+    <span class="fname">📄 newDT.go</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;140–142</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+    &quot;errors&quot;
+)
+
+type TreeLast[T any] []T
+
+func (t TreeLast[T]) replaceLast(element T) (TreeLast[T], error) {
+    if len(t) == 0 {
+        return t, errors.New(&quot;This is empty!&quot;)
+    }
+
+    t[len(t) - 1] = element
+    return t, nil
+}
+
+func main() {
+    tempStr := TreeLast[string]{&quot;aa&quot;, &quot;bb&quot;}
+    fmt.Println(tempStr)
+    tempStr.replaceLast(&quot;cc&quot;)
+    fmt.Println(tempStr)
+
+    tempInt := TreeLast[int]{12, -3}
+    fmt.Println(tempInt)
+    tempInt.replaceLast(0)
+    fmt.Println(tempInt)
+}</code></pre>
+  <div class="term"></div>
+</div>
+
+<h3 id="ch4-gstructs">Using generics in Go structures</h3>
+<p>A <strong>linked list that works with generics</strong> — one of the cases where generics
+simplify things, because you implement the linked list <strong>once</strong> while being able to
+work with <strong>multiple data types</strong>:</p>
+
+<div class="card" data-session="c4_structures">
+  <div class="card-head">
+    <span class="fname">📄 structures.go (generic linked list)</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;142–144</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">package main
+
+import (
+    &quot;fmt&quot;
+)
+
+type node[T any] struct {
+    Data T
+    next *node[T]
+}
+
+type list[T any] struct {
+    start *node[T]
+}
+
+func (l *list[T]) add(data T) {
+    n := node[T]{
+        Data: data,
+        next: nil,
+    }
+
+    if l.start == nil {
+        l.start = &amp;n
+        return
+    }
+
+    if l.start.next == nil {
+        l.start.next = &amp;n
+        return
+    }
+
+    temp := l.start
+    l.start = l.start.next
+    l.add(data)
+    l.start = temp
+}
+
+func main() {
+    var myList list[int]
+    fmt.Println(myList)
+
+    myList.add(12)
+    myList.add(9)
+    myList.add(3)
+    myList.add(9)
+
+    // Print all elements
+    cur := myList.start
+    for {
+        fmt.Println(&quot;*&quot;, cur)
+        if cur == nil {
+            break
+        }
+        cur= cur.next
+    }
+}</code></pre>
+  <div class="term"></div>
+</div>
+<ul>
+  <li>The <code class="inl">node</code> structure uses generics to support nodes that can store
+      all kinds of data — but the next field can only point to a node with a Data field of the
+      <strong>same data type</strong>. The rule that a linked list contains elements of the same
+      data type still applies — you just do not need to write extra code for a third or fourth
+      list (e.g. one for strings, one for ints, one for JSON records).</li>
+  <li><code class="inl">list</code> and <code class="inl">node</code> must share the same data
+      type, T — but you can still <strong>replace
+      <code class="inl">any</code> with a constraint</strong> in both definitions if you want to
+      restrict the allowed data types.</li>
+  <li>In main(), the initial value of the empty list is nil; each node holds a value plus the
+      <strong>memory address of the next node</strong>, until the last node points to
+      nil.</li>
+</ul>
+</section>
+
+<!-- ================= 4.4 CMP ================= -->
+<section id="ch4-cmp">
+<h2><span class="num">4.4</span>The cmp package</h2>
+<p>The <code class="inl">cmp</code> package — part of the standard library since
+<strong>Go 1.21</strong> — contains types and functions for <strong>comparing ordered
+values</strong>. It comes before the slices and maps packages because <strong>they use it</strong>.
+Its current version is simplistic, but it might get enriched in the future.</p>
+
+<div class="card" data-session="c4_cmp">
+  <div class="card-head">
+    <span class="fname">📄 cmpPackage.go — main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;145</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">func main() {
+    fmt.Println(cmp.Compare(5, 4))
+    fmt.Println(cmp.Compare(4, 5))
+    fmt.Println(cmp.Less(4, 5.1))
+}</code></pre>
+  <div class="term"></div>
+</div>
+<ul>
+  <li><code class="inl">cmp.Compare(x, y)</code> returns an int: <strong>-1</strong> when
+      x&nbsp;&lt;&nbsp;y, <strong>0</strong> when x&nbsp;=&nbsp;y, <strong>1</strong> when
+      x&nbsp;&gt;&nbsp;y.</li>
+  <li><code class="inl">cmp.Less(x, y)</code> returns a bool: true when
+      x&nbsp;&lt;&nbsp;y, false otherwise.</li>
+  <li>In the last statement an integer is compared with a floating-point value — the cmp package
+      is clever enough to <strong>convert the int to float64</strong> and compare the two
+      values!</li>
+</ul>
+</section>
+
+<!-- ================= 4.5 SLICES ================= -->
+<section id="ch4-slices">
+<h2><span class="num">4.5</span>The slices package</h2>
+<p>The <code class="inl">slices</code> package — standard library since <strong>Go
+1.21</strong> — offers functions for <strong>slices of any data type</strong>.</p>
+<div class="note"><span class="t">Why this chapter presents these packages</span>
+Under the hood, the <b>cmp</b>, <b>slices</b>, and <b>maps</b> packages use generics and
+constraints — the main reason for presenting them here. Generics can be used for creating packages
+that work with multiple data types.
+</div>
+
+<h3 id="ch4-copies">Shallow and deep copies</h3>
+<ul>
+  <li>A <strong>shallow copy</strong> creates a new variable and assigns to it all the values
+      found in the original — for a map, it assigns all keys and values using
+      <strong>ordinary assignment</strong>.</li>
+  <li>A <strong>deep copy</strong> creates a new variable and inserts all the values of the
+      original, but each value must be copied <strong>recursively</strong> — fine for a string,
+      but potentially an issue for a structure, a reference to a structure, or a pointer; among
+      other things, it might create never-ending circles. We must go through all the values (slice
+      or map) or fields (structure) and find out what needs to be copied, recursively.</li>
+</ul>
+<p>slicesPackage.go puts the package through its paces:</p>
+
+<div class="card" data-session="c4_slices">
+  <div class="card-head">
+    <span class="fname">📄 slicesPackage.go — main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;146–147</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">func main() {
+    s1 := []int{1, 2, -1, -2}
+    s2 := slices.Clone(s1)
+    s3 := slices.Clone(s1[2:])
+    fmt.Println(s1[2], s2[2], s3[0])
+
+    s1[2] = 0
+    s1[3] = 0
+    fmt.Println(s1[2], s2[2], s3[0])
+
+    s1 = slices.Compact(s1)
+    fmt.Println(&quot;s1 (compact):&quot;, s1)
+    fmt.Println(slices.Contains(s1, 2), slices.Contains(s1, -2))
+
+    s4 := make([]int, 10, 100)
+    fmt.Println(&quot;Len:&quot;, len(s4), &quot;Cap:&quot;, cap(s4))
+
+    s4 = slices.Clip(s4)
+    fmt.Println(&quot;Len:&quot;, len(s4), &quot;Cap:&quot;, cap(s4))
+
+    fmt.Println(&quot;Min&quot;, slices.Min(s1), &quot;Max:&quot;, slices.Max(s1))
+
+    // Replace s2[1] and s2[2]
+    s2 = slices.Replace(s2, 1, 3, 100, 200)
+    fmt.Println(&quot;s2 (replaced):&quot;, s2)
+
+    slices.Sort(s2)
+    fmt.Println(&quot;s2 (sorted):&quot;, s2)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<ul>
+  <li><code class="inl">slices.Clone()</code> returns a <strong>shallow copy</strong> — after the
+      call, s1 and s2 are equal yet have <strong>separate memory spaces</strong> for their
+      elements.</li>
+  <li><code class="inl">slices.Compact()</code> replaces <strong>consecutive</strong> appearances
+      of equal elements with a single copy — rule of thumb: it works best on
+      <strong>sorted</strong> slices.</li>
+  <li><code class="inl">slices.Contains()</code> reports whether a given value is present.</li>
+  <li><code class="inl">slices.Clip()</code> removes unused capacity — the capacity becomes equal
+      to the length, which can <strong>save lots of memory</strong> when the capacity is much
+      larger than the length.</li>
+  <li><code class="inl">slices.Min()</code> / <code class="inl">slices.Max()</code> return the
+      minimum and maximum values; <code class="inl">slices.Replace(s2, 1, 3, 100, 200)</code>
+      replaces the elements in the given range with the provided values; and
+      <code class="inl">slices.Sort()</code> sorts a slice of any ordered type in
+      <strong>ascending order</strong>.</li>
+</ul>
+</section>
+
+<!-- ================= 4.6 MAPS ================= -->
+<section id="ch4-maps">
+<h2><span class="num">4.6</span>The maps package</h2>
+<p>The <code class="inl">maps</code> package — standard library since <strong>Go 1.21</strong> —
+offers functions for <strong>maps of any type</strong>. mapsPackage.go uses two helper
+functions:</p>
+
+<div class="card" data-session="c4_maps">
+  <div class="card-head">
+    <span class="fname">📄 mapsPackage.go — helpers + main()</span>
+    <span class="page">Mastering Go, 4th ed. — p.&nbsp;148–149</span>
+    <span class="spacer"></span>
+    <button class="btn copy" onclick="copyCode(this)">Copy</button>
+    <button class="btn run" onclick="runSession(this)">▶ Run</button>
+  </div>
+  <pre class="code"><code data-lang="go">func delete(k string, v int) bool {
+    return v%2 != 0
+}
+
+func equal(v1 int, v2 float64) bool {
+    return float64(v1) == v2
+}
+
+func main() {
+    m := map[string]int{
+        &quot;one&quot;: 1, &quot;two&quot;: 2,
+        &quot;three&quot;: 3, &quot;four&quot;: 4,
+    }
+    maps.DeleteFunc(m, delete)
+    fmt.Println(m)
+
+    n := maps.Clone(m)
+    if maps.Equal(m, n) {
+        fmt.Println(&quot;Equal!&quot;)
+    } else {
+        fmt.Println(&quot;Not equal!&quot;)
+    }
+
+    n[&quot;three&quot;] = 3
+    n[&quot;two&quot;] = 22
+    fmt.Println(&quot;Before n:&quot;, n, &quot;m:&quot;, m)
+
+    maps.Copy(m, n)
+    fmt.Println(&quot;After n:&quot;, n, &quot;m:&quot;, m)
+
+    t := map[string]int{
+        &quot;one&quot;: 1, &quot;two&quot;: 2,
+        &quot;three&quot;: 3, &quot;four&quot;: 4,
+    }
+
+    mFloat := map[string]float64{
+        &quot;one&quot;: 1.00, &quot;two&quot;: 2.00,
+        &quot;three&quot;: 3.00, &quot;four&quot;: 4.00,
+    }
+
+    eq := maps.EqualFunc(t, mFloat, equal)
+    fmt.Println(&quot;Is t equal to mFloat?&quot;, eq)
+}</code></pre>
+  <div class="term"></div>
+</div>
+<ul>
+  <li><code class="inl">delete()</code> defines which pairs get deleted from the map — it is
+      passed to <code class="inl">maps.DeleteFunc()</code> and returns true for all odd values, so
+      every odd value along with its key is deleted. Its parameters have the data types of the
+      map's keys and values.</li>
+  <li><code class="inl">equal()</code> defines how the values of two maps are compared — here an
+      int is compared to a float64, which requires an explicit conversion
+      (<code class="inl">float64(v1) == v2</code>).</li>
+  <li><code class="inl">maps.Clone()</code> returns a <strong>shallow clone</strong>;
+      <code class="inl">maps.Equal()</code> verifies the clone.
+      <code class="inl">maps.Copy(dst, src)</code> copies all pairs in src into dst — an existing
+      key in dst is <strong>overwritten</strong> by src's value, and keys missing from dst are
+      added.</li>
+  <li><code class="inl">maps.EqualFunc(t, mFloat, equal)</code> finds out whether two maps contain
+      the same key/value pairs <strong>according to the function argument</strong> — here it
+      compares an int map with a float64 map, so the result is true.</li>
+</ul>
+</section>
+
+<!-- ================= 4.7 WHEN TO USE ================= -->
+<section id="ch4-when">
+<h2><span class="num">4.7</span>When to use generics</h2>
+<p><strong>Generics is not a panacea</strong> and cannot replace good, accurate, and rational
+program design. Principles and personal suggestions to keep in mind:</p>
+<ul>
+  <li>Generics might be used when creating code that needs to work with
+      <strong>multiple data types</strong>.</li>
+  <li>Generics should be used when an implementation with <strong>interfaces and
+      reflection</strong> makes the code more complex and more difficult to understand than
+      necessary.</li>
+  <li>Generics might be used when you expect to <strong>support more data types in the
+      future</strong>.</li>
+  <li>The goal of using anything while coding is <strong>code simplicity and easier
+      maintenance</strong>, not bragging about your coding capabilities.</li>
+  <li>Generics can be used when the developer is feeling comfortable with generics —
+      <strong>there is no Go rule that makes the use of generics mandatory</strong>.</li>
+</ul>
+<div class="note"><span class="t">Version requirements</span>
+To use the <b>cmp</b>, <b>slices</b>, and <b>maps</b> packages you need <b>Go version 1.21 or
+later</b>.
+</div>
+</section>
+
+<!-- ================= 4.8 SUMMARY ================= -->
+<section id="ch4-summary">
+<h2><span class="num">4.8</span>Summary, exercises &amp; resources</h2>
+<h3>What the chapter covered</h3>
+<p>Generics, the rationale behind their invention, the Go syntax for them, and the issues that can
+come up if you use them carelessly. Two things are important while the community is still figuring
+them out: <strong>you do not have to use generics</strong> if you do not want to or are not
+comfortable with them, and <strong>when you use generics the right way, you write less code for
+supporting multiple data types</strong>.</p>
+<div class="warn"><span class="t">The price of flexibility</span>
+A generic function is more flexible, but code with generics <b>usually runs slower</b> than code
+working with predefined static data types — the price you pay for flexibility is execution speed.
+Go code with generics also has a <b>longer compilation time</b>. At the end of the day,
+programming is about <b>understanding the cost of your decisions</b> — only then can you consider
+yourself a programmer. Understanding the cost of using generics instead of interfaces, reflection,
+or other techniques is important.
+</div>
+<p>The next chapter is about <strong>type methods</strong> (functions attached to a data type),
+<strong>reflection</strong>, and <strong>interfaces</strong> — which will further improve the
+statistics application and compare generics with interfaces and reflection.</p>
+<h3>Exercises</h3>
+<ol>
+  <li>Create a <code class="inl">PrintMe()</code> method in structures.go that prints all the
+      elements of the linked list.</li>
+  <li>Go 1.21 comes with a new function named <code class="inl">clear</code> that clears maps and
+      slices — for maps it deletes all entries, for slices it zeros all existing values.
+      Experiment with it.</li>
+  <li>Implement the <code class="inl">delete()</code> and <code class="inl">search()</code>
+      functionality using generics for the linked list found in structures.go.</li>
+  <li>Implement a <strong>doubly-linked list</strong> using generics, starting with the code found
+      in structures.go.</li>
+</ol>
+<h3>Additional resources</h3>
+<ul>
+  <li>Why Generics? — <a href="https://blog.golang.org/why-generics">blog.golang.org/why-generics</a></li>
+  <li>An Introduction to Generics — <a href="https://go.dev/blog/intro-generics">go.dev/blog/intro-generics</a></li>
+  <li>The Next Step for Generics — <a href="https://blog.golang.org/generics-next-step">blog.golang.org/generics-next-step</a></li>
+  <li>A Proposal for Adding Generics to Go — <a href="https://blog.golang.org/generics-proposal">blog.golang.org/generics-proposal</a></li>
+  <li>All your comparable types — <a href="https://go.dev/blog/comparable">go.dev/blog/comparable</a></li>
+  <li>The constraints package — <a href="https://pkg.go.dev/golang.org/x/exp/constraints">pkg.go.dev/golang.org/x/exp/constraints</a></li>
+  <li>The cmp / slices / maps packages — <a href="https://pkg.go.dev/cmp">cmp</a> · <a href="https://pkg.go.dev/slices">slices</a> · <a href="https://pkg.go.dev/maps">maps</a></li>
+  <li>The official proposal for the slices package — <a href="https://github.com/golang/go/issues/45955">github.com/golang/go/issues/45955</a></li>
+</ul>
+
 <footer>
   <p><b>Source:</b> Mihalis Tsoukalos, <i>Mastering Go — Leverage Go's expertise for advanced
   utilities, empowering you to develop professional software</i>, 4th Edition, Packt Publishing,
   2024 — Chapter 1: "A Quick Introduction to Go" (pp. 1–44), Chapter 2: "Basic Go Data Types"
-  (pp. 47–104), and Chapter 3: "Composite Data Types" (pp. 105–131), taken from the PDF stored in
-  this repository.</p>
+  (pp. 47–104), Chapter 3: "Composite Data Types" (pp. 105–131), and Chapter 4: "Go Generics"
+  (pp. 133–152), taken from the PDF stored in this repository.</p>
   <p>This page is a personal study summary: all figures, code listings, and terminal sessions are
   reproduced from the book for educational purposes. Terminal replay shows the outputs recorded in
   the book (the Go toolchain is not available in this sandbox, so sessions are not executed live).
   Listings marked "key excerpt" are the partial code shown by the book itself — complete files
-  live in the book's GitHub repository (ch01–ch03). Generated as a single self-contained HTML
+  live in the book's GitHub repository (ch01–ch04). Generated as a single self-contained HTML
   file — figures embedded as base64, code inline, no external dependencies.</p>
 </footer>
 </section>
@@ -4090,6 +4803,7 @@ of the value.
 <script>window.SESSIONS = {"hw": [{"t": "cmd", "text": "go build hw.go"}, {"t": "cmd", "text": "./hw"}, {"t": "out", "text": "Hello World!"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# or run it like a scripting language"}, {"t": "cmd", "text": "go run hw.go"}, {"t": "out", "text": "Hello World!"}], "curly_bad": [{"t": "cmd", "text": "go run curly.go"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./curly.go:7:6: missing function body"}, {"t": "err", "text": "./curly.go:8:1: syntax error: unexpected semicolon or newline before {"}], "variables": [{"t": "cmd", "text": "go run variables.go"}, {"t": "out", "text": "Initial j value: 0"}, {"t": "out", "text": "Global=1234, i=-4444, j=1234 k=5678.00."}], "control": [{"t": "cmd", "text": "go run control.go 10"}, {"t": "out", "text": "Value: 10"}, {"t": "out", "text": "Positive integer"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run control.go 0"}, {"t": "out", "text": "Zero!"}, {"t": "out", "text": "Zero!"}], "forloops": [{"t": "cmd", "text": "go run forLoops.go"}, {"t": "out", "text": "0 1 4 9 16 25 36 49 64 81"}, {"t": "out", "text": "0 1 4 9 16 25 36 49 64 81"}, {"t": "out", "text": "0 1 4 9 16 25 36 49 64 81"}, {"t": "out", "text": "index: 0 value:  -1"}, {"t": "out", "text": "index: 1 value:  2"}, {"t": "out", "text": "index: 2 value:  1"}, {"t": "out", "text": "index: 3 value:  -1"}, {"t": "out", "text": "index: 4 value:  2"}, {"t": "out", "text": "index: 5 value:  -2"}], "input": [{"t": "cmd", "text": "go run input.go"}, {"t": "out", "text": "Please give me your name: "}, {"t": "in", "text": "Mihalis"}, {"t": "out", "text": "Your name is Mihalis"}], "cla": [{"t": "cmd", "text": "go run cla.go a b 2 -1"}, {"t": "out", "text": "Min: -1"}, {"t": "out", "text": "Max: 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run cla.go a 0 b -1.2 10.32"}, {"t": "out", "text": "Min: -1.2"}, {"t": "out", "text": "Max: 10.32"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run cla.go"}, {"t": "out", "text": "Need one or more arguments!"}], "process": [{"t": "cmd", "text": "go run process.go 1 2 3"}, {"t": "out", "text": "#read: 3 #ints: 3 #floats: 0"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run process.go 1 2.1 a"}, {"t": "out", "text": "#read: 2 #ints: 1 #floats: 1"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run process.go a 1 b"}, {"t": "out", "text": "#read: 1 #ints: 1 #floats: 0"}, {"t": "out", "text": "Too much invalid input: 2"}, {"t": "out", "text": "a"}, {"t": "out", "text": "b"}], "goroutines": [{"t": "cmd", "text": "go run goRoutines.go"}, {"t": "out", "text": "2 3 4 5"}, {"t": "out", "text": "0 4 1 2 3 1 2 3 4 4 5"}, {"t": "out", "text": "5"}, {"t": "out", "text": "3 4 5"}, {"t": "out", "text": "5"}, {"t": "note", "text": "# you will most likely get different output each run —"}, {"t": "note", "text": "# goroutines are initialized and start in random order"}], "which": [{"t": "cmd", "text": "go run which.go which"}, {"t": "out", "text": "/usr/bin/which"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run which.go doesNotExist"}, {"t": "note", "text": "# no output — UNIX utilities generate nothing onscreen"}, {"t": "note", "text": "# if they have nothing to say"}], "systemlog": [{"t": "cmd", "text": "go run systemLog.go"}, {"t": "note", "text": "# no output on screen — entries go to the system log"}, {"t": "cmd", "text": "journalctl -xe   # on a Linux machine"}, {"t": "out", "text": "Jun 08 20:46:05 thinkpad systemLog.go[4412]: 2023-06-08 20:46:05 Everything is fine!"}, {"t": "out", "text": "Jun 08 20:46:51 thinkpad systemLog.go[4822]: 2023-06-08 20:46:51 Everything is fine!"}], "logs": [{"t": "cmd", "text": "go run logs.go"}, {"t": "out", "text": "2023-06-08 20:48:42 Panic: Hello World!"}, {"t": "err", "text": "panic: Panic: Hello World!"}, {"t": "err", "text": "goroutine 1 [running]:"}, {"t": "err", "text": "log.Panic({0xc000104f60?, 0x0?, 0x0?})"}, {"t": "err", "text": "    /usr/lib/go/src/log/log.go:384 +0x65"}, {"t": "err", "text": "main.main()"}, {"t": "err", "text": "    /home/mtsouk/code/mGo4th/ch01/logs.go:12 +0x85"}, {"t": "err", "text": "exit status 2"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run logs.go 1"}, {"t": "out", "text": "2023-06-08 20:48:59 Fatal: Hello World!"}, {"t": "err", "text": "exit status 1"}], "customlog": [{"t": "cmd", "text": "go run customLog.go"}, {"t": "out", "text": "/tmp/mGo.log"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat /tmp/mGo.log"}, {"t": "out", "text": "iLog 2023-11-27 22:15:10 Hello there!"}, {"t": "out", "text": "iLog 2023-11-27 22:15:10 Mastering Go 4th edition!"}], "customlogln": [{"t": "cmd", "text": "go run customLogLineNumber.go"}, {"t": "out", "text": "/var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/mGo.log"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat /var/folders/sk/ltk8cnw50lzdtr2hxcj5sv2m0000gn/T/mGo.log"}, {"t": "out", "text": "LNum 2023-06-08 customLogLineNumber.go:25: Mastering Go, 4th edition!"}, {"t": "out", "text": "LNum 2023-06-08 20:58:09 customLogLineNumber.go:28: Another log entry!"}], "multilog": [{"t": "cmd", "text": "go run multipleLogs.go"}, {"t": "out", "text": "myApp: 2023-06-24 21:02:55 BOOK 71457"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat myLog.log"}, {"t": "out", "text": "myApp: 2023-06-24 21:02:55 BOOK 71457"}], "stats": [{"t": "cmd", "text": "go run stats.go 1 2 3"}, {"t": "out", "text": "Number of values: 3"}, {"t": "out", "text": "Min: 1"}, {"t": "out", "text": "Max: 3"}, {"t": "out", "text": "Mean value: 2.00000"}, {"t": "out", "text": "Standard deviation: 0.81650"}]};</script>
 <script>Object.assign(window.SESSIONS, {"c2_error": [{"t": "cmd", "text": "go run error.go"}, {"t": "out", "text": "check() ended normally!"}, {"t": "out", "text": "Custom error detected!"}, {"t": "out", "text": "a 0 and b 0. UserID: 501"}, {"t": "out", "text": "Int value is -123"}, {"t": "err", "text": "strconv.Atoi: parsing \"Y123\": invalid syntax"}], "c2_numbers": [{"t": "cmd", "text": "go run numbers.go"}, {"t": "out", "text": "Type of c1: complex128"}, {"t": "out", "text": "Type of c2: complex128"}, {"t": "out", "text": "c3: (17+8i)"}, {"t": "out", "text": "Type of c3: complex64"}, {"t": "out", "text": "cZero: (0+0i)"}, {"t": "out", "text": "12"}, {"t": "out", "text": "Type of x: int"}, {"t": "out", "text": "div 2"}, {"t": "out", "text": "m, n: 1.223 0"}, {"t": "out", "text": "y: 1.7391304347826086"}, {"t": "out", "text": "divFloat 2.4"}, {"t": "out", "text": "Type of divFloat: float64"}], "c2_overflows": [{"t": "cmd", "text": "go run overflows.go"}, {"t": "out", "text": "Max: 9223372036854775807"}, {"t": "out", "text": "Max overflow: -9223372036854775808"}, {"t": "out", "text": "Min: -9223372036854775808"}, {"t": "note", "text": "# increasing the max int value gives you the min int value!"}], "c2_text": [{"t": "cmd", "text": "go run text.go"}, {"t": "out", "text": "First byte H"}, {"t": "out", "text": "As an int32 value: 8364"}, {"t": "out", "text": "As a string: %!s(int32=8364) and as a character: €"}, {"t": "out", "text": "48 65 6c 6c 6f 20 57 6f 72 6c 64 21 20 20ac"}, {"t": "out", "text": "Hello World! €"}], "c2_intstring": [{"t": "cmd", "text": "go run intString.go 100"}, {"t": "out", "text": "strconv.Itoa() 100 of type string"}, {"t": "out", "text": "strconv.FormatInt() 100 of type string"}, {"t": "out", "text": "string() d of type string"}, {"t": "note", "text": "# string() converted 100 into d — ASCII 100 is the character d"}], "c2_unicode": [{"t": "cmd", "text": "go run unicode.go"}, {"t": "out", "text": "Not printable!"}, {"t": "out", "text": "Not printable!"}, {"t": "out", "text": "a"}, {"t": "out", "text": "b"}, {"t": "out", "text": "P"}, {"t": "out", "text": "Not printable!"}, {"t": "out", "text": "#"}, {"t": "out", "text": "P"}, {"t": "out", "text": ")"}, {"t": "out", "text": "Not printable!"}], "c2_usestrings": [{"t": "cmd", "text": "go run useStrings.go"}, {"t": "out", "text": "To Upper: HELLO THERE!"}, {"t": "out", "text": "To Lower: hello there"}, {"t": "out", "text": "THis WiLL Be A Title!"}, {"t": "out", "text": "EqualFold: true"}, {"t": "out", "text": "EqualFold: false"}, {"t": "out", "text": "Prefix: true"}, {"t": "out", "text": "Prefix: false"}, {"t": "out", "text": "Suffix: true"}, {"t": "out", "text": "Suffix: false"}, {"t": "out", "text": "Index: 2"}, {"t": "out", "text": "Index: -1"}, {"t": "out", "text": "Count: 2"}, {"t": "out", "text": "Count: 0"}, {"t": "out", "text": "Repeat: ababababab"}, {"t": "out", "text": "TrimSpace: This is a line."}, {"t": "out", "text": "TrimLeft: This is a      line. "}, {"t": "out", "text": "TrimRight:      This is a        line."}, {"t": "out", "text": "Compare: 1"}, {"t": "out", "text": "Compare: 0"}, {"t": "out", "text": "Compare: -1"}, {"t": "out", "text": "Fields: 4"}, {"t": "out", "text": "Fields: 3"}, {"t": "out", "text": "[a b c d   e f g]"}, {"t": "out", "text": "_a_b_c_d_ _e_f_g_"}, {"t": "out", "text": "_a_b_c_d efg"}, {"t": "out", "text": "_a_bcd efg"}, {"t": "out", "text": "Join: Line 1+++Line 2+++Line 3"}, {"t": "out", "text": "SplitAfter: [123++ 432++ ]"}, {"t": "out", "text": "TrimFunc: abc ABC"}, {"t": "note", "text": "# the book prints the full recorded output; the excerpt above shows the most"}], "c2_converttimes": [{"t": "cmd", "text": "go run convertTimes.go \"14 December 2023 19:20 EET\""}, {"t": "out", "text": "Current Location: 2023-12-14 19:20:00 +0200 EET"}, {"t": "out", "text": "New York Time: 2023-12-14 12:20:00 -0500 EST"}, {"t": "out", "text": "London Time: 2023-12-14 17:20:00 +0000 GMT"}, {"t": "out", "text": "Tokyo Time: 2023-12-15 02:20:00 +0900 JST"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run convertTimes.go \"14 December 2023 19:20 UTC\""}, {"t": "out", "text": "Current Location: 2023-12-14 21:20:00 +0200 EET"}, {"t": "out", "text": "New York Time: 2023-12-14 14:20:00 -0500 EST"}, {"t": "out", "text": "London Time: 2023-12-14 19:20:00 +0000 GMT"}, {"t": "out", "text": "Tokyo Time: 2023-12-15 04:20:00 +0900 JST"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run convertTimes.go \"14 December 2023 25:00 EET\""}, {"t": "err", "text": "parsing time \"14 December 2023 25:00 EET\": hour out of range"}], "c2_constants": [{"t": "cmd", "text": "go run constants.go"}, {"t": "out", "text": "1476"}, {"t": "out", "text": "3.1415926"}, {"t": "out", "text": "1"}, {"t": "out", "text": "2"}, {"t": "out", "text": "2^0: 1"}, {"t": "out", "text": "2^2: 4"}, {"t": "out", "text": "2^4: 16"}, {"t": "out", "text": "2^6: 64"}], "c2_typedconstants": [{"t": "cmd", "text": "go run typedConstants.go"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./typedConstants.go:13:24: invalid operation: i * typedConstant (mismatched types int and int16)"}], "c2_goslices": [{"t": "cmd", "text": "go run goSlices.go"}, {"t": "out", "text": "[] 0 0"}, {"t": "out", "text": "[1234.56 -34] with length 2"}, {"t": "out", "text": "[-1 -2 -3 -4 -5]"}, {"t": "out", "text": "1 2 3 "}, {"t": "out", "text": "4 5 6 "}, {"t": "out", "text": "[[] []]"}, {"t": "out", "text": "[[1 2 3 4] [-1 -2 -3 -4]]"}], "c2_caplen": [{"t": "cmd", "text": "go run capLen.go"}, {"t": "out", "text": "L: 4 C: 4"}, {"t": "out", "text": "L: 5 C: 5"}, {"t": "out", "text": "[0 0 0 0]"}, {"t": "out", "text": "[0 0 0 0 5]"}, {"t": "out", "text": "L: 5 C: 8"}, {"t": "out", "text": "[0 0 0 0 5 -1 -2 -3 -4]"}, {"t": "out", "text": "L: 9 C: 16"}], "c2_partslice": [{"t": "cmd", "text": "go run partSlice.go"}, {"t": "out", "text": "[0 1 2 3 4 5 6 7 8 9]"}, {"t": "out", "text": "[0 1 2 3 4]"}, {"t": "out", "text": "[0 1 2 3 4]"}, {"t": "out", "text": "[8 9]"}, {"t": "out", "text": "[8 9]"}, {"t": "out", "text": "5 10"}, {"t": "out", "text": "3 8"}, {"t": "out", "text": "5 6"}], "c2_byteslices": [{"t": "cmd", "text": "go run byteSlices.go"}, {"t": "out", "text": "Byte slice: [0 0 0 0 0 0 0 0 0 0 0 0]"}, {"t": "out", "text": "Byte slice: [66 121 116 101 32 115 108 105 99 101 32 226 130 172]"}, {"t": "out", "text": "Byte slice as text: Byte slice €"}, {"t": "out", "text": "Byte slice as text: Byte slice €"}, {"t": "out", "text": "Length of b: 14"}, {"t": "note", "text": "# 12 characters but 14 bytes — € takes 3 bytes"}], "c2_deleteslice": [{"t": "cmd", "text": "go run deleteSlice.go 1"}, {"t": "out", "text": "Using index 1"}, {"t": "out", "text": "Original slice: [0 1 2 3 4 5 6 7 8]"}, {"t": "out", "text": "After 1st deletion: [0 2 3 4 5 6 7 8]"}, {"t": "out", "text": "After 2nd deletion: [0 8 3 4 5 6 7]"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run deleteSlice.go 10"}, {"t": "out", "text": "Using index 10"}, {"t": "out", "text": "Original slice: [0 1 2 3 4 5 6 7 8]"}, {"t": "out", "text": "Cannot delete element 10"}], "c2_slicearrays": [{"t": "cmd", "text": "go run sliceArrays.go"}, {"t": "out", "text": "a: [Zero One Two Three]"}, {"t": "out", "text": "[Zero]"}, {"t": "out", "text": "[One Two]"}, {"t": "out", "text": "a: [S0 S12_0 S12_1 Three]"}, {"t": "out", "text": "a: [S0 Change_function S12_1 Three]"}, {"t": "out", "text": "Capacity of S0: 4 Length of S0: 1"}, {"t": "out", "text": "Capacity of S0: 8 Length of S0: 5"}, {"t": "out", "text": "S0: [-N1 N1 N2 N3 N4]"}, {"t": "out", "text": "a:  [-N1- -N2- N2 N3]"}, {"t": "out", "text": "S12: [-N2- N2]"}], "c2_copyslice": [{"t": "cmd", "text": "go run copySlice.go"}, {"t": "out", "text": "a1 [1]"}, {"t": "out", "text": "a2 [-1 -2]"}, {"t": "out", "text": "a5 [10 11 12 13 14]"}, {"t": "out", "text": "a1 [-1]"}, {"t": "out", "text": "a2 [-1 -2]"}, {"t": "out", "text": "a1 [10]"}, {"t": "out", "text": "a5 [10 11 12 13 14]"}, {"t": "out", "text": "a2 [-1 -2]"}, {"t": "out", "text": "a5 [-1 -2 12 13 14]"}], "c2_sortslice": [{"t": "cmd", "text": "go run sortSlice.go"}, {"t": "out", "text": "sInts original: [1 0 2 -3 4 -20]"}, {"t": "out", "text": "sInts: [-20 -3 0 1 2 4]"}, {"t": "out", "text": "Reverse: [4 2 1 0 -3 -20]"}, {"t": "out", "text": "sFloats original: [1 0.2 0.22 -3 4.1 -0.1]"}, {"t": "out", "text": "sFloats: [-3 -0.1 0.2 0.22 1 4.1]"}, {"t": "out", "text": "Reverse: [4.1 1 0.22 0.2 -0.1 -3]"}, {"t": "out", "text": "sStrings original: [aa a A Aa aab AAa]"}, {"t": "out", "text": "sStrings: [A AAa Aa a aa aab]"}, {"t": "out", "text": "Reverse: [aab aa a Aa AAa A]"}], "c2_pointers": [{"t": "cmd", "text": "go run pointers.go"}, {"t": "out", "text": "Memory address of f: 0x140000180d8"}, {"t": "out", "text": "Memory address of f: 0x140000180d8"}, {"t": "out", "text": "Value of f: 12.123"}, {"t": "out", "text": "Value of f: 146.97"}, {"t": "out", "text": "Value of x: 293.93"}, {"t": "out", "text": "Value of xx: 293.93"}, {"t": "out", "text": "<nil>"}, {"t": "out", "text": "&{field1:(0+0i) field2:0}"}, {"t": "out", "text": "k is not nil!"}, {"t": "note", "text": "# memory addresses differ between machines, OSes, architectures"}], "c2_slice2array": [{"t": "cmd", "text": "go run slice2array.go"}, {"t": "out", "text": "Print array pointer: &[0 0 0]"}, {"t": "out", "text": "Data type: *[3]uint8"}, {"t": "out", "text": "arrayPtr[0]: 0"}, {"t": "out", "text": "Print array contents: [-1 -2 -3]"}, {"t": "out", "text": "Data type: [3]int"}], "c2_typeunsafe": [{"t": "cmd", "text": "go run typeUnsafe.go"}, {"t": "out", "text": "Type []uint8 contains Go!"}, {"t": "out", "text": "Pointer: 0x1400001e0c0"}, {"t": "out", "text": "myByteSlice type: []uint8"}, {"t": "out", "text": "myStr type: string"}], "c2_randomnumbers": [{"t": "cmd", "text": "go run randomNumbers.go"}, {"t": "out", "text": "Using default values!"}, {"t": "out", "text": "39 75 78 89 39 28 37 96 93 42 60 69 50 9 69 27 22 63 4 68 56 23 54 14 93"}, {"t": "out", "text": "61 19 13 83 72 87 29 4 45 75 53 41 76 84 51 62 68 37 11 83 20 63 58 12 50"}, {"t": "out", "text": "8 31 14 87 13 97 17 60 51 56 21 68 32 41 79 13 79 59 95 56 24 83 53 62 97"}, {"t": "out", "text": "88 67 59 49 65 79 10 51 73 48 58 48 27 30 88 19 16 16 11 35 45 72 51 41 28"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "go run randomNumbers.go 1 5 10 10"}, {"t": "out", "text": "3 1 4 4 1 1 4 4 4 3"}, {"t": "cmd", "text": "go run randomNumbers.go 1 5 10 10"}, {"t": "out", "text": "3 1 4 4 1 1 4 4 4 3"}, {"t": "cmd", "text": "go run randomNumbers.go 1 5 10 11"}, {"t": "out", "text": "1 4 2 1 3 2 2 4 1 3"}, {"t": "note", "text": "# same seed (10) → same sequence; seed 11 → different output"}], "c2_genpass": [{"t": "cmd", "text": "go run genPass.go"}, {"t": "out", "text": "Using default values..."}, {"t": "out", "text": "!QrNq@;R"}, {"t": "cmd", "text": "go run genPass.go 20"}, {"t": "out", "text": "sZL>{F~\"hQqY>r_>TX?O"}], "c2_cryptorand": [{"t": "cmd", "text": "go run cryptoRand.go"}, {"t": "out", "text": "Using default values!"}, {"t": "out", "text": "Ce30g--D"}, {"t": "cmd", "text": "go run cryptoRand.go 20"}, {"t": "out", "text": "AEIePSYb13KwkDnO5Xk_"}], "c2_stats": [{"t": "cmd", "text": "go run stats.go 3 5 5 8 9 12 12 13 15 16 17 19 22 24 25 134"}, {"t": "out", "text": "Number of values: 16"}, {"t": "out", "text": "Min: 3"}, {"t": "out", "text": "Max: 134"}, {"t": "out", "text": "Mean value: 21.18750"}, {"t": "out", "text": "Standard deviation: 29.84380"}, {"t": "out", "text": "Normalized: [-0.6095 -0.5425 -0.5425 -0.4419 -0.4084 -0.3079 -0.3079 -0.2744 -0.2074 -0.1739 -0.1404 -0.0733 0.0272 0.0942 0.1277 3.78]"}]});</script>
 <script>Object.assign(window.SESSIONS, {"c3_nilmap": [{"t": "cmd", "text": "go run nilMap.go"}, {"t": "out", "text": "aMap: map[test:1]"}, {"t": "out", "text": "aMap: map[]"}, {"t": "out", "text": "nil map!"}, {"t": "err", "text": "panic: assignment to entry in nil map"}, {"t": "err", "text": "goroutine 1 [running]:"}, {"t": "err", "text": "main.main()"}, {"t": "err", "text": "    /Users/mtsouk/Desktop/mGo4th/code/ch03/nilMap.go:21 +0x17c"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# never store data on a nil map in production!"}], "c3_formaps": [{"t": "cmd", "text": "go run forMaps.go"}, {"t": "out", "text": "key: key value: A value"}, {"t": "out", "text": "key: 123 value: 456"}, {"t": "out", "text": " # 456 # A value"}, {"t": "note", "text": "# Go randomizes the order of keys — intentional language design;"}, {"t": "note", "text": "# make no assumptions about map iteration order"}], "c3_structures": [{"t": "cmd", "text": "go run structures.go"}, {"t": "out", "text": "s1: {  0} p1: {  0}"}, {"t": "out", "text": "s2: {Mihalis Tsoukalos 2024} p2: {Mihalis Tsoukalos 2024}"}, {"t": "out", "text": "Year: 0 2024 0 2024"}, {"t": "out", "text": "pS: &{  0}"}, {"t": "note", "text": "# the zero value of a string is the empty string — so s1, p1, pS"}], "c3_slicestruct": [{"t": "cmd", "text": "go run sliceStruct.go"}, {"t": "out", "text": "Index 0: 0 text0"}, {"t": "out", "text": "Number of structures: 10"}, {"t": "out", "text": "Sum: 45"}], "c3_diffregexp": [{"t": "cmd", "text": "go run diffRegExp.go"}, {"t": "err", "text": "Error: error parsing regexp: invalid or unsupported Perl syntax: `(?=`"}, {"t": "out", "text": "RegExp: <nil>"}, {"t": "err", "text": "panic: regexp: Compile(`^.*(?=.{7,})(?=.*\\d)$`): error parsing regexp: invalid or unsupported Perl syntax: `(?=`"}, {"t": "err", "text": "goroutine 1 [running]:"}, {"t": "err", "text": "regexp.MustCompile({0x100a0c681, 0x15})"}, {"t": "err", "text": "    /opt/homebrew/Cellar/go/1.20.6/libexec/src/regexp/regexp.go:319 +0xac"}, {"t": "err", "text": "main.main()"}, {"t": "err", "text": "    /Users/mtsouk/Desktop/mGo4th/code/ch03/diffRegExp.go:20 +0xf8"}, {"t": "err", "text": "exit status 2"}, {"t": "note", "text": "# Compile() reports the error; MustCompile() panics and terminates"}], "c3_namesur": [{"t": "cmd", "text": "go run nameSurRE.go Z"}, {"t": "out", "text": "true"}, {"t": "cmd", "text": "go run nameSurRE.go ZA"}, {"t": "out", "text": "false"}, {"t": "cmd", "text": "go run nameSurRE.go Mihalis"}, {"t": "out", "text": "True"}], "c3_intre": [{"t": "cmd", "text": "go run intRE.go 123"}, {"t": "out", "text": "true"}, {"t": "cmd", "text": "go run intRE.go /123"}, {"t": "out", "text": "false"}, {"t": "cmd", "text": "go run intRE.go +123.2"}, {"t": "out", "text": "false"}, {"t": "cmd", "text": "go run intRE.go +"}, {"t": "out", "text": "false"}, {"t": "cmd", "text": "go run intRE.go -123.2"}, {"t": "out", "text": "false"}], "c3_csvdata": [{"t": "cmd", "text": "go run csvData.go ~/csv.data /tmp/output.data"}, {"t": "out", "text": "{Dimitris Tsoukalos 2101112223 1600665563}"}, {"t": "out", "text": "{Mihalis Tsoukalos 2109416471 1600665563}"}, {"t": "out", "text": "{Jane Doe 0800123456 1608559903}"}, {"t": "blank", "text": ""}, {"t": "cmd", "text": "cat /tmp/output.data"}, {"t": "out", "text": "Dimitris\tTsoukalos\t2101112223\t1600665563"}, {"t": "out", "text": "Mihalis\tTsoukalos\t2109416471\t1600665563"}, {"t": "out", "text": "Jane\tDoe\t0800123456\t1608559903"}, {"t": "note", "text": "# the output file uses tab characters to separate the fields"}], "c3_stats": [{"t": "cmd", "text": "go run stats.go csvData.txt"}, {"t": "out", "text": "Error reading: a strconv.ParseFloat: parsing \"a\": invalid syntax"}, {"t": "out", "text": "Number of values: 6"}, {"t": "out", "text": "Min: -1.2"}, {"t": "out", "text": "Max: 3"}, {"t": "out", "text": "Mean value: 0.66667"}, {"t": "out", "text": "Standard deviation: 1.54883"}, {"t": "out", "text": "Normalized: [-1.2053 -1.0761 -0.4305 0.2797 0.9254 1.5065"}, {"t": "note", "text": "# the invalid line \"a\" is reported and skipped; the Normalized line"}]});</script>
+<script>Object.assign(window.SESSIONS, {"c4_hw": [{"t": "cmd", "text": "go run hw.go"}, {"t": "out", "text": "1 2 3"}, {"t": "out", "text": "a b c"}, {"t": "out", "text": "1.2 -2.33 4.55"}, {"t": "note", "text": "# the compiler executes the code as if we had three separate functions,"}], "c4_allowed": [{"t": "cmd", "text": "go run allowed.go"}, {"t": "out", "text": "4 = 3 is false"}, {"t": "out", "text": "aa = aa is true"}, {"t": "out", "text": "4.1 = 4.15 is false"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# but comparing two slices does not compile (two arrays CAN be compared):"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./allowed.go:19:10: []int does not satisfy comparable"}], "c4_numeric": [{"t": "cmd", "text": "go run numeric.go"}, {"t": "out", "text": "4 + 3 = 7"}, {"t": "out", "text": "4.1 + 3.2 = 7.3"}, {"t": "blank", "text": ""}, {"t": "note", "text": "# Add(4.1, 3) fails to compile — the two arguments must be the same type:"}, {"t": "err", "text": "# command-line-arguments"}, {"t": "err", "text": "./numeric.go:19:15: default type int of 3 does not match inferred type "}, {"t": "err", "text": "float64 for T"}], "c4_supertypes": [{"t": "cmd", "text": "go run supertypes.go"}, {"t": "out", "text": "3"}, {"t": "note", "text": "# the ~int supertype makes AddElements() accept AnotherInt, a distinct"}], "c4_newdt": [{"t": "cmd", "text": "go run newDT.go"}, {"t": "out", "text": "[aa bb]"}, {"t": "out", "text": "[aa cc]"}, {"t": "out", "text": "[12 -3]"}, {"t": "out", "text": "[12 0]"}, {"t": "note", "text": "# TreeLast works with both string and int values without any issues"}], "c4_structures": [{"t": "cmd", "text": "go run structures.go"}, {"t": "out", "text": "{<nil>}"}, {"t": "out", "text": "* &{12 0x14000096240}"}, {"t": "out", "text": "* &{9 0x14000096260}"}, {"t": "out", "text": "* &{3 0x14000096290}"}, {"t": "out", "text": "* &{9 <nil>}"}, {"t": "out", "text": "* <nil>"}, {"t": "note", "text": "# each node prints its value plus the address of the next node; the loop"}], "c4_cmp": [{"t": "cmd", "text": "go run cmpPackage.go"}, {"t": "out", "text": "1"}, {"t": "out", "text": "-1"}, {"t": "out", "text": "true"}, {"t": "note", "text": "# the int 4 is converted to float64 so it can be compared with 5.1"}], "c4_slices": [{"t": "cmd", "text": "go run slicesPackage.go"}, {"t": "out", "text": "-1 -1 -1"}, {"t": "out", "text": "0 -1 -1"}, {"t": "out", "text": "s1 (compact): [1 2 0]"}, {"t": "out", "text": "true false"}, {"t": "out", "text": "Len: 10 Cap: 100"}, {"t": "out", "text": "Len: 10 Cap: 10"}, {"t": "out", "text": "Min: 0 Max: 2"}, {"t": "out", "text": "s2 (replaced): [1 100 200 -2]"}, {"t": "out", "text": "s2 (sorted): [-2 1 100 200]"}], "c4_maps": [{"t": "cmd", "text": "go run mapsPackage.go"}, {"t": "out", "text": "map[four:4 two:2]"}, {"t": "out", "text": "Equal!"}, {"t": "out", "text": "Before n: map[four:4 three:3 two:22] m: map[four:4 two:2]"}, {"t": "out", "text": "After n: map[four:4 three:3 two:22] m: map[four:4 three:3 two:22]"}, {"t": "out", "text": "Is t equal to mFloat? true"}, {"t": "note", "text": "# maps.Copy(m, n) changed m[\"two\"] to 22 and added the \"three\" key"}]});</script>
 <script>
 // ---------------- Go / shell syntax highlighting ----------------
 (function(){
